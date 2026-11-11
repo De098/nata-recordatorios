@@ -118,6 +118,8 @@ object Cuenta {
                 n > 1 -> "$n días"; n == 1L -> "Mañana"; n == 0L -> "¡Hoy!"
                 n == -1L -> "Fue ayer"; else -> "Hace ${-n} días"
             })
+            // sin hora: solo los días (el cronómetro, parado y fuera de la vista)
+            v.setChronometer(R.id.ccrono, SystemClock.elapsedRealtime(), null, false)
             v.setViewVisibility(R.id.ccrono, View.GONE)
             proxima = ahora.toLocalDate().plusDays(1).atTime(0, 1)   // al cambiar de día
         } else {
