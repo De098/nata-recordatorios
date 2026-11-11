@@ -56,11 +56,11 @@ header h1 .tit { width: 40px; height: 36px; }
 .nota h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }   /* 10-nov (D): título de la nota como antes */
 /* 10-nov noche (D): el candado, a la derecha del título (en las fijadas, separado de la chincheta) */
 .nota h3 .cand { float: right; margin-left: 8px; }
-.nota.fijada h3 .cand { margin-right: 18px; }
+.nota.fijada h3 .cand { margin-right: 16px; }   /* 11-nov (D): más a la derecha, a un paso de la chincheta (no pegado a ella) */
 /* fijadas: chincheta «clavada» en la esquina de arriba a la derecha (sustituye a los apartados «Fijadas» / «Otras») */
 .nota .chincheta { position: absolute; top: -10px; right: -6px; width: 30px; height: 30px; transform: rotate(25deg); pointer-events: none; }
 .nota .chincheta svg { width: 100%; height: 100%; }
-.nota.fijada h3 { padding-right: 18px; }
+.nota.fijada h3 { padding-right: 0; }
 body.seleccion .nota .chincheta { display: none; }
 .rejilla + .rejilla { margin-top: 20px; }   /* hueco entre las fijadas y las demás (10-nov, D: algo más) */
 .nota .vista { color: var(--suave); font-size: .9rem; white-space: pre-line; overflow-wrap: anywhere;

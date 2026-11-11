@@ -146,6 +146,7 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
 #editar #enotas { min-height: 50px; }
 #editar label.cimp:has(> #eimp) { padding-left: 12px; margin: -2px 0; }   /* casilla «Importante»: alineada con el título */
 /* 11-nov: casilla «Que suene alarma», como la de «Importante» pero en azul de la app */
+.cdown { color: var(--acento); font-weight: 800; font-variant-numeric: tabular-nums; }
 #editar .filacasillas { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
 #editar .calarma-ico { display: flex; margin-right: -2px; }
 #editar .calarma-ico .ico { width: 22px; height: 22px; }
@@ -563,11 +564,23 @@ function pintarDia(porDia) {
   for (const c of del) lista.append(fila(c, null));
 }
 
+// 11-nov: cuenta atrás con hora → «3 días 05:12:09» corriendo en directo (en la lista; sin hora basta el «faltan N días» del título)
+function textoCuenta(t) {
+  const ms = new Date(t) - Date.now();
+  if (!(ms > 0)) return "¡Ya es la hora!";
+  let s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400); s %= 86400;
+  const p = n => String(n).padStart(2, "0");
+  return (d ? d + (d === 1 ? " día " : " días ") : "") + `${p(Math.floor(s / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`;
+}
+setInterval(() => { for (const e of document.querySelectorAll(".cdown")) e.textContent = textoCuenta(e.dataset.t); }, 1000);
+
 function fila(c, cuando) {
   const f = el("div", "fila" + (c.hecho ? " hecha" : "") + (c.imp ? " imp" : ""));
   const barra = el("span", "barra"); barra.style.background = c.c; f.append(barra);
   const info = el("div", "info");
   info.append(conImp(el("div", "t", c.tt || c.t), c.imp, !c.cumple && c.tipo === "cita"));
+  if (c.cuenta && c.conhora && c.d && c.h) { const x = el("div", "s cdown"); x.dataset.t = c.d + "T" + c.h; x.textContent = textoCuenta(x.dataset.t); info.append(x); }
   if (c.notas) info.append(el("div", "s", "📝 " + c.notas));
   info.append(el("div", "s", [cuando || c.h, c.rep].filter(Boolean).join(" · ")));
   f.append(info);
