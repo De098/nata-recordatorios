@@ -326,7 +326,8 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
           <p class="anota">Guarda un archivo en Descargas/Recordatorios si ha cambiado algo, y conserva las 8 últimas. Se recupera con «Importar».</p></div>
         <button type="button" class="acampo aboton" id="acopiaahora"><span>Hacer una copia ahora</span><em id="acopiault"></em></button>
         <div class="acampo col"><button type="button" class="acampo aboton" id="acopiacarp"><span>Carpeta de las copias</span><em id="acopiacarpn"></em></button>
-          <p class="anota">Elige una vez la carpeta Download/Recordatorios (créala si no está). Así la app puede borrar las copias viejas aunque la reinstales; al reinstalar, vuelve a elegirla.</p></div>
+          <p class="anota">Por defecto la app crea y usa Descargas/Recordatorios ella sola. Si quieres otra carpeta, elígela aquí: funciona igual (mismas copias, mismo orden) y, al darle permiso, también puede borrar las copias viejas aunque reinstales.</p>
+          <button type="button" class="acampo aboton" id="acopiadef"><span>Usar la carpeta por defecto</span><em></em></button></div>
       </div>
       <h3>Ayuda</h3>
       <div class="agrupo">
@@ -365,11 +366,15 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     if (hayCopia) {
       const pintaUlt = () => { try { const u = app.copiaAutoUltima(); f.querySelector("#acopiault").textContent = u ? "Última: " + u : "Aún ninguna"; } catch (e) {} };
       try { f.querySelector("#acopia").checked = !!app.copiaAutoActiva(); } catch (e) {}
-      const pintaCarp = () => { try { const n = app.copiaAutoCarpeta ? app.copiaAutoCarpeta() : ""; f.querySelector("#acopiacarpn").textContent = n || "Sin elegir"; } catch (e) {} };
+      const pintaCarp = () => { try { const n = app.copiaAutoCarpeta ? app.copiaAutoCarpeta() : ""; f.querySelector("#acopiacarpn").textContent = n || "Descargas/Recordatorios"; f.querySelector("#acopiadef").hidden = !n; } catch (e) {} };
       pintaUlt(); pintaCarp();
       f.querySelector("#acopiacarp").hidden = !app.copiaAutoElegir;
       f.querySelector("#acopiacarp").onclick = () => { try { app.copiaAutoElegir(); } catch (e) {} };
       window.addEventListener("copiacarpeta", () => { pintaUlt(); pintaCarp(); });
+      f.querySelector("#acopiadef").onclick = () => {
+        const em = f.querySelector("#acopiault"); em.textContent = "Guardando…";
+        setTimeout(() => { try { app.copiaAutoDefecto(); } catch (e) {} window.dispatchEvent(new Event("copiacarpeta")); }, 30);
+      };
       f.querySelector("#acopia").onchange = ev => { try { app.copiaAutoPoner(ev.target.checked); } catch (e) {} };
       f.querySelector("#acopiaahora").onclick = () => {
         const em = f.querySelector("#acopiault");

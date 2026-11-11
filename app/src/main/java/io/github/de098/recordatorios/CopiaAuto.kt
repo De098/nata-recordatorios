@@ -67,6 +67,52 @@ object CopiaAuto {
         return hacer(ctx, forzar = true)   // copia ya en la carpeta nueva y limpia lo viejo que haya en ella
     }
 
+    /**
+     * Crea la carpeta Descargas/Recordatorios si aún no existe (al instalar, al actualizar y al abrir la app), para que
+     * esté ahí desde el principio. Si ya existe (o ya la creó esta app) no hace nada, así no se repite ni se duplica.
+     * Una carpeta no se puede crear vacía con MediaStore: se deja dentro un LEEME que explica para qué es.
+     * Si la persona ha elegido otra carpeta, esa ya existe y no hay nada que crear.
+     */
+    @Synchronized
+    fun preparar(c: Context) {
+        val ctx = c.applicationContext
+        if (!activa(ctx) || carpeta(ctx) != null) return
+        val p = prefs(ctx)
+        val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), CARPETA)
+        if (dir.exists()) { p.edit().putBoolean("carpetaCreada", true).apply(); return }
+        if (p.getBoolean("carpetaCreada", false)) return   // ya la creó esta app (si la han borrado, la recrea la próxima copia)
+        val r = ctx.contentResolver
+        val ya = r.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.MediaColumns._ID),
+            "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("Download/$CARPETA%"), null)?.use { it.count > 0 } ?: false
+        if (!ya) try {
+            val v = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, "LEEME-recordatorios.txt")
+                put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/$CARPETA")
+            }
+            val uri = r.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v)
+            if (uri != null) r.openOutputStream(uri, "wt")!!.use {
+                it.write(("Aquí guarda la app Recordatorios sus copias de seguridad automáticas (recordatorios-copia-auto-….json).\n" +
+                    "Para recuperarlas: en la app, toca el logo → Importar y elige el archivo.\n").toByteArray())
+            }
+        } catch (_: Exception) { return }
+        p.edit().putBoolean("carpetaCreada", true).apply()
+    }
+
+    /** Vuelve a la carpeta por defecto (Descargas/Recordatorios, automática) y hace una copia ya. */
+    @Synchronized
+    fun usarPorDefecto(c: Context): String {
+        val ctx = c.applicationContext
+        val antes = prefs(ctx).getString("carpeta", null)
+        if (antes != null) try {
+            ctx.contentResolver.releasePersistableUriPermission(Uri.parse(antes),
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        } catch (_: Exception) {}
+        prefs(ctx).edit().remove("carpeta").apply()
+        preparar(ctx)
+        return hacer(ctx, forzar = true)
+    }
+
     /** Fecha de la última copia hecha («2026-11-11») o vacío si aún no hay. */
     fun ultima(c: Context): String {
         val t = prefs(c).getLong("ultima", 0L)

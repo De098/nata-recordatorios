@@ -93,6 +93,7 @@ class MainActivity : Activity() {
         @JavascriptInterface fun copiaAutoUltima(): String = CopiaAuto.ultima(this@MainActivity)
         @JavascriptInterface fun copiaAutoAhora(): String = CopiaAuto.ahora(this@MainActivity)
         @JavascriptInterface fun copiaAutoCarpeta(): String = CopiaAuto.nombreCarpeta(this@MainActivity)
+        @JavascriptInterface fun copiaAutoDefecto(): String = CopiaAuto.usarPorDefecto(this@MainActivity)
 
         /** Ajustes → «Carpeta de las copias»: el sistema deja elegir una carpeta y da permiso sobre todo lo que tiene
          *  dentro, así se pueden borrar también las copias viejas de una instalación anterior. */
@@ -250,6 +251,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        thread(name = "copia-carpeta") { CopiaAuto.preparar(this) }   // crea Descargas/Recordatorios si no existe (instalación nueva)
         thread(name = "programador") { Programador.ahora(this) }   // al abrir la app: avisos y widgets al día
     }
 

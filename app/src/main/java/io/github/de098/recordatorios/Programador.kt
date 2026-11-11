@@ -96,6 +96,11 @@ class ArranqueReceiver : BroadcastReceiver() {
         Programador.programarTrabajo(c)
         val app = c.applicationContext
         val pend = goAsync()
-        Thread { try { Programador.ahora(app) } finally { pend.finish() } }.start()
+        Thread {
+            try {
+                try { CopiaAuto.preparar(app) } catch (_: Exception) {}   // tras actualizar: la carpeta de las copias, si falta
+                Programador.ahora(app)
+            } finally { pend.finish() }
+        }.start()
     }
 }
