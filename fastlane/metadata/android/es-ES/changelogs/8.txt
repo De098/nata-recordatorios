@@ -1,7 +1,7 @@
 Widget nuevo «Mes con lo apuntado».
 Más rápida al marcar, guardar o borrar; la lista se pone al día sola al llegar la hora.
-Calendario: número de semana más discreto, día centrado, importante en rojo más claro y tres puntos de colores al cargar.
+Calendario: número de semana más discreto, día centrado y importante en rojo más claro.
 Ajustes: cambiar u olvidar la contraseña de los candados, volver a ver la guía y Acerca de.
 Notas: candado a la derecha y títulos largos enteros.
-Arreglados «Deshacer» y cambiar la contraseña.
+Copia de seguridad automática cada semana en Descargas.
 Las tareas importantes ya no avisan el día antes.

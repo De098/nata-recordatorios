@@ -78,6 +78,12 @@ class MainActivity : Activity() {
             try { startActivityForResult(i, PEDIR_IMPORTAR) } catch (_: Exception) { aviso("No se puede abrir archivos en este móvil") }
         }
 
+        /** Ajustes → Copia de seguridad automática (semanal, en Descargas/Recordatorios). */
+        @JavascriptInterface fun copiaAutoActiva(): Boolean = CopiaAuto.activa(this@MainActivity)
+        @JavascriptInterface fun copiaAutoPoner(si: Boolean) = CopiaAuto.poner(this@MainActivity, si)
+        @JavascriptInterface fun copiaAutoUltima(): String = CopiaAuto.ultima(this@MainActivity)
+        @JavascriptInterface fun copiaAutoAhora(): String = CopiaAuto.ahora(this@MainActivity)
+
         /** Menú del logo: versión de la app, la que pone el build (versionName); cambia sola al compilar. */
         @JavascriptInterface
         fun version(): String =

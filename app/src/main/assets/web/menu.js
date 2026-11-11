@@ -307,6 +307,12 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
         <p class="anota">Si la has olvidado, se borran las notas con candado (sin ella no hay forma de abrirlas); las demás se quedan.</p>
       </div>
       <p class="apie">Se guardan en este móvil.</p>
+      <h3 class="aapp" id="acopiah">Copia de seguridad</h3>
+      <div class="agrupo aapp" id="acopiag">
+        <div class="acampo col"><label class="acampo afila"><span>Copia automática cada semana</span><input type="checkbox" class="aint" id="acopia"></label>
+          <p class="anota">Guarda un archivo en Descargas/Recordatorios si ha cambiado algo, y conserva las 8 últimas. Se recupera con «Importar».</p></div>
+        <button type="button" class="acampo aboton" id="acopiaahora"><span>Hacer una copia ahora</span><em id="acopiault"></em></button>
+      </div>
       <h3>Ayuda</h3>
       <div class="agrupo">
         <button type="button" class="acampo aboton" id="aguia"><span>Volver a ver la guía</span><em></em></button>
@@ -329,6 +335,20 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     if (hayVer) {
       try { const v = app.version && app.version(); if (v) f.querySelector("#aver").textContent = "Tienes la " + v; } catch (e) {}
       f.querySelector("#aversiones").onclick = () => app.abrirVersiones();
+    }
+    // copia de seguridad automática (solo en la app: el puente tiene copiaAutoActiva)
+    const hayCopia = !!(app && app.copiaAutoActiva);
+    f.querySelector("#acopiah").hidden = f.querySelector("#acopiag").hidden = !hayCopia;
+    if (hayCopia) {
+      const pintaUlt = () => { try { const u = app.copiaAutoUltima(); f.querySelector("#acopiault").textContent = u ? "Última: " + u : "Aún ninguna"; } catch (e) {} };
+      try { f.querySelector("#acopia").checked = !!app.copiaAutoActiva(); } catch (e) {}
+      pintaUlt();
+      f.querySelector("#acopia").onchange = ev => { try { app.copiaAutoPoner(ev.target.checked); } catch (e) {} };
+      f.querySelector("#acopiaahora").onclick = () => {
+        const em = f.querySelector("#acopiault");
+        em.textContent = "Guardando…";
+        setTimeout(() => { let m = ""; try { m = app.copiaAutoAhora(); } catch (e) { m = "No se ha podido"; } em.textContent = m.startsWith("Copia guardada") ? "Guardada ✔" : m; setTimeout(pintaUlt, 2500); }, 30);
+      };
     }
     f.addEventListener("click", ev => { if (ev.target === f) aCerrar(); });
     for (const b of f.querySelectorAll("#atema button")) b.onclick = () => {
