@@ -1,7 +1,4 @@
-Widget nuevo «Mes con lo apuntado».
-Más rápida al marcar, guardar o borrar; la lista se pone al día sola al llegar la hora.
-Calendario: número de semana más discreto, día centrado y importante en rojo más claro.
-Ajustes: cambiar u olvidar la contraseña de los candados, volver a ver la guía y Acerca de.
-Notas: candado a la derecha y títulos largos enteros.
-Copia de seguridad automática cada semana en Descargas.
+Nuevo: posponer desde el aviso (10 min, 1 hora, mañana), alarmas que suenan y salen a pantalla completa, cuenta atrás y copia de seguridad automática cada semana en Descargas.
+Ajustes: hora de «Al empezar el día» y resumen diario.
+Widget «Mes con lo apuntado», más rápida al marcar y guardar, y cambiar u olvidar la contraseña de los candados.
 Las tareas importantes ya no avisan el día antes.

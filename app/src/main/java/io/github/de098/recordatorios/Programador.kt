@@ -60,6 +60,7 @@ object Programador {
             val i = Intent(c, AvisoReceiver::class.java).setAction(Avisos.ACCION)
                 .putExtra("titulo", a.titulo).putExtra("texto", a.texto).putExtra("tipo", a.tipo)
                 .putExtra("dia", a.dia.toString()).putExtra("id", a.id)
+                .putExtra("alarma", a.alarma)
             val pi = PendingIntent.getBroadcast(c, rc, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             // Android 10-11: las alarmas exactas no necesitan permiso
             if (android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)

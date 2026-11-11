@@ -33,7 +33,12 @@ data class Item(
     val antes: Int,
     val hasta: String? = null,          // último día (AAAA-MM-DD) en que aún toca: «borrar esta y las siguientes»
     val salvo: Set<String> = emptySet(),  // días sueltos quitados de la serie («borrar solo esta»)
-)
+    val alarma: Boolean = false,         // 11-nov: el aviso suena como despertador y sale a pantalla completa
+    val cuenta: Boolean = false,         // 11-nov: cuenta atrás («faltan N días»): un día, sin hora
+) {
+    /** Cumpleaños y cuentas atrás: sin hora. */
+    val todoElDia get() = cumple || cuenta
+}
 
 /**
  * Datos y reglas de fechas. Cada cosa es un archivo .json en items/ y cada «hecho» un archivo vacío en hechos/
@@ -49,16 +54,18 @@ object Nucleo {
     val HORA_CUMPLE: LocalTime = LocalTime.of(9, 0)
     val AVISOS_CUMPLE = listOf(1440, DIA)
     val AVISOS = listOf(0 to "A la hora", 30 to "30 min antes", 60 to "1 hora antes", 120 to "2 horas antes",
-        180 to "3 horas antes", 360 to "6 horas antes", DIA to "Al empezar el día (desde las 7:00)",
+        180 to "3 horas antes", 360 to "6 horas antes", DIA to "Al empezar el día",
         1440 to "1 día antes", 2880 to "2 días antes", 10080 to "1 semana antes")
     val COLOR_ITEM = listOf(Triple("", "Azul de la app", null), Triple("rojo", "🔴 Rojo", "#e01b24"),
         Triple("naranja", "🟠 Naranja", "#ff7800"), Triple("amarillo", "🟡 Amarillo", "#f6d32d"),
         Triple("verde", "🟢 Verde", "#2ec27e"), Triple("azul", "🔵 Azul", "#3584e4"),
         Triple("morado", "🟣 Morado", "#9141ac"), Triple("marron", "🟤 Marrón", "#986a44"),
         Triple("negro", "⚫ Negro", "#000000"))
-    val HORA_DIA: LocalTime = LocalTime.of(7, 0)
-    val HORA_DIA_IMPORTANTE: LocalTime = LocalTime.of(6, 0)
-    val HORA_RESUMEN: LocalTime = LocalTime.of(8, 0)
+    /** 11-nov: estas horas se cambian en Ajustes (ajustes_nat.json); por defecto 7:00, 6:00 las importantes y resumen a las 8:00. */
+    val horaDia: LocalTime get() = horaAj("horaDia", LocalTime.of(7, 0))
+    val horaDiaImportante: LocalTime get() = horaDia.let { if (it.hour >= 1) it.minusHours(1) else LocalTime.MIN }
+    /** null = resumen diario desactivado */
+    val horaResumen: LocalTime? get() = if (ajustesNat().optString("resumen", "si") == "no") null else horaAj("horaResumen", LocalTime.of(8, 0))
     val DIAS = listOf("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
     val DIAS_C = listOf("lun", "mar", "mié", "jue", "vie", "sáb", "dom")
     val MESES_C = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
@@ -76,6 +83,65 @@ object Nucleo {
     fun iniciar(c: Context) {
         if (!::base.isInitialized) base = c.applicationContext.filesDir
     }
+
+    // ---------------------------------------------------------------- ajustes que usa el móvil (horas de los avisos)
+
+    private val ajFile get() = File(base, "ajustes_nat.json")
+    @Volatile private var ajCache: Pair<Long, JSONObject>? = null
+
+    fun ajustesNat(): JSONObject {
+        val f = ajFile; val m = f.lastModified()
+        ajCache?.let { if (m != 0L && it.first == m) return it.second }
+        val j = try { JSONObject(f.readText()) } catch (_: Exception) { JSONObject() }
+        ajCache = m to j
+        return j
+    }
+
+    @Synchronized
+    fun ajusteNatPoner(k: String, v: String) {
+        val j = JSONObject(ajustesNat().toString()); j.put(k, v)
+        escribir(ajFile, j.toString()); ajCache = null
+    }
+
+    private fun horaAj(k: String, def: LocalTime): LocalTime =
+        try { LocalTime.parse(ajustesNat().optString(k, "")) } catch (_: Exception) { def }
+
+    // ---------------------------------------------------------------- avisos pospuestos (botones «10 min», «1 hora», «Mañana»)
+
+    class Pospuesto(val id: String, val hasta: LocalDateTime, val titulo: String, val texto: String, val tipo: String,
+                    val dia: String, val alarma: Boolean)
+
+    private val pospFile get() = File(base, "pospuestos.json")
+
+    fun pospuestos(): Map<String, Pospuesto> {
+        val m = mutableMapOf<String, Pospuesto>()
+        try {
+            val a = JSONArray(pospFile.readText())
+            for (i in 0 until a.length()) {
+                val o = a.getJSONObject(i)
+                m[o.getString("id")] = Pospuesto(o.getString("id"), LocalDateTime.parse(o.getString("hasta")), o.optString("titulo"),
+                    o.optString("texto"), o.optString("tipo", "otro"), o.optString("dia"), o.optBoolean("alarma"))
+            }
+        } catch (_: Exception) {}
+        return m
+    }
+
+    /** Deja el aviso `id` para `hasta`. Se olvidan los pospuestos de hace más de un día. */
+    @Synchronized
+    fun posponer(p: Pospuesto) {
+        val cuando = LocalDateTime.now().minusDays(1)
+        val a = JSONArray()
+        for ((k, v) in pospuestos() + (p.id to p)) {
+            if (v.hasta < cuando) continue
+            a.put(JSONObject().put("id", k).put("hasta", v.hasta.format(ISO_MIN)).put("titulo", v.titulo).put("texto", v.texto)
+                .put("tipo", v.tipo).put("dia", v.dia).put("alarma", v.alarma))
+        }
+        escribir(pospFile, a.toString())
+    }
+
+    /** True si esa tarea («id__AAAAMMDDTHHMM») ya está marcada hecha. */
+    fun claveHecha(clave: String) = File(hechos, clave).exists()
+    fun existe(id: String) = File(items, "$id.json").exists()
 
     // ---------------------------------------------------------------- datos
 
@@ -112,6 +178,8 @@ object Nucleo {
                              else if (antes >= 0) listOf(antes) else emptyList()
                 avisos = avisos.filter { it in validos || it >= 0 }
                 val cumple = j.optBoolean("cumple")
+                val cuenta = !cumple && j.optBoolean("cuenta")
+                if (cuenta) { tipo = "cita"; repetir = "no" }
                 var nacido: Int? = null
                 if (cumple) {
                     tipo = "cita"; repetir = "anual"
@@ -128,7 +196,7 @@ object Nucleo {
                 val hasta = diaIso(j.opt("hasta"))
                 val salvo = j.optJSONArray("salvo")?.let { a -> (0 until a.length()).mapNotNull { k -> diaIso(a.opt(k)) }.toSet() } ?: emptySet()
                 lista += Item(j.getString("id"), texto, tipo, inicio, repetir, ciclo, color, cada, importante(texto),
-                    txt(j, "notas").trim(), avisos, cumple, nacido, antes, hasta, salvo)
+                    txt(j, "notas").trim(), avisos, cumple, nacido, antes, hasta, salvo, j.optBoolean("alarma"), cuenta)
             } catch (_: Exception) {
                 // archivo roto: se ignora
             }
@@ -155,7 +223,8 @@ object Nucleo {
     /** Apunta algo nuevo; con id reescribe uno ya apuntado, conservando «creado» y campos desconocidos. */
     fun guardarItem(texto: String, inicio: LocalDateTime, repetir: String, tipo: String = "tarea", antes0: Int = 1440,
                     ciclo: Pair<Int, Int>? = null, avisos0: List<Int>? = null, cada: Int? = null, color: String = "",
-                    id: String? = null, cumple: Boolean = false, nacido: Int? = null, notas0: String? = null): Item {
+                    id: String? = null, cumple: Boolean = false, nacido: Int? = null, notas0: String? = null,
+                    alarma: Boolean = false, cuenta: Boolean = false): Item {
         val previo = id?.let { try { JSONObject(File(items, "$it.json").readText()) } catch (_: Exception) { null } } ?: JSONObject()
         val ahoraTxt = LocalDateTime.now().format(ISO_MIN)
         val nuevoId = id ?: UUID.randomUUID().toString().replace("-", "").take(12)
@@ -166,7 +235,7 @@ object Nucleo {
         if (id != null) {
             j.put("editado", ahoraTxt)
             val conocidos = setOf("id", "texto", "tipo", "inicio", "repetir", "creado", "editado", "ciclo", "color",
-                "cada", "avisos", "antes", "cumple", "nacido", "notas")
+                "cada", "avisos", "antes", "cumple", "nacido", "notas", "alarma", "cuenta")
             for (k in previo.keys()) if (k !in conocidos) j.put(k, previo.get(k))   // también hasta / salvo
             val h = diaIso(j.opt("hasta"))
             if (h != null && inicio.toLocalDate().toString() > h) j.remove("hasta")   // se movió la serie más allá de su fin
@@ -179,6 +248,8 @@ object Nucleo {
             if (nacido != null) j.put("nacido", nacido)
         }
         if (color.isNotEmpty()) j.put("color", color)
+        if (alarma) j.put("alarma", true)
+        if (cuenta && !cumple) j.put("cuenta", true)
         val avisos = avisos0 ?: if (antes0 >= 0) listOf(antes0) else emptyList()
         var antes = antes0
         if (tipo == "tarea") j.put("cada", cada ?: (CADA_HORAS * 60))
@@ -190,7 +261,7 @@ object Nucleo {
         escribir(File(items, "$nuevoId.json"), j.toString(1))
         val salvoGuardado = j.optJSONArray("salvo")?.let { a -> (0 until a.length()).mapNotNull { k -> diaIso(a.opt(k)) }.toSet() } ?: emptySet()
         return Item(nuevoId, texto.trim(), tipo, inicio, repetir, ciclo, color, cada ?: (CADA_HORAS * 60),
-            importante(texto), notas, avisos, cumple, nacido, antes, diaIso(j.opt("hasta")), salvoGuardado)
+            importante(texto), notas, avisos, cumple, nacido, antes, diaIso(j.opt("hasta")), salvoGuardado, alarma, cuenta && !cumple)
     }
 
     fun borrarItem(it: Item) {
@@ -337,9 +408,9 @@ object Nucleo {
     fun ventanasAviso(it: Item, o: LocalDateTime): List<Triple<Int, LocalDateTime, LocalDateTime>> =
         avisosDe(it).map { a ->
             if (a == DIA) {
-                var desde = o.toLocalDate().atTime(if (it.imp) HORA_DIA_IMPORTANTE else HORA_DIA)
+                var desde = o.toLocalDate().atTime(if (it.imp) horaDiaImportante else horaDia)
                 if (desde > o) desde = o.toLocalDate().atStartOfDay()
-                val hasta = if (it.cumple) o.toLocalDate().atTime(23, 59) else o
+                val hasta = if (it.todoElDia) o.toLocalDate().atTime(23, 59) else o
                 Triple(a, desde, hasta)
             } else Triple(a, o.minusMinutes(a.toLong()), o.plus(if (a == 0) GRACIA_CITA else Duration.ZERO))
         }
@@ -369,6 +440,15 @@ object Nucleo {
 
     /** Texto para enseñar: en los cumpleaños «🎂 Cumple de Ana · 30 años». */
     fun titulo(it: Item, o: LocalDateTime? = null): String {
+        if (it.cuenta) {
+            val n = if (o == null) null else java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), o.toLocalDate())
+            return "⏳ ${it.texto}" + when {
+                n == null || n < 0 -> ""
+                n == 0L -> " · ¡es hoy!"
+                n == 1L -> " · mañana"
+                else -> " · faltan $n días"
+            }
+        }
         if (!it.cumple) return it.texto
         var t = "🎂 Cumple de ${it.texto}"
         if (it.nacido != null && o != null && o.year - it.nacido > 0) t += " · ${o.year - it.nacido} años"
@@ -390,6 +470,16 @@ object Nucleo {
         }
     }
 
+    /** (título, texto) del aviso de una cuenta atrás. */
+    fun avisoCuenta(it: Item, o: LocalDateTime, ahora: LocalDateTime = LocalDateTime.now()): Pair<String, String> {
+        val n = java.time.temporal.ChronoUnit.DAYS.between(ahora.toLocalDate(), o.toLocalDate())
+        return when {
+            n <= 0 -> "⏳ ¡Hoy es el día! ${it.texto}" to "Se acabó la cuenta atrás 🎉"
+            n == 1L -> "⏳ Mañana: ${it.texto}" to "Falta 1 día"
+            else -> "⏳ ${it.texto}" to "Faltan $n días · ${diaCorto(o, ahora)}"
+        }
+    }
+
     /** Añade «📝 notas» al texto si las hay (largo = recortar). */
     fun conNotas(texto: String, it: Item, sep: String = "\n", largo: Int? = null): String {
         if (it.notas.isEmpty()) return texto
@@ -408,7 +498,7 @@ object Nucleo {
     }
 
     fun cuandoTxt(it: Item, d: LocalDateTime, ahora: LocalDateTime = LocalDateTime.now()) =
-        if (it.cumple) diaCorto(d, ahora) else fechaCorta(d, ahora)
+        if (it.todoElDia) diaCorto(d, ahora) else fechaCorta(d, ahora)
 
     fun describirRepeticion(it: Item): String {
         val t = describirRepeticion0(it)
@@ -451,7 +541,7 @@ object Nucleo {
             for (o in ocurrencias(it, d0, d1)) {
                 val marca = if (it.imp) "‼ " else ""
                 when {
-                    it.cumple -> cumples += conNotas(marca + titulo(it, o), it, " · ", 60)
+                    it.todoElDia -> cumples += conNotas(marca + titulo(it, o), it, " · ", 60)
                     it.tipo == "tarea" && estaHecho(it, o) -> {}
                     else -> cosas += o to conNotas("$marca${if (it.tipo == "cita") "📅" else "⏰"} ${o.format(HM)} ${it.texto}", it, " · ", 60)
                 }

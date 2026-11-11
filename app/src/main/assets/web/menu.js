@@ -67,6 +67,10 @@
       + `<path d="M11.5,31.5 q4.2,3.6 8.4,0 t8.4,0 t8.4,0" fill="none" stroke="${C}" stroke-width="2.6" stroke-linecap="round"/>`
       + `<line x1="24" y1="25" x2="24" y2="17" stroke="${G}" stroke-width="3.4" stroke-linecap="round"/>`
       + `<path d="M24,6.5 c3.2,3.6 3.2,7 0,8 c-3.2,-1 -3.2,-4.4 0,-8 Z" fill="${AC}"/>`),
+    // 11-nov: reloj para la pestaña «Cuenta atrás» del formulario
+    reloj: () => ico(`<circle cx="24" cy="26" r="15" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/>`
+      + `<path d="M24,17 V26 L30,30" fill="none" stroke="${C}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<line x1="20" y1="6" x2="28" y2="6" stroke="${G}" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="26" r="2" fill="${AC}"/>`),
     cal: () => ico(hoja(14) + l(15, 21, 33) + `<g stroke="${C}" stroke-width="2.6" stroke-linecap="round"><line x1="19.5" y1="26" x2="19.5" y2="38"/><line x1="28.5" y1="26" x2="28.5" y2="38"/></g>`
       + l(14.5, 29, 33.5, C, 2.6) + l(14.5, 35, 33.5, C, 2.6) + `<rect x="21.5" y="30.5" width="5" height="4" rx="1" fill="${AC}"/>` + anillas),
     semana: () => ico(hoja(14) + l(15, 21, 33) + `<rect x="13.5" y="26" width="21" height="6" rx="2" fill="${AC}"/>` + l(15, 37, 33, C, 2.6) + anillas),
@@ -201,8 +205,9 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
      · casillas marcadas al final (notas) · volver a ver la guía · acerca de (versión, licencia, código).
      Todo se guarda en este móvil (tema en «tema», lo demás en «ajustes») y se aplica al momento. */
   const AV = [[null, "Sin aviso"], [0, "A la hora"], [30, "30 min antes"], [60, "1 hora antes"], [120, "2 horas antes"],
-    [180, "3 horas antes"], [360, "6 horas antes"], ["dia", "Al empezar el día (desde las 7:00)"], [1440, "1 día antes"],
+    [180, "3 horas antes"], [360, "6 horas antes"], ["dia", "Al empezar el día"], [1440, "1 día antes"],
     [2880, "2 días antes"], [10080, "1 semana antes"]];
+  const HORAS = (a, b) => { const l = []; for (let h = a; h <= b; h++) for (const m of ["00", "30"]) l.push(String(h).padStart(2, "0") + ":" + m); return l; };
   const LETRAS = [[0.9, "Pequeña", ".95rem"], [1, "Normal", "1.15rem"], [1.15, "Grande", "1.35rem"], [1.3, "Muy grande", "1.6rem"]];
   // rueda dentada con el estilo de los logos (contorno gris, centro azul claro)
   const RUEDA = (() => {
@@ -297,6 +302,8 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
         <label class="acampo"><span>Aviso de citas nuevas</span><select id="aaviso">${AV.map(([v, n]) => `<option value='${JSON.stringify(v)}'>${n}</option>`).join("")}</select></label>
         <label class="acampo"><span>Número de la semana</span><input type="checkbox" class="aint" id="anumsemana"></label>
         <label class="acampo"><span>Ver las tareas hechas</span><input type="checkbox" class="aint" id="averhechos"></label>
+        <label class="acampo aapp"><span>Hora de «Al empezar el día»</span><select id="ahoradia">${HORAS(5, 12).map(h => `<option>${h}</option>`).join("")}</select></label>
+        <label class="acampo aapp"><span>Resumen diario</span><select id="aresumen"><option value="no">No</option>${HORAS(6, 11).map(h => `<option>${h}</option>`).join("")}</select></label>
       </div>
       <h3>Notas</h3>
       <div class="agrupo">
@@ -335,6 +342,14 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     if (hayVer) {
       try { const v = app.version && app.version(); if (v) f.querySelector("#aver").textContent = "Tienes la " + v; } catch (e) {}
       f.querySelector("#aversiones").onclick = () => app.abrirVersiones();
+    }
+    // horas de los avisos (solo en la app: las usa el móvil para programar las alarmas)
+    if (app && app.ajusteNat) {
+      f.querySelector("#ahoradia").onchange = ev => app.ajusteNatPoner("horaDia", ev.target.value);
+      f.querySelector("#aresumen").onchange = ev => {
+        if (ev.target.value === "no") app.ajusteNatPoner("resumen", "no");
+        else { app.ajusteNatPoner("resumen", "si"); app.ajusteNatPoner("horaResumen", ev.target.value); }
+      };
     }
     // copia de seguridad automática (solo en la app: el puente tiene copiaAutoActiva)
     const hayCopia = !!(app && app.copiaAutoActiva);
@@ -391,6 +406,11 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     f.querySelector("#anumsemana").checked = !!a.numsemana;
     f.querySelector("#averhechos").checked = a.verhechos !== false;
     f.querySelector("#aalfinal").checked = a.alfinal !== false;
+    const app = window.Recordatorios;
+    if (app && app.ajusteNat) try {
+      f.querySelector("#ahoradia").value = app.ajusteNat("horaDia") || "07:00";
+      f.querySelector("#aresumen").value = app.ajusteNat("resumen") === "no" ? "no" : (app.ajusteNat("horaResumen") || "08:00");
+    } catch (e) {}
   }
   let verGuia = null;   // la pone montar(): enseña la guía aunque se marcara «No volver a mostrar»
   const aAbierto = () => { const f = document.getElementById("afondo"); return !!f && !f.hidden; };

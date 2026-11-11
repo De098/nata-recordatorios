@@ -8,6 +8,8 @@
     <!-- Android 12: el permiso de alarmas exactas era este (en 10 y 11 no hace falta ninguno) -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- alarmas: la pantalla de la alarma sale encima de la de bloqueo -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <application
         android:label="@string/nombre"
@@ -32,6 +34,16 @@
         <!-- Avisos: los dispara una alarma de la propia app; el botón «✔ Hecho» marca la tarea -->
         <receiver android:name=".AvisoReceiver" android:exported="false" />
         <receiver android:name=".HechoReceiver" android:exported="false" />
+        <receiver android:name=".PosponerReceiver" android:exported="false" />
+        <activity
+            android:name=".AlarmaActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Tema.Base" />
 
         <!-- widgets: Próximos, Mes y Apuntar/Nota -->
         <receiver

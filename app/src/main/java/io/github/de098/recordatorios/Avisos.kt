@@ -20,6 +20,9 @@ object Avisos {
     const val ACCION = "io.github.de098.recordatorios.AVISO"
     const val ACCION_HECHO = "io.github.de098.recordatorios.HECHO"
     const val ACCION_DESHACER = "io.github.de098.recordatorios.DESHACER"
+    const val ACCION_POSPONER = "io.github.de098.recordatorios.POSPONER"   // extra «min»: minutos, o -1 = mañana
+    const val ACCION_PARAR = "io.github.de098.recordatorios.PARAR"
+    private const val CANAL_ALARMA = "alarma"
     private val CLAVE_TAREA = Regex("""[0-9a-f]{6,32}__\d{8}T\d{4}""")
 
     /** 11-nov (D): «✔ Hecho» solo cuando ya ha llegado la hora de la tarea (como en el widget); en los avisos de antes
@@ -42,9 +45,18 @@ object Avisos {
         val nm = c.getSystemService(NotificationManager::class.java)
         for ((id, nombre) in CANALES)
             nm.createNotificationChannel(NotificationChannel(id, nombre, NotificationManager.IMPORTANCE_HIGH))
+        // 11-nov: avisos con alarma. Suenan con el tono de despertador (aunque el móvil esté en silencio de notificaciones)
+        // y vibran; el sonido se repite hasta pararlo (FLAG_INSISTENT).
+        nm.createNotificationChannel(NotificationChannel(CANAL_ALARMA, "Alarmas", NotificationManager.IMPORTANCE_HIGH).apply {
+            setSound(android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI, android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+            enableVibration(true); vibrationPattern = longArrayOf(0, 600, 400, 600, 400, 600)
+            description = "Avisos de lo que marcas «Que suene como alarma»"
+        })
     }
 
     private fun idNotificacion(id: String) = id.hashCode()
+    private fun codificar(id: String) = android.net.Uri.encode(id)
 
     /** Quita de la barra el aviso de esa tarea (clave «id__AAAAMMDDTHHMM»), p. ej. al marcarla hecha. */
     fun cancelar(c: Context, clave: String) {
@@ -54,6 +66,42 @@ object Avisos {
     /** Los datos del aviso, tal como llegan en el intent (sirven para volver a pintarlo al pulsar «Hecho» o «Deshacer»). */
     private fun datos(i: Intent, destino: Intent) = destino.apply {
         for (k in listOf("titulo", "texto", "tipo", "dia", "id")) putExtra(k, i.getStringExtra(k))
+        putExtra("alarma", i.getBooleanExtra("alarma", false))
+    }
+
+    /** Quita el aviso de la barra (y con él el sonido de la alarma). */
+    fun quitar(c: Context, i: Intent) {
+        val idTxt = i.getStringExtra("id")?.takeIf { it.isNotEmpty() } ?: return
+        c.getSystemService(NotificationManager::class.java).cancel(idNotificacion(idTxt))
+    }
+
+    /** Pospone el aviso `min` minutos, o hasta mañana a la hora de «todo el día» (min = -1). Los datos van en el intent. */
+    fun posponer(c: Context, i: Intent, min: Int) {
+        Nucleo.iniciar(c)
+        val idTxt = i.getStringExtra("id")?.takeIf { it.isNotEmpty() } ?: return
+        val ahora = java.time.LocalDateTime.now().withSecond(0).withNano(0)
+        val hasta = if (min > 0) ahora.plusMinutes(min.toLong()) else ahora.toLocalDate().plusDays(1).atTime(Nucleo.horaDia)
+        Nucleo.posponer(Nucleo.Pospuesto(idTxt, hasta, i.getStringExtra("titulo") ?: "", i.getStringExtra("texto") ?: "",
+            i.getStringExtra("tipo") ?: "otro", i.getStringExtra("dia") ?: "", i.getBooleanExtra("alarma", false)))
+        quitar(c, i)
+        Programador.pronto(c)
+        val cuando = if (min > 0) "a las ${hasta.format(Nucleo.HM)}" else "mañana a las ${hasta.format(Nucleo.HM)}"
+        android.widget.Toast.makeText(c, "Pospuesto: $cuando", android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    /** «✔ Hecho» / «Deshacer» (los usa el botón del aviso y la pantalla de la alarma). */
+    fun hecho(c: Context, i: Intent, hecho: Boolean) {
+        val k = i.getStringExtra("k") ?: i.getStringExtra("id")?.substringBefore("@") ?: return
+        Nucleo.iniciar(c)
+        if (hecho) Calendario.marcar(k) else Calendario.desmarcar(k)
+        mostrar(c, i, hecha = hecho)
+        Programador.pronto(c)   // con «Hecho» los avisos repetidos de esa tarea ya no se programan; con «Deshacer» vuelven
+    }
+
+    /** ¿Se puede marcar «Hecho» en este aviso? (tarea y ya es la hora) */
+    fun sePuedeHecho(i: Intent): Boolean {
+        val clave = i.getStringExtra("id")?.substringBefore("@") ?: return false
+        return i.getStringExtra("tipo") == "tarea" && CLAVE_TAREA.matches(clave) && yaEsLaHora(clave)
     }
 
     /** hecha = true: la tarea ya está marcada → «✔ Hecha» con el botón «Deshacer» (se quita sola al minuto). */
@@ -63,6 +111,7 @@ object Avisos {
         val texto = i.getStringExtra("texto") ?: ""
         val tipo = i.getStringExtra("tipo")?.lowercase()?.takeIf { it in CANALES } ?: "otro"
         val dia = i.getStringExtra("dia")?.takeIf { it.isNotEmpty() }
+        val alarma = !hecha && i.getBooleanExtra("alarma", false)
         val idTxt = i.getStringExtra("id")?.takeIf { it.isNotEmpty() } ?: "$titulo|$texto|${System.currentTimeMillis()}"
         val id = idNotificacion(idTxt)
 
@@ -97,7 +146,9 @@ object Avisos {
             }
         }
 
-        val b = Notification.Builder(c, tipo)
+        val nm = c.getSystemService(NotificationManager::class.java)
+        if (hecha) nm.cancel(id)   // por si estaba sonando la alarma: que calle antes de enseñar «Hecha»
+        val b = Notification.Builder(c, if (alarma) CANAL_ALARMA else tipo)
             .setSmallIcon(R.drawable.ic_aviso)
             .setColor(c.getColor(R.color.acento))
             .setContentTitle(tit)
@@ -110,7 +161,30 @@ object Avisos {
             .setOnlyAlertOnce(true)   // al cambiar a «Hecha» o volver con «Deshacer», sin sonar otra vez
             .setCategory(if (tipo == "cita") Notification.CATEGORY_EVENT else Notification.CATEGORY_REMINDER)
         if (hecha) b.setTimeoutAfter(60_000)
-        c.getSystemService(NotificationManager::class.java).notify(id, b.build())
+        // 11-nov: posponer desde el aviso (tareas, citas y cuentas atrás; no cumpleaños ni resumen)
+        if (!hecha && (tipo == "tarea" || tipo == "cita")) {
+            val icono = android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_aviso)
+            for ((n, min) in listOf("10 min" to 10, "1 hora" to 60, "Mañana" to -1)) {
+                val q = datos(i, Intent(c, PosponerReceiver::class.java).setAction(ACCION_POSPONER)).putExtra("min", min)
+                    .setData(android.net.Uri.parse("recordatorios://posponer/$min/${codificar(idTxt)}"))
+                b.addAction(Notification.Action.Builder(icono, n,
+                    PendingIntent.getBroadcast(c, id xor (0x5000 + min), q, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())
+            }
+        }
+        if (alarma) {
+            val pantalla = datos(i, Intent(c, AlarmaActivity::class.java)).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            b.setFullScreenIntent(PendingIntent.getActivity(c, id xor 0x414c, pantalla, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT), true)
+            b.setCategory(Notification.CATEGORY_ALARM).setAutoCancel(false).setOnlyAlertOnce(false).setTimeoutAfter(10 * 60_000)
+            val parar = datos(i, Intent(c, PosponerReceiver::class.java).setAction(ACCION_PARAR))
+                .setData(android.net.Uri.parse("recordatorios://parar/${codificar(idTxt)}"))
+            b.addAction(Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_aviso), "Parar",
+                PendingIntent.getBroadcast(c, id xor 0x5041, parar, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())
+            val n = b.build()
+            n.flags = n.flags or Notification.FLAG_INSISTENT
+            nm.notify(id, n)
+        } else nm.notify(id, b.build())
     }
 }
 
@@ -130,10 +204,16 @@ class HechoReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         val hecho = i.action == Avisos.ACCION_HECHO
         if (!hecho && i.action != Avisos.ACCION_DESHACER) return
-        val k = i.getStringExtra("k") ?: return
-        Nucleo.iniciar(c)
-        if (hecho) Calendario.marcar(k) else Calendario.desmarcar(k)
-        Avisos.mostrar(c, i, hecha = hecho)
-        Programador.pronto(c)   // con «Hecho» los avisos repetidos de esa tarea ya no se programan; con «Deshacer» vuelven
+        Avisos.hecho(c, i, hecho)
+    }
+}
+
+/** Botones «10 min», «1 hora», «Mañana» y «Parar» del aviso. */
+class PosponerReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        when (i.action) {
+            Avisos.ACCION_POSPONER -> Avisos.posponer(c, i, i.getIntExtra("min", 10))
+            Avisos.ACCION_PARAR -> Avisos.quitar(c, i)
+        }
     }
 }

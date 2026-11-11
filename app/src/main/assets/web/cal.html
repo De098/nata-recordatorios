@@ -134,7 +134,7 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
 #editar .caja { background: var(--fondo); }
 #editar h2 { margin: 0 4px 2px; padding: 0 0 4px 10%; font-size: 1.15rem; font-weight: 800; color: var(--texto);
   border-bottom: 1px solid var(--borde); }
-#editar .tipos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#editar .tipos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 #editar .tipos button { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0;
   padding: 4px 0; min-height: 0; color: var(--suave); font: inherit; font-size: .9rem; }
 #editar .tipos i { display: flex; }
@@ -345,8 +345,9 @@ html.estrecho #bvista > span:first-of-type { display: none; }
       <button type="button" data-t="tarea"><i></i>Tarea</button>
       <button type="button" data-t="cita"><i></i>Cita</button>
       <button type="button" data-t="cumple"><i></i>Cumpleaños</button>
+      <button type="button" data-t="cuenta"><i></i>Cuenta atrás</button>
     </div>
-    <select id="etipo" hidden><option value="tarea">Tarea</option><option value="cita">Cita</option><option value="cumple">Cumpleaños</option></select>
+    <select id="etipo" hidden><option value="tarea">Tarea</option><option value="cita">Cita</option><option value="cumple">Cumpleaños</option><option value="cuenta">Cuenta atrás</option></select>
     <input id="etexto" autocomplete="off" placeholder="¿Qué quieres apuntar?">
     <label class="cimp"><input type="checkbox" id="eimp">Importante</label>   <!-- 10-nov (D): menu.js casillaImportante -->
     <input id="enotas" autocomplete="off" placeholder="Notas (opcional)">
@@ -364,6 +365,9 @@ html.estrecho #bvista > span:first-of-type { display: none; }
       <label class="campo"><span>Avisar</span><select id="eavmas"></select></label>
       <div id="eavlista"></div>
       <div id="eavisos" hidden></div>
+    </div>
+    <div class="grupo" id="ealarma-g" hidden>
+      <label class="campo"><span>Que suene como alarma</span><input type="checkbox" id="ealarma"></label>
     </div>
     <div class="grupo">
       <label class="campo" id="ecada-et"><span>Recordar cada</span><select id="ecada"></select></label>
@@ -631,7 +635,7 @@ function pulsarLargo(b, hacer) {
 let editando = null, nuevo = false;
 const OP = {repetir: [["no","Una vez"],["diario","Cada día"],["semanal","Cada semana"],["mensual","Cada mes"],["ciclo","Días salteados (x sí, y no)"]],
   avisos: [[0,"A la hora"],[30,"30 min antes"],[60,"1 hora antes"],[120,"2 horas antes"],[180,"3 horas antes"],[360,"6 horas antes"],
-           ["dia","Al empezar el día (desde las 7:00)"],[1440,"1 día antes"],[2880,"2 días antes"],[10080,"1 semana antes"]],
+           ["dia","Al empezar el día"],[1440,"1 día antes"],[2880,"2 días antes"],[10080,"1 semana antes"]],
   cada: [[15,"15 minutos"],[30,"30 minutos"],[60,"1 hora"],[120,"2 horas"],[180,"3 horas"],[360,"6 horas"],[720,"12 horas"],[1440,"1 día"]],
   cada_def: 360,
   colores: [["","Azul de la app"],["rojo","🔴 Rojo"],["naranja","🟠 Naranja"],["amarillo","🟡 Amarillo"],["verde","🟢 Verde"],
@@ -651,22 +655,24 @@ function ponerOpciones() {
 }
 let tipoPrevio = "";
 function verCampos() {
-  const t = $("etipo").value, cumple = t === "cumple", cita = t === "cita" || cumple;
+  const t = $("etipo").value, cumple = t === "cumple", cuenta = t === "cuenta", cita = t === "cita" || cumple || cuenta;
   $("eavisos-et").hidden = !cita;
   $("ecada-et").hidden = cita;
-  $("ehora-et").hidden = cumple; $("erepetir-et").hidden = cumple; $("enacido-et").hidden = !cumple;
+  $("ehora-et").hidden = cumple || cuenta; $("erepetir-et").hidden = cumple || cuenta; $("enacido-et").hidden = !cumple;
+  $("ealarma-g").hidden = cumple || !window.Recordatorios;   // la alarma solo existe en la app
   $("enotas").hidden = cumple;   // cumples sin notas
-  $("eciclo-si").hidden = $("eciclo-no").hidden = cumple || $("erepetir").value !== "ciclo";
+  $("eciclo-si").hidden = $("eciclo-no").hidden = cumple || cuenta || $("erepetir").value !== "ciclo";
   for (const b of $("etipos").querySelectorAll("button")) b.classList.toggle("este", b.dataset.t === t);
   pintarColores();
-  $("etexto").placeholder = cumple ? "¿De quién es el cumple?" : "¿Qué quieres apuntar?";
+  $("etexto").placeholder = cumple ? "¿De quién es el cumple?" : cuenta ? "¿Qué estás esperando? (viaje, examen…)" : "¿Qué quieres apuntar?";
   if (cumple && nuevo && tipoPrevio !== "cumple") ponerAvisos([1440, "dia"]);   // cumple nuevo: el día antes y el mismo día
+  if (cuenta && nuevo && tipoPrevio !== "cuenta") ponerAvisos([10080, 1440, "dia"]);   // cuenta nueva: una semana antes, el día antes y el mismo día
   tipoPrevio = t;
 }
 $("etipo").onchange = verCampos;
 $("erepetir").onchange = verCampos;
 // 9-nov (D): el tipo se elige con pestañas con icono (el select #etipo queda oculto y es el que se lee al guardar)
-{ const ic = {tarea: "casilla", cita: "cal", cumple: "cumple"};
+{ const ic = {tarea: "casilla", cita: "cal", cumple: "cumple", cuenta: "reloj"};
   for (const b of $("etipos").querySelectorAll("button")) {
     if (window.ICO && ICO[ic[b.dataset.t]]) b.querySelector("i").innerHTML = ICO[ic[b.dataset.t]]();
     b.onclick = () => { $("etipo").value = b.dataset.t; verCampos(); };
@@ -728,7 +734,7 @@ function abrirNuevo(dia) {
   $("erepetir").value = "no"; $("esi").value = 1; $("eno").value = 1;
   { const a = window.ajustes ? ajustes.leer("aviso") : 1440; ponerAvisos(a == null ? [] : [a]); }   // el aviso elegido en Ajustes
   $("ecada").value = String((datos.opciones || OP).cada_def);
-  $("ecolor").value = "";
+  $("ecolor").value = ""; $("ealarma").checked = false;
   $("enota").textContent = "";
   $("eborrar").hidden = true;
   $("eguardar").textContent = "Añadir";
@@ -743,7 +749,8 @@ function abrirEditar(c) {
   $("etexto").value = c.t; $("enotas").value = c.notas || ""; impE.poner();
   $("efecha").value = c.ini.slice(0, 10);
   $("ehora").value = c.ini.slice(11, 16);
-  $("etipo").value = c.cumple ? "cumple" : c.tipo; tipoPrevio = $("etipo").value;
+  $("etipo").value = c.cumple ? "cumple" : c.cuenta ? "cuenta" : c.tipo; tipoPrevio = $("etipo").value;
+  $("ealarma").checked = !!c.alarma;
   $("enacido").value = c.nac || "";
   $("erepetir").value = c.r || "no";
   $("esi").value = (c.ciclo || [1, 1])[0]; $("eno").value = Math.max(1, (c.ciclo || [1, 1])[1]);
@@ -770,12 +777,14 @@ $("editar").onclick = ev => { if (ev.target === $("editar")) cerrarEditar(); };
 $("eguardar").onclick = () => {
   if (!editando && !nuevo) return;
   if (!$("etexto").value.trim()) { $("etexto").focus(); return; }
-  if (!$("efecha").value || (!$("ehora").value && $("etipo").value !== "cumple")) return;
+  if (!$("efecha").value || (!$("ehora").value && $("etipo").value !== "cumple" && $("etipo").value !== "cuenta")) return;
   const avisos = [...$("eavisos").querySelectorAll("input:checked")].map(c => JSON.parse(c.value));
   const d = {texto: impE.texto().trim(), fecha: $("efecha").value, hora: $("ehora").value,
     tipo: $("etipo").value, color: $("ecolor").value, repetir: $("erepetir").value,
     ciclo: [+$("esi").value || 1, +$("eno").value || 1], cada: +$("ecada").value, notas: $("enotas").value.trim()};
-  if (d.tipo === "cita" || d.tipo === "cumple") d.avisos = avisos;
+  if (d.tipo === "cita" || d.tipo === "cumple" || d.tipo === "cuenta") d.avisos = avisos;
+  if (!$("ealarma-g").hidden) d.alarma = $("ealarma").checked;
+  if (d.tipo === "cuenta") d.hora = "09:00";
   if (d.tipo === "cumple") { d.hora = "09:00"; d.nacido = +$("enacido").value || null; delete d.notas; }
   if (nuevo) mandar("/cal/anadir", JSON.stringify(d));
   else mandar("/cal/editar", JSON.stringify({id: editando.id, ...d}));
@@ -783,7 +792,7 @@ $("eguardar").onclick = () => {
 $("eborrar").onclick = async () => {
   if (!editando) return;
   const c = editando;
-  const que = c.tipo === "cumple" ? "Este cumpleaños" : c.tipo === "cita" ? "Esta cita" : "Esta tarea";
+  const que = c.tipo === "cumple" ? "Este cumpleaños" : c.cuenta ? "Esta cuenta atrás" : c.tipo === "cita" ? "Esta cita" : "Esta tarea";
   if (c.r && c.r !== "no" && !c.cumple && c.tipo !== "cumple" && c.d) {   // se repite: ¿solo esta vez o también las siguientes?
     const modo = await confirmarBorrarVez(c.t, c.d);
     if (!modo || editando !== c) return;

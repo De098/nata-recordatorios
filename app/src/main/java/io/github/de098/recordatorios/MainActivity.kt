@@ -78,6 +78,14 @@ class MainActivity : Activity() {
             try { startActivityForResult(i, PEDIR_IMPORTAR) } catch (_: Exception) { aviso("No se puede abrir archivos en este móvil") }
         }
 
+        /** Ajustes → horas de los avisos (hora del «todo el día», resumen diario). Valor «HH:MM»; resumen = «si» | «no». */
+        @JavascriptInterface fun ajusteNat(k: String): String { Nucleo.iniciar(this@MainActivity); return Nucleo.ajustesNat().optString(k, "") }
+        @JavascriptInterface fun ajusteNatPoner(k: String, v: String) {
+            if (k !in setOf("horaDia", "horaResumen", "resumen")) return
+            Nucleo.iniciar(this@MainActivity); Nucleo.ajusteNatPoner(k, v)
+            Programador.pronto(this@MainActivity)   // recolocar las alarmas con la hora nueva
+        }
+
         /** Ajustes → Copia de seguridad automática (semanal, en Descargas/Recordatorios). */
         @JavascriptInterface fun copiaAutoActiva(): Boolean = CopiaAuto.activa(this@MainActivity)
         @JavascriptInterface fun copiaAutoPoner(si: Boolean) = CopiaAuto.poner(this@MainActivity, si)
