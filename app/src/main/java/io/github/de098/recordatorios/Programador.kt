@@ -40,7 +40,7 @@ object Programador {
         Nucleo.iniciar(ctx)
         try { programar(ctx, Calendario.avisos()) } catch (_: Exception) { /* siguen valiendo las alarmas que ya había */ }
         try { Widgets.actualizarTodos(ctx) } catch (_: Exception) {}
-        try { CopiaAuto.siToca(ctx) } catch (_: Exception) {}   // copia semanal en Descargas (solo si toca)
+        try { CopiaAuto.siToca(ctx) } catch (_: Exception) {}   // copia semanal en Documentos (solo si toca)
     }
 
     private fun programar(c: Context, lista: List<Calendario.Aviso>) {
