@@ -11,20 +11,22 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
- * Copia de seguridad automática (11-nov-2026): una vez por semana se guarda un archivo .json en Descargas/Recordatorios
+ * Copia de seguridad automática (11-nov-2026): una vez por semana se guarda un archivo .json en Documentos/Recordatorios
  * (el mismo formato que «Exportar», se recupera con «Importar»). Solo se escribe si algo ha cambiado desde la última
  * copia, y se conservan las [CONSERVAR] más recientes. No hace falta ningún permiso: es un archivo creado por la propia
- * app en Descargas (MediaStore, Android 10 o superior). Si se desinstala la app, las copias se quedan en Descargas.
+ * app en Documentos (MediaStore, Android 10 o superior). Si se desinstala la app, las copias se quedan en Documentos.
  *
  * Carpeta elegida: con MediaStore una app solo ve los archivos que creó ella, así que tras reinstalar no podría borrar
  * las copias de la instalación anterior. Si la persona elige la carpeta una vez (selector del sistema, Ajustes), la app
  * recibe permiso sobre TODO lo que hay dentro y guarda y limpia ahí, también las copias viejas. Sin carpeta elegida
- * (o si se pierde el permiso) se sigue usando Descargas/Recordatorios por MediaStore.
+ * (o si se pierde el permiso) se sigue usando Documentos/Recordatorios por MediaStore.
  * Se comprueba cada vez que se ponen al día los avisos (cada 15 min, al abrir la app…): [siToca] es barato.
  */
 object CopiaAuto {
     private const val PREFS = "copiaauto"
     private const val CARPETA = "Recordatorios"
+    /** Documents/Recordatorios: los archivos que no son foto, música ni vídeo van por la colección general de MediaStore. */
+    private val ARCHIVOS: Uri get() = MediaStore.Files.getContentUri("external")
     private const val PREFIJO = "recordatorios-copia-auto-"
     private const val CONSERVAR = 8
     private const val CADA_MS = 7 * 24 * 3600 * 1000L
@@ -42,16 +44,16 @@ object CopiaAuto {
         return if (ok) u else null
     }
 
-    /** Nombre para enseñar en Ajustes («Download/Recordatorios») o vacío si no hay carpeta elegida. */
+    /** Nombre para enseñar en Ajustes («Documents/Recordatorios») o vacío si no hay carpeta elegida. */
     fun nombreCarpeta(c: Context): String {
         val u = carpeta(c) ?: return ""
         val id = try { DocumentsContract.getTreeDocumentId(u) } catch (_: Exception) { return "Carpeta elegida" }
         return id.substringAfter(':', id).ifEmpty { "Memoria interna" }
     }
 
-    /** Carpeta para abrir el selector: Descargas/Recordatorios (si no existe, el sistema abre otra). */
+    /** Carpeta para abrir el selector: Documentos/Recordatorios (si no existe, el sistema abre otra). */
     fun carpetaInicial(): Uri =
-        DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download/$CARPETA")
+        DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents/$CARPETA")
 
     /** Guarda la carpeta que ha elegido la persona (con permiso permanente) y suelta la anterior. */
     @Synchronized
@@ -68,7 +70,7 @@ object CopiaAuto {
     }
 
     /**
-     * Crea la carpeta Descargas/Recordatorios si aún no existe (al instalar, al actualizar y al abrir la app), para que
+     * Crea la carpeta Documentos/Recordatorios si aún no existe (al instalar, al actualizar y al abrir la app), para que
      * esté ahí desde el principio. Si ya existe (o ya la creó esta app) no hace nada, así no se repite ni se duplica.
      * Una carpeta no se puede crear vacía con MediaStore: se deja dentro un LEEME que explica para qué es.
      * Si la persona ha elegido otra carpeta, esa ya existe y no hay nada que crear.
@@ -78,19 +80,19 @@ object CopiaAuto {
         val ctx = c.applicationContext
         if (!activa(ctx) || carpeta(ctx) != null) return
         val p = prefs(ctx)
-        val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), CARPETA)
+        val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOCUMENTS), CARPETA)
         if (dir.exists()) { p.edit().putBoolean("carpetaCreada", true).apply(); return }
         if (p.getBoolean("carpetaCreada", false)) return   // ya la creó esta app (si la han borrado, la recrea la próxima copia)
         val r = ctx.contentResolver
-        val ya = r.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.MediaColumns._ID),
-            "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("Download/$CARPETA%"), null)?.use { it.count > 0 } ?: false
+        val ya = r.query(ARCHIVOS, arrayOf(MediaStore.MediaColumns._ID),
+            "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("Documents/$CARPETA%"), null)?.use { it.count > 0 } ?: false
         if (!ya) try {
             val v = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, "LEEME-recordatorios.txt")
                 put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/$CARPETA")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "Documents/$CARPETA")
             }
-            val uri = r.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v)
+            val uri = r.insert(ARCHIVOS, v)
             if (uri != null) r.openOutputStream(uri, "wt")!!.use {
                 it.write(("Aquí guarda la app Recordatorios sus copias de seguridad automáticas (recordatorios-copia-auto-….json).\n" +
                     "Para recuperarlas: en la app, toca el logo → Importar y elige el archivo.\n").toByteArray())
@@ -99,7 +101,7 @@ object CopiaAuto {
         p.edit().putBoolean("carpetaCreada", true).apply()
     }
 
-    /** Vuelve a la carpeta por defecto (Descargas/Recordatorios, automática) y hace una copia ya. */
+    /** Vuelve a la carpeta por defecto (Documentos/Recordatorios, automática) y hace una copia ya. */
     @Synchronized
     fun usarPorDefecto(c: Context): String {
         val ctx = c.applicationContext
@@ -155,7 +157,7 @@ object CopiaAuto {
             val sitio = if (arbol != null && guardarEnCarpeta(ctx, arbol, texto)) {
                 limpiarCarpeta(ctx, arbol); nombreCarpeta(ctx)
             } else {   // sin carpeta elegida o no se ha podido escribir en ella
-                guardar(ctx, texto); limpiar(ctx); "Descargas/$CARPETA"
+                guardar(ctx, texto); limpiar(ctx); "Documentos/$CARPETA"
             }
             p.edit().putLong("ultima", ahora).putString("huella", huella).apply()
             "Copia guardada en $sitio"
@@ -205,10 +207,10 @@ object CopiaAuto {
         val v = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, nombreNuevo())
             put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
-            put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/$CARPETA")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, "Documents/$CARPETA")
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
-        val uri = r.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: throw IllegalStateException("sin sitio")
+        val uri = r.insert(ARCHIVOS, v) ?: throw IllegalStateException("sin sitio")
         try {
             r.openOutputStream(uri, "wt")!!.use { it.write(texto.toByteArray()) }
             r.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
@@ -222,13 +224,13 @@ object CopiaAuto {
     private fun limpiar(c: Context) {
         val r = c.contentResolver
         val lista = mutableListOf<Pair<String, android.net.Uri>>()
-        r.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+        r.query(ARCHIVOS,
             arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME),
             "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? AND ${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?",
-            arrayOf("Download/$CARPETA%", "$PREFIJO%"), null)?.use { q ->
+            arrayOf("Documents/$CARPETA%", "$PREFIJO%"), null)?.use { q ->
             while (q.moveToNext()) {
                 val nombre = q.getString(1) ?: continue
-                lista += nombre to android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, q.getLong(0))
+                lista += nombre to android.content.ContentUris.withAppendedId(ARCHIVOS, q.getLong(0))
             }
         }
         for ((_, uri) in lista.sortedByDescending { it.first }.drop(CONSERVAR)) {

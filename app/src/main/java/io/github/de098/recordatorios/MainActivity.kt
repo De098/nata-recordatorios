@@ -87,7 +87,7 @@ class MainActivity : Activity() {
             Programador.pronto(this@MainActivity)   // recolocar las alarmas con la hora nueva
         }
 
-        /** Ajustes → Copia de seguridad automática (semanal, en Descargas/Recordatorios). */
+        /** Ajustes → Copia de seguridad automática (semanal, en Documentos/Recordatorios). */
         @JavascriptInterface fun copiaAutoActiva(): Boolean = CopiaAuto.activa(this@MainActivity)
         @JavascriptInterface fun copiaAutoPoner(si: Boolean) = CopiaAuto.poner(this@MainActivity, si)
         @JavascriptInterface fun copiaAutoUltima(): String = CopiaAuto.ultima(this@MainActivity)
@@ -251,7 +251,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        thread(name = "copia-carpeta") { CopiaAuto.preparar(this) }   // crea Descargas/Recordatorios si no existe (instalación nueva)
+        thread(name = "copia-carpeta") { CopiaAuto.preparar(this) }   // crea Documentos/Recordatorios si no existe (instalación nueva)
         thread(name = "programador") { Programador.ahora(this) }   // al abrir la app: avisos y widgets al día
     }
 
