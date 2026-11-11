@@ -2,6 +2,9 @@ package io.github.de098.recordatorios
 
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import org.json.JSONObject
 import java.time.LocalDateTime
@@ -12,6 +15,11 @@ import java.time.format.DateTimeFormatter
  * (el mismo formato que «Exportar», se recupera con «Importar»). Solo se escribe si algo ha cambiado desde la última
  * copia, y se conservan las [CONSERVAR] más recientes. No hace falta ningún permiso: es un archivo creado por la propia
  * app en Descargas (MediaStore, Android 10 o superior). Si se desinstala la app, las copias se quedan en Descargas.
+ *
+ * Carpeta elegida: con MediaStore una app solo ve los archivos que creó ella, así que tras reinstalar no podría borrar
+ * las copias de la instalación anterior. Si la persona elige la carpeta una vez (selector del sistema, Ajustes), la app
+ * recibe permiso sobre TODO lo que hay dentro y guarda y limpia ahí, también las copias viejas. Sin carpeta elegida
+ * (o si se pierde el permiso) se sigue usando Descargas/Recordatorios por MediaStore.
  * Se comprueba cada vez que se ponen al día los avisos (cada 15 min, al abrir la app…): [siToca] es barato.
  */
 object CopiaAuto {
@@ -25,6 +33,39 @@ object CopiaAuto {
 
     fun activa(c: Context): Boolean = prefs(c).getBoolean("activa", true)
     fun poner(c: Context, si: Boolean) { prefs(c).edit().putBoolean("activa", si).apply() }
+
+    /** Carpeta elegida (árbol del selector) si aún tenemos permiso para escribir en ella. */
+    private fun carpeta(c: Context): Uri? {
+        val t = prefs(c).getString("carpeta", null) ?: return null
+        val u = Uri.parse(t)
+        val ok = c.contentResolver.persistedUriPermissions.any { it.uri == u && it.isWritePermission }
+        return if (ok) u else null
+    }
+
+    /** Nombre para enseñar en Ajustes («Download/Recordatorios») o vacío si no hay carpeta elegida. */
+    fun nombreCarpeta(c: Context): String {
+        val u = carpeta(c) ?: return ""
+        val id = try { DocumentsContract.getTreeDocumentId(u) } catch (_: Exception) { return "Carpeta elegida" }
+        return id.substringAfter(':', id).ifEmpty { "Memoria interna" }
+    }
+
+    /** Carpeta para abrir el selector: Descargas/Recordatorios (si no existe, el sistema abre otra). */
+    fun carpetaInicial(): Uri =
+        DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download/$CARPETA")
+
+    /** Guarda la carpeta que ha elegido la persona (con permiso permanente) y suelta la anterior. */
+    @Synchronized
+    fun elegirCarpeta(c: Context, u: Uri): String {
+        val ctx = c.applicationContext
+        val r = ctx.contentResolver
+        val modo = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        r.takePersistableUriPermission(u, modo)
+        val antes = prefs(ctx).getString("carpeta", null)
+        if (antes != null && antes != u.toString())
+            try { r.releasePersistableUriPermission(Uri.parse(antes), modo) } catch (_: Exception) {}
+        prefs(ctx).edit().putString("carpeta", u.toString()).apply()
+        return hacer(ctx, forzar = true)   // copia ya en la carpeta nueva y limpia lo viejo que haya en ella
+    }
 
     /** Fecha de la última copia hecha («2026-11-11») o vacío si aún no hay. */
     fun ultima(c: Context): String {
@@ -63,20 +104,60 @@ object CopiaAuto {
             if (!forzar && huella == p.getString("huella", "")) {   // nada ha cambiado desde la última copia
                 p.edit().putLong("ultima", ahora).apply(); return "Sin cambios desde la última copia"
             }
-            guardar(ctx, Copia.exportar())
+            val texto = Copia.exportar()
+            val arbol = carpeta(ctx)
+            val sitio = if (arbol != null && guardarEnCarpeta(ctx, arbol, texto)) {
+                limpiarCarpeta(ctx, arbol); nombreCarpeta(ctx)
+            } else {   // sin carpeta elegida o no se ha podido escribir en ella
+                guardar(ctx, texto); limpiar(ctx); "Descargas/$CARPETA"
+            }
             p.edit().putLong("ultima", ahora).putString("huella", huella).apply()
-            limpiar(ctx)
-            "Copia guardada en Descargas/$CARPETA"
+            "Copia guardada en $sitio"
         } catch (_: Exception) {
             "No se ha podido guardar la copia"   // se reintenta en el siguiente repaso (no se anota «ultima»)
         }
     }
 
+    private fun nombreNuevo() = PREFIJO + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmm")) + ".json"
+
+    /** Escribe la copia en la carpeta elegida. false si no se ha podido (carpeta borrada, sin sitio…). */
+    private fun guardarEnCarpeta(c: Context, arbol: Uri, texto: String): Boolean {
+        val r = c.contentResolver
+        var doc: Uri? = null
+        return try {
+            val padre = DocumentsContract.buildDocumentUriUsingTree(arbol, DocumentsContract.getTreeDocumentId(arbol))
+            doc = DocumentsContract.createDocument(r, padre, "application/json", nombreNuevo()) ?: return false
+            r.openOutputStream(doc, "wt")!!.use { it.write(texto.toByteArray()) }
+            true
+        } catch (_: Exception) {
+            doc?.let { try { DocumentsContract.deleteDocument(r, it) } catch (_: Exception) {} }
+            false
+        }
+    }
+
+    /** Borra las copias automáticas más antiguas de la carpeta elegida, también las de instalaciones anteriores. */
+    private fun limpiarCarpeta(c: Context, arbol: Uri) {
+        val r = c.contentResolver
+        val hijos = DocumentsContract.buildChildDocumentsUriUsingTree(arbol, DocumentsContract.getTreeDocumentId(arbol))
+        val lista = mutableListOf<Pair<String, String>>()   // nombre, id del documento
+        try {
+            r.query(hijos, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+                null, null, null)?.use { q ->
+                while (q.moveToNext()) {
+                    val nombre = q.getString(1) ?: continue
+                    if (nombre.startsWith(PREFIJO) && nombre.endsWith(".json")) lista += nombre to q.getString(0)
+                }
+            }
+        } catch (_: Exception) { return }
+        for ((_, id) in lista.sortedByDescending { it.first }.drop(CONSERVAR)) {
+            try { DocumentsContract.deleteDocument(r, DocumentsContract.buildDocumentUriUsingTree(arbol, id)) } catch (_: Exception) {}
+        }
+    }
+
     private fun guardar(c: Context, texto: String) {
         val r = c.contentResolver
-        val hoy = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmm"))
         val v = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, "$PREFIJO$hoy.json")
+            put(MediaStore.MediaColumns.DISPLAY_NAME, nombreNuevo())
             put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
             put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/$CARPETA")
             put(MediaStore.MediaColumns.IS_PENDING, 1)
@@ -91,7 +172,7 @@ object CopiaAuto {
         }
     }
 
-    /** Borra las más antiguas de las que ha creado esta app (las de una instalación anterior no son visibles). */
+    /** Borra las más antiguas de las que ha creado esta app (sin carpeta elegida, las de una instalación anterior no se ven). */
     private fun limpiar(c: Context) {
         val r = c.contentResolver
         val lista = mutableListOf<Pair<String, android.net.Uri>>()

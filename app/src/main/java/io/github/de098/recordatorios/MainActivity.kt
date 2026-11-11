@@ -40,6 +40,7 @@ class MainActivity : Activity() {
         private val HOST = Uri.parse(Rutas.ORIGEN).host
         private const val PEDIR_EXPORTAR = 41
         private const val PEDIR_IMPORTAR = 42
+        private const val PEDIR_CARPETA = 43
         private const val MAX_COPIA = 50 * 1024 * 1024   // 50 MB
     }
 
@@ -91,6 +92,18 @@ class MainActivity : Activity() {
         @JavascriptInterface fun copiaAutoPoner(si: Boolean) = CopiaAuto.poner(this@MainActivity, si)
         @JavascriptInterface fun copiaAutoUltima(): String = CopiaAuto.ultima(this@MainActivity)
         @JavascriptInterface fun copiaAutoAhora(): String = CopiaAuto.ahora(this@MainActivity)
+        @JavascriptInterface fun copiaAutoCarpeta(): String = CopiaAuto.nombreCarpeta(this@MainActivity)
+
+        /** Ajustes → «Carpeta de las copias»: el sistema deja elegir una carpeta y da permiso sobre todo lo que tiene
+         *  dentro, así se pueden borrar también las copias viejas de una instalación anterior. */
+        @JavascriptInterface
+        fun copiaAutoElegir() = runOnUiThread {
+            val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                .putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, CopiaAuto.carpetaInicial())
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+            try { startActivityForResult(i, PEDIR_CARPETA) } catch (_: Exception) { aviso("No se pueden elegir carpetas en este móvil") }
+        }
 
         /** Menú del logo: versión de la app, la que pone el build (versionName); cambia sola al compilar. */
         @JavascriptInterface
@@ -330,6 +343,17 @@ class MainActivity : Activity() {
         super.onActivityResult(pedido, resultado, datos)
         val uri = datos?.data
         if (resultado != RESULT_OK || uri == null) return
+        if (pedido == PEDIR_CARPETA) {
+            thread(name = "copia") {
+                val msj = try { CopiaAuto.elegirCarpeta(this, uri) } catch (_: Exception) { "No se ha podido usar esa carpeta" }
+                runOnUiThread {
+                    aviso(msj)
+                    // Ajustes abierto: que repinte la carpeta y la fecha de la última copia
+                    for (p in pestanas) if (p.lista) p.web.evaluateJavascript("window.dispatchEvent(new Event('copiacarpeta'))", null)
+                }
+            }
+            return
+        }
         thread(name = "copia") {
             val msj = try {
                 when (pedido) {
