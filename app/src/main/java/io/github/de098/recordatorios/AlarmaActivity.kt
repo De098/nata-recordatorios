@@ -16,7 +16,7 @@ import android.widget.TextView
 
 /**
  * Pantalla de las alarmas (11-nov): sale encima de la pantalla de bloqueo cuando suena un aviso marcado
- * «Que suene como alarma». El sonido lo da la propia notificación (canal «Alarmas», se repite hasta pararlo);
+ * «Que suene alarma». El sonido lo da la propia notificación (canal «Alarmas», se repite hasta pararlo);
  * aquí están los botones grandes: Parar, Hecho (tareas) y posponer.
  */
 class AlarmaActivity : Activity() {

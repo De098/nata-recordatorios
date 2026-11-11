@@ -51,7 +51,7 @@ object Avisos {
             setSound(android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI, android.media.AudioAttributes.Builder()
                 .setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
             enableVibration(true); vibrationPattern = longArrayOf(0, 600, 400, 600, 400, 600)
-            description = "Avisos de lo que marcas «Que suene como alarma»"
+            description = "Avisos de lo que marcas «Que suene alarma»"
         })
     }
 

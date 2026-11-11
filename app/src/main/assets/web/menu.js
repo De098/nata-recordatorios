@@ -67,6 +67,12 @@
       + `<path d="M11.5,31.5 q4.2,3.6 8.4,0 t8.4,0 t8.4,0" fill="none" stroke="${C}" stroke-width="2.6" stroke-linecap="round"/>`
       + `<line x1="24" y1="25" x2="24" y2="17" stroke="${G}" stroke-width="3.4" stroke-linecap="round"/>`
       + `<path d="M24,6.5 c3.2,3.6 3.2,7 0,8 c-3.2,-1 -3.2,-4.4 0,-8 Z" fill="${AC}"/>`),
+    // 11-nov: despertador antiguo (dos campanas arriba, dos patitas abajo) para la casilla «Que suene alarma»
+    despertador: () => ico(`<path d="M-6.5,0 a6.5,6.5 0 0 1 13,0 Z" transform="translate(11.5,14) rotate(-38)" fill="${AC}" stroke="${G}" stroke-width="3" stroke-linejoin="round"/>`
+      + `<path d="M-6.5,0 a6.5,6.5 0 0 1 13,0 Z" transform="translate(36.5,14) rotate(38)" fill="${AC}" stroke="${G}" stroke-width="3" stroke-linejoin="round"/>`
+      + `<line x1="15" y1="38" x2="10.5" y2="45" stroke="${G}" stroke-width="3.4" stroke-linecap="round"/><line x1="33" y1="38" x2="37.5" y2="45" stroke="${G}" stroke-width="3.4" stroke-linecap="round"/>`
+      + `<circle cx="24" cy="26" r="15" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/>`
+      + `<path d="M24,17 V26 L30,30" fill="none" stroke="${C}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="26" r="2" fill="${AC}"/>`),
     // 11-nov: reloj para la pestaña «Cuenta atrás» del formulario
     reloj: () => ico(`<circle cx="24" cy="26" r="15" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/>`
       + `<path d="M24,17 V26 L30,30" fill="none" stroke="${C}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`
