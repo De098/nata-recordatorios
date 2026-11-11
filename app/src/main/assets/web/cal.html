@@ -146,8 +146,11 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
 #editar #enotas { min-height: 50px; }
 #editar label.cimp:has(> #eimp) { padding-left: 12px; margin: -2px 0; }   /* casilla «Importante»: alineada con el título */
 /* 11-nov: casilla «Que suene como alarma», como la de «Importante» pero en azul de la app */
+#editar .filacasillas { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+#editar .calarma-ico { display: flex; margin-right: -2px; }
+#editar .calarma-ico .ico { width: 22px; height: 22px; }
 #editar label.calarma { display: inline-flex; align-items: center; gap: 9px; align-self: flex-start; justify-self: start; width: auto;
-  padding: 6px 4px 6px 12px; margin: -2px 0; font-size: .95rem; font-weight: 700; color: var(--suave); cursor: pointer;
+  padding: 6px 4px; margin: -2px 0; font-size: .95rem; font-weight: 700; color: var(--suave); cursor: pointer;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 #editar label.calarma[hidden] { display: none; }
 #editar label.calarma > #ealarma { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; min-height: 0; padding: 0; margin: 0;
@@ -358,7 +361,10 @@ html.estrecho #bvista > span:first-of-type { display: none; }
     </div>
     <select id="etipo" hidden><option value="tarea">Tarea</option><option value="cita">Cita</option><option value="cumple">Cumpleaños</option><option value="cuenta">Cuenta atrás</option></select>
     <input id="etexto" autocomplete="off" placeholder="¿Qué quieres apuntar?">
+    <div class="filacasillas">
     <label class="cimp"><input type="checkbox" id="eimp">Importante</label>   <!-- 10-nov (D): menu.js casillaImportante -->
+    <label class="calarma" id="ealarma-g" hidden><input type="checkbox" id="ealarma"><i class="calarma-ico"></i>Que suene como alarma</label>
+    </div>
     <input id="enotas" autocomplete="off" placeholder="Notas (opcional)">
     <div class="grupo">
       <label class="campo"><span>Día</span><input id="efecha" type="date"></label>
@@ -375,7 +381,6 @@ html.estrecho #bvista > span:first-of-type { display: none; }
       <div id="eavlista"></div>
       <div id="eavisos" hidden></div>
     </div>
-    <label class="calarma" id="ealarma-g" hidden><input type="checkbox" id="ealarma">⏰ Que suene como alarma</label>
     <div class="grupo">
       <label class="campo" id="ecada-et"><span>Recordar cada</span><select id="ecada"></select></label>
       <div class="campo ccolor"><span>Color</span>
@@ -684,6 +689,8 @@ $("erepetir").onchange = verCampos;
     if (window.ICO && ICO[ic[b.dataset.t]]) b.querySelector("i").innerHTML = ICO[ic[b.dataset.t]]();
     b.onclick = () => { $("etipo").value = b.dataset.t; verCampos(); };
   } }
+// 11-nov: reloj de la app en la casilla de la alarma
+if (window.ICO && ICO.reloj) document.querySelector("#ealarma-g .calarma-ico").innerHTML = ICO.reloj();
 // 10-nov (D): círculos de color (el select #ecolor queda oculto y es el que se lee al guardar)
 const HEXCOL = {"": "#29b6f6", rojo: "#e01b24", naranja: "#ff7800", amarillo: "#f6d32d", verde: "#2ec27e",
   azul: "#3584e4", morado: "#9141ac", marron: "#986a44", negro: "#000000"};
