@@ -23,7 +23,7 @@ object Calendario {
         put("r", it.repetir)
         put("ciclo", it.ciclo?.let { JSONArray(listOf(it.first, it.second)) } ?: JSONObject.NULL)
         put("avisos", JSONArray(it.avisos.map { N.avisoJson(it) }))
-        put("cada", it.cada); put("cumple", it.cumple); put("cuenta", it.cuenta); put("alarma", it.alarma); put("nac", it.nacido ?: JSONObject.NULL)
+        put("cada", it.cada); put("cumple", it.cumple); put("cuenta", it.cuenta); put("conhora", it.conHora); put("alarma", it.alarma); put("nac", it.nacido ?: JSONObject.NULL)
         put("notas", it.notas)
     }
 
@@ -108,14 +108,15 @@ object Calendario {
      * tipo «cumple» = cumpleaños (cita anual a las 9:00). Al cambiar, lo que no venga se conserva.
      */
     fun guardar(cuerpo: String, nuevo: Boolean = false): String {
-        val e: JSONObject; val viejo: Item?; val texto: String; val cumple: Boolean; val cuenta: Boolean; val inicio: LocalDateTime
+        val e: JSONObject; val viejo: Item?; val texto: String; val cumple: Boolean; val cuenta: Boolean; val conHora: Boolean; val inicio: LocalDateTime
         try {
             e = JSONObject(cuerpo)
             viejo = if (nuevo) null else N.leerItems().first { it.id == e.getString("id") }
             texto = e.getString("texto").trim()
             cumple = e.optString("tipo") == "cumple"
             cuenta = e.optString("tipo") == "cuenta"
-            inicio = LocalDateTime.parse("${e.getString("fecha")}T${if (cumple || cuenta) "09:00" else e.getString("hora")}")
+            conHora = cuenta && e.optBoolean("conhora")
+            inicio = LocalDateTime.parse("${e.getString("fecha")}T${if (cumple || (cuenta && !conHora)) "09:00" else e.getString("hora")}")
         } catch (_: Exception) {
             return "No guardado: datos raros"
         }
@@ -149,7 +150,7 @@ object Calendario {
         val antes = avisos.filter { it >= 0 }.minOrNull() ?: -1
         val it = N.guardarItem(texto, inicio, repetir, tipo, antes, ciclo, avisos, cada, color, id = viejo?.id,
             cumple = cumple, nacido = nacido, notas0 = if (e.has("notas")) N.txt(e, "notas").take(500) else null,
-            alarma = if (cumple) false else if (e.has("alarma")) e.optBoolean("alarma") else viejo?.alarma ?: false, cuenta = cuenta)
+            alarma = if (cumple) false else if (e.has("alarma")) e.optBoolean("alarma") else viejo?.alarma ?: false, cuenta = cuenta, conHora = conHora)
         // tarea repetida con inicio ya pasado → no avisar ya mismo de la vez vieja (al cambiar, solo si cambian fecha o repetición)
         val ahora = LocalDateTime.now()
         val cambia = viejo == null || viejo.inicio != inicio || viejo.repetir != repetir ||

@@ -153,10 +153,10 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
   padding: 6px 4px; margin: -2px 0; font-size: .95rem; font-weight: 700; color: var(--suave); cursor: pointer;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 #editar label.calarma[hidden] { display: none; }
-#editar label.calarma > #ealarma { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; min-height: 0; padding: 0; margin: 0;
+#editar label.calarma > input { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; min-height: 0; padding: 0; margin: 0;
   flex: none; border: 2.5px solid var(--acento); border-radius: 7px; background: var(--tarjeta); cursor: pointer; }
-#editar label.calarma > #ealarma:checked { background: var(--acento) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat; }
-#editar label.calarma:has(> #ealarma:checked) { color: var(--acento); }
+#editar label.calarma > input:checked { background: var(--acento) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat; }
+#editar label.calarma:has(> input:checked) { color: var(--acento); }
 #editar .grupo { background: var(--tarjeta); border-radius: 14px; padding: 0 14px; }
 #editar .grupo:not(:has(> :not([hidden]))) { display: none; }
 #editar .grupo > :not([hidden]) ~ :not([hidden]), #eavlista > * + * { border-top: 1px solid var(--linea); }
@@ -371,6 +371,7 @@ html.estrecho #bvista > span:first-of-type { display: none; }
       <label class="campo" id="ehora-et"><span>Hora</span><input id="ehora" type="time"></label>
       <label class="campo" id="enacido-et" hidden><span>Año en que nació</span><input id="enacido" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Opcional"></label>
     </div>
+    <label class="calarma" id="econhora-g" hidden><input type="checkbox" id="econhora"><i class="calarma-ico"></i>Poner hora</label>
     <div class="grupo">
       <label class="campo" id="erepetir-et"><span>Repetir</span><select id="erepetir"></select></label>
       <label class="campo" id="eciclo-si"><span>Días que sí</span><input id="esi" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
@@ -670,7 +671,8 @@ function verCampos() {
   const t = $("etipo").value, cumple = t === "cumple", cuenta = t === "cuenta", cita = t === "cita" || cumple || cuenta;
   $("eavisos-et").hidden = !cita;
   $("ecada-et").hidden = cita;
-  $("ehora-et").hidden = cumple || cuenta; $("erepetir-et").hidden = cumple || cuenta; $("enacido-et").hidden = !cumple;
+  $("econhora-g").hidden = !cuenta;
+  $("ehora-et").hidden = cumple || (cuenta && !$("econhora").checked); $("erepetir-et").hidden = cumple || cuenta; $("enacido-et").hidden = !cumple;
   $("ealarma-g").hidden = cumple || !window.Recordatorios;   // la alarma solo existe en la app
   $("enotas").hidden = cumple;   // cumples sin notas
   $("eciclo-si").hidden = $("eciclo-no").hidden = cumple || cuenta || $("erepetir").value !== "ciclo";
@@ -682,6 +684,7 @@ function verCampos() {
   tipoPrevio = t;
 }
 $("etipo").onchange = verCampos;
+$("econhora").onchange = verCampos;
 $("erepetir").onchange = verCampos;
 // 9-nov (D): el tipo se elige con pestañas con icono (el select #etipo queda oculto y es el que se lee al guardar)
 { const ic = {tarea: "casilla", cita: "cal", cumple: "cumple", cuenta: "reloj"};
@@ -691,6 +694,7 @@ $("erepetir").onchange = verCampos;
   } }
 // 11-nov: despertador de la app en la casilla de la alarma
 if (window.ICO && ICO.despertador) document.querySelector("#ealarma-g .calarma-ico").innerHTML = ICO.despertador();
+if (window.ICO && ICO.reloj) document.querySelector("#econhora-g .calarma-ico").innerHTML = ICO.reloj();
 // 10-nov (D): círculos de color (el select #ecolor queda oculto y es el que se lee al guardar)
 const HEXCOL = {"": "#29b6f6", rojo: "#e01b24", naranja: "#ff7800", amarillo: "#f6d32d", verde: "#2ec27e",
   azul: "#3584e4", morado: "#9141ac", marron: "#986a44", negro: "#000000"};
@@ -748,7 +752,7 @@ function abrirNuevo(dia) {
   $("erepetir").value = "no"; $("esi").value = 1; $("eno").value = 1;
   { const a = window.ajustes ? ajustes.leer("aviso") : 1440; ponerAvisos(a == null ? [] : [a]); }   // el aviso elegido en Ajustes
   $("ecada").value = String((datos.opciones || OP).cada_def);
-  $("ecolor").value = ""; $("ealarma").checked = false;
+  $("ecolor").value = ""; $("ealarma").checked = false; $("econhora").checked = false;
   $("enota").textContent = "";
   $("eborrar").hidden = true;
   $("eguardar").textContent = "Añadir";
@@ -764,7 +768,7 @@ function abrirEditar(c) {
   $("efecha").value = c.ini.slice(0, 10);
   $("ehora").value = c.ini.slice(11, 16);
   $("etipo").value = c.cumple ? "cumple" : c.cuenta ? "cuenta" : c.tipo; tipoPrevio = $("etipo").value;
-  $("ealarma").checked = !!c.alarma;
+  $("ealarma").checked = !!c.alarma; $("econhora").checked = !!c.conhora;
   $("enacido").value = c.nac || "";
   $("erepetir").value = c.r || "no";
   $("esi").value = (c.ciclo || [1, 1])[0]; $("eno").value = Math.max(1, (c.ciclo || [1, 1])[1]);
@@ -791,14 +795,14 @@ $("editar").onclick = ev => { if (ev.target === $("editar")) cerrarEditar(); };
 $("eguardar").onclick = () => {
   if (!editando && !nuevo) return;
   if (!$("etexto").value.trim()) { $("etexto").focus(); return; }
-  if (!$("efecha").value || (!$("ehora").value && $("etipo").value !== "cumple" && $("etipo").value !== "cuenta")) return;
+  if (!$("efecha").value || (!$("ehora").value && $("etipo").value !== "cumple" && !($("etipo").value === "cuenta" && !$("econhora").checked))) return;
   const avisos = [...$("eavisos").querySelectorAll("input:checked")].map(c => JSON.parse(c.value));
   const d = {texto: impE.texto().trim(), fecha: $("efecha").value, hora: $("ehora").value,
     tipo: $("etipo").value, color: $("ecolor").value, repetir: $("erepetir").value,
     ciclo: [+$("esi").value || 1, +$("eno").value || 1], cada: +$("ecada").value, notas: $("enotas").value.trim()};
   if (d.tipo === "cita" || d.tipo === "cumple" || d.tipo === "cuenta") d.avisos = avisos;
   if (!$("ealarma-g").hidden) d.alarma = $("ealarma").checked;
-  if (d.tipo === "cuenta") d.hora = "09:00";
+  if (d.tipo === "cuenta") { d.conhora = $("econhora").checked; if (!d.conhora) d.hora = "09:00"; }
   if (d.tipo === "cumple") { d.hora = "09:00"; d.nacido = +$("enacido").value || null; delete d.notas; }
   if (nuevo) mandar("/cal/anadir", JSON.stringify(d));
   else mandar("/cal/editar", JSON.stringify({id: editando.id, ...d}));

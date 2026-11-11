@@ -63,6 +63,7 @@ object Widgets {
         for (id in am.getAppWidgetIds(ComponentName(c, WMes::class.java))) mes(c, am, id)
         for (id in am.getAppWidgetIds(ComponentName(c, WMesGrande::class.java))) mesGrande(c, am, id)
         for (id in am.getAppWidgetIds(ComponentName(c, WBotones::class.java))) botones(c, am, id)
+        Cuenta.actualizar(c)
     }
 
     private fun abrir(c: Context, rc: Int, dia: String? = null, pestana: String? = null, accion: String? = null): PendingIntent {

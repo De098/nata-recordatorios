@@ -86,6 +86,27 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_botones_info" />
         </receiver>
 
+        <!-- widget Cuenta atrás: se elige cuál al añadirlo -->
+        <receiver
+            android:name=".WCuenta"
+            android:label="@string/w_nombre_cuenta"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/w_cuenta_info" />
+        </receiver>
+        <activity
+            android:name=".CuentaConfig"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- pulsaciones de los widgets (✔ Hecho, actualizar, abrir un día): sin pantalla -->
         <activity
             android:name=".AccionWidget"

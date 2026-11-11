@@ -1,0 +1,216 @@
+package io.github.de098.recordatorios
+
+import android.app.Activity
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.os.SystemClock
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.RemoteViews
+import android.widget.ScrollView
+import android.widget.TextView
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+
+/**
+ * Widget «Cuenta atrás» (11-nov, pedido por D): enseña el tiempo que falta para UNA cuenta atrás de las apuntadas.
+ * Se pueden poner varios, cada uno con la suya (al añadirlo sale la lista; al mantenerlo pulsado se puede cambiar).
+ *  · Sin hora: «N días» (hoy: «¡Hoy!»).
+ *  · Con hora: «N días» y debajo horas:minutos:segundos corriendo en directo (un Chronometer del propio widget,
+ *    lo mueve el lanzador sin gastar batería de la app). Al llegar a cada múltiplo de 24 h se repinta (alarma exacta).
+ */
+object Cuenta {
+    const val ACC_REFRESCAR = "io.github.de098.recordatorios.WIDGET_CUENTA"
+    private const val PREFS = "cuenta_widgets"
+
+    private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    fun elegida(c: Context, wid: Int): String? = prefs(c).getString("w$wid", null)
+    fun elegir(c: Context, wid: Int, id: String) { prefs(c).edit().putString("w$wid", id).apply() }
+    fun olvidar(c: Context, wid: Int) {
+        prefs(c).edit().remove("w$wid").apply()
+        c.getSystemService(AlarmManager::class.java).cancel(pendiente(c, wid))
+    }
+
+    /** Las cuentas atrás apuntadas: las que aún no han llegado primero (la más cercana arriba) y después las pasadas. */
+    fun lista(c: Context): List<Item> {
+        Nucleo.iniciar(c)
+        val ahora = LocalDateTime.now()
+        return Nucleo.leerItems().filter { it.cuenta }
+            .sortedWith(compareBy({ it.inicio < ahora.truncatedTo(ChronoUnit.DAYS) }, { it.inicio }))
+    }
+
+    private class Paleta(val oscuro: Boolean) {
+        val texto = if (oscuro) 0xFFF0EFF3.toInt() else 0xFF241F31.toInt()
+        val suave = if (oscuro) 0xFFA6A2AD.toInt() else 0xFF6F6A78.toInt()
+        val fondo = if (oscuro) R.drawable.w_fondo_oscuro else R.drawable.w_fondo_claro
+        val acento = if (oscuro) 0xFF4FC3F7.toInt() else 0xFF0288D1.toInt()
+    }
+
+    private fun paleta(c: Context): Paleta {
+        val t = c.getSharedPreferences("sincro", Context.MODE_PRIVATE).getString("tema", null)
+        val sistema = (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        return Paleta(if (t != null) t == "oscuro" else sistema)
+    }
+
+    private fun pendiente(c: Context, wid: Int): PendingIntent =
+        PendingIntent.getBroadcast(c, 9700 + wid, Intent(c, WCuenta::class.java).setAction(ACC_REFRESCAR).putExtra("wid", wid),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    private fun avisarEn(c: Context, wid: Int, cuando: LocalDateTime) {
+        val am = c.getSystemService(AlarmManager::class.java)
+        val t = cuando.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val pi = pendiente(c, wid)
+        if (android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC, t, pi)
+        else am.setAndAllowWhileIdle(AlarmManager.RTC, t, pi)
+    }
+
+    fun actualizar(c: Context) {
+        val am = AppWidgetManager.getInstance(c)
+        for (id in am.getAppWidgetIds(ComponentName(c, WCuenta::class.java))) try { pintar(c, am, id) } catch (_: Exception) {}
+    }
+
+    fun pintar(c: Context, am: AppWidgetManager, wid: Int) {
+        Nucleo.iniciar(c)
+        val p = paleta(c)
+        val v = RemoteViews(c.packageName, R.layout.w_cuenta)
+        v.setInt(R.id.raiz, "setBackgroundResource", p.fondo)
+        v.setTextColor(R.id.cnombre, p.texto); v.setTextColor(R.id.cfecha, p.suave)
+        v.setTextColor(R.id.cdias, p.acento); v.setTextColor(R.id.ccrono, p.acento)
+        val item = elegida(c, wid)?.let { id -> Nucleo.leerItems().firstOrNull { it.id == id && it.cuenta } }
+        if (item == null) {
+            // sin elegir o borrada: tocar para elegir otra
+            v.setTextViewText(R.id.cnombre, "Cuenta atrás")
+            v.setTextViewText(R.id.cdias, "Toca para elegir")
+            v.setViewVisibility(R.id.ccrono, View.GONE); v.setViewVisibility(R.id.cfecha, View.GONE)
+            v.setOnClickPendingIntent(R.id.raiz, PendingIntent.getActivity(c, 9800 + wid,
+                Intent(c, CuentaConfig::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            am.updateAppWidget(wid, v); return
+        }
+        val ahora = LocalDateTime.now()
+        val dia = item.inicio.toLocalDate()
+        v.setTextViewText(R.id.cnombre, item.texto)
+        v.setTextViewText(R.id.cfecha, Nucleo.diaCorto(item.inicio, ahora) + if (item.conHora) " · " + item.inicio.format(Nucleo.HM) else "")
+        v.setViewVisibility(R.id.cfecha, View.VISIBLE)
+        v.setOnClickPendingIntent(R.id.raiz, PendingIntent.getActivity(c, 9900 + wid,
+            Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(MainActivity.EXTRA_DIA, dia.toString()).putExtra(MainActivity.EXTRA_PESTANA, "cal"),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        var proxima: LocalDateTime
+        if (!item.conHora) {
+            val n = ChronoUnit.DAYS.between(ahora.toLocalDate(), dia)
+            v.setTextViewText(R.id.cdias, when {
+                n > 1 -> "$n días"; n == 1L -> "Mañana"; n == 0L -> "¡Hoy!"
+                n == -1L -> "Fue ayer"; else -> "Hace ${-n} días"
+            })
+            v.setViewVisibility(R.id.ccrono, View.GONE)
+            proxima = ahora.toLocalDate().plusDays(1).atTime(0, 1)   // al cambiar de día
+        } else {
+            val falta = Duration.between(ahora, item.inicio)
+            if (falta.isNegative || falta.isZero) {
+                v.setTextViewText(R.id.cdias, "¡Ya es la hora!")
+                v.setViewVisibility(R.id.ccrono, View.GONE)
+                proxima = ahora.toLocalDate().plusDays(1).atTime(0, 1)
+            } else {
+                val d = falta.toDays()
+                val resto = falta.minusDays(d)   // lo que sobra de la última cuenta de 24 h: es lo que corre en directo
+                v.setTextViewText(R.id.cdias, if (d >= 1) (if (d == 1L) "1 día" else "$d días") else "")
+                v.setViewVisibility(R.id.cdias, if (d >= 1) View.VISIBLE else View.GONE)
+                v.setViewVisibility(R.id.ccrono, View.VISIBLE)
+                v.setChronometerCountDown(R.id.ccrono, true)
+                v.setChronometer(R.id.ccrono, SystemClock.elapsedRealtime() + resto.toMillis(), null, true)
+                proxima = item.inicio.minusDays(d)   // en ese momento cambia el número de días (o llega la hora)
+            }
+        }
+        if (proxima > ahora) avisarEn(c, wid, proxima)
+        am.updateAppWidget(wid, v)
+    }
+}
+
+class WCuenta : AppWidgetProvider() {
+    override fun onUpdate(c: Context, am: AppWidgetManager, ids: IntArray) { for (id in ids) Cuenta.pintar(c, am, id) }
+    override fun onReceive(c: Context, i: Intent) {
+        if (i.action == Cuenta.ACC_REFRESCAR) {
+            val wid = i.getIntExtra("wid", 0)
+            if (wid != 0) Cuenta.pintar(c, AppWidgetManager.getInstance(c), wid)
+        } else super.onReceive(c, i)
+    }
+    override fun onAppWidgetOptionsChanged(c: Context, am: AppWidgetManager, wid: Int, op: Bundle) = Cuenta.pintar(c, am, wid)
+    override fun onDeleted(c: Context, ids: IntArray) { for (id in ids) Cuenta.olvidar(c, id) }
+}
+
+/** Al añadir el widget (o al cambiarlo con una pulsación larga): lista de las cuentas atrás para elegir una. */
+class CuentaConfig : Activity() {
+    private var wid = AppWidgetManager.INVALID_APPWIDGET_ID
+
+    override fun onCreate(estado: Bundle?) {
+        super.onCreate(estado)
+        setResult(RESULT_CANCELED)
+        wid = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        if (wid == AppWidgetManager.INVALID_APPWIDGET_ID) { finish(); return }
+        val oscuro = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val fondo = if (oscuro) Color.parseColor("#1E1E24") else Color.parseColor("#F6F5F4")
+        val texto = if (oscuro) Color.parseColor("#F0EFF3") else Color.parseColor("#241F31")
+        val suave = if (oscuro) Color.parseColor("#A6A2AD") else Color.parseColor("#6F6A78")
+        val tarjeta = if (oscuro) Color.parseColor("#2B2B33") else Color.WHITE
+        fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
+
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(24), dp(16), dp(24)); setBackgroundColor(fondo) }
+        col.addView(TextView(this).apply {
+            text = "¿Qué cuenta atrás quieres ver?"; textSize = 20f; typeface = Typeface.DEFAULT_BOLD; setTextColor(texto); setPadding(dp(4), 0, 0, dp(12))
+        })
+        val cuentas = Cuenta.lista(this)
+        if (cuentas.isEmpty()) {
+            col.addView(TextView(this).apply {
+                text = "Todavía no hay ninguna. Abre la app, toca «Añadir», elige «Cuenta atrás» y vuelve a poner el widget."
+                textSize = 16f; setTextColor(suave); setPadding(dp(4), dp(8), dp(4), dp(16))
+            })
+            col.addView(Button(this).apply {
+                text = "Abrir la app"; isAllCaps = false
+                setOnClickListener {
+                    startActivity(Intent(this@CuentaConfig, MainActivity::class.java).putExtra(MainActivity.EXTRA_PESTANA, "cal")
+                        .putExtra(MainActivity.EXTRA_ACCION, "nuevo"))
+                    finish()
+                }
+            })
+        }
+        val ahora = LocalDateTime.now()
+        for (it in cuentas) {
+            val n = ChronoUnit.DAYS.between(ahora.toLocalDate(), it.inicio.toLocalDate())
+            val cuando = Nucleo.diaCorto(it.inicio, ahora) + (if (it.conHora) " · " + it.inicio.format(Nucleo.HM) else "") +
+                when { n > 1 -> " (faltan $n días)"; n < 0 -> " (ya pasó)"; else -> "" }
+            col.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = GradientDrawable().apply { setColor(tarjeta); cornerRadius = dp(14).toFloat(); setStroke(dp(1), Color.parseColor("#78858F")) }
+                setPadding(dp(16), dp(12), dp(16), dp(12))
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) }
+                addView(TextView(this@CuentaConfig).apply { text = "⏳ " + it.texto; textSize = 18f; typeface = Typeface.DEFAULT_BOLD; setTextColor(texto) })
+                addView(TextView(this@CuentaConfig).apply { text = cuando; textSize = 14f; setTextColor(suave) })
+                setOnClickListener { _ -> elegir(it.id) }
+            })
+        }
+        setContentView(ScrollView(this).apply { setBackgroundColor(fondo); addView(col) })
+    }
+
+    private fun elegir(id: String) {
+        Cuenta.elegir(this, wid, id)
+        Cuenta.pintar(this, AppWidgetManager.getInstance(this), wid)
+        setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid))
+        finish()
+    }
+}

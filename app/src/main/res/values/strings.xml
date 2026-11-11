@@ -8,5 +8,7 @@
     <string name="w_nombre_mes">Mes</string>
     <string name="w_nombre_mes_grande">Mes con lo apuntado</string>
     <string name="w_desc_mes_grande">Mes con lo apuntado escrito en cada día</string>
+    <string name="w_nombre_cuenta">Cuenta atrás</string>
+    <string name="w_desc_cuenta">Los días (y horas, minutos y segundos) que faltan para una cuenta atrás</string>
     <string name="w_nombre_botones">Apuntar / Nota</string>
 </resources>

@@ -34,10 +34,11 @@ data class Item(
     val hasta: String? = null,          // último día (AAAA-MM-DD) en que aún toca: «borrar esta y las siguientes»
     val salvo: Set<String> = emptySet(),  // días sueltos quitados de la serie («borrar solo esta»)
     val alarma: Boolean = false,         // 11-nov: el aviso suena como despertador y sale a pantalla completa
-    val cuenta: Boolean = false,         // 11-nov: cuenta atrás («faltan N días»): un día, sin hora
+    val cuenta: Boolean = false,         // 11-nov: cuenta atrás («faltan N días»)
+    val conHora: Boolean = false,        // cuenta atrás con hora (si no, es de un día entero)
 ) {
-    /** Cumpleaños y cuentas atrás: sin hora. */
-    val todoElDia get() = cumple || cuenta
+    /** Cumpleaños y cuentas atrás sin hora: sin hora. */
+    val todoElDia get() = cumple || (cuenta && !conHora)
 }
 
 /**
@@ -196,7 +197,7 @@ object Nucleo {
                 val hasta = diaIso(j.opt("hasta"))
                 val salvo = j.optJSONArray("salvo")?.let { a -> (0 until a.length()).mapNotNull { k -> diaIso(a.opt(k)) }.toSet() } ?: emptySet()
                 lista += Item(j.getString("id"), texto, tipo, inicio, repetir, ciclo, color, cada, importante(texto),
-                    txt(j, "notas").trim(), avisos, cumple, nacido, antes, hasta, salvo, j.optBoolean("alarma"), cuenta)
+                    txt(j, "notas").trim(), avisos, cumple, nacido, antes, hasta, salvo, j.optBoolean("alarma"), cuenta, cuenta && j.optBoolean("conhora"))
             } catch (_: Exception) {
                 // archivo roto: se ignora
             }
@@ -224,7 +225,7 @@ object Nucleo {
     fun guardarItem(texto: String, inicio: LocalDateTime, repetir: String, tipo: String = "tarea", antes0: Int = 1440,
                     ciclo: Pair<Int, Int>? = null, avisos0: List<Int>? = null, cada: Int? = null, color: String = "",
                     id: String? = null, cumple: Boolean = false, nacido: Int? = null, notas0: String? = null,
-                    alarma: Boolean = false, cuenta: Boolean = false): Item {
+                    alarma: Boolean = false, cuenta: Boolean = false, conHora: Boolean = false): Item {
         val previo = id?.let { try { JSONObject(File(items, "$it.json").readText()) } catch (_: Exception) { null } } ?: JSONObject()
         val ahoraTxt = LocalDateTime.now().format(ISO_MIN)
         val nuevoId = id ?: UUID.randomUUID().toString().replace("-", "").take(12)
@@ -235,7 +236,7 @@ object Nucleo {
         if (id != null) {
             j.put("editado", ahoraTxt)
             val conocidos = setOf("id", "texto", "tipo", "inicio", "repetir", "creado", "editado", "ciclo", "color",
-                "cada", "avisos", "antes", "cumple", "nacido", "notas", "alarma", "cuenta")
+                "cada", "avisos", "antes", "cumple", "nacido", "notas", "alarma", "cuenta", "conhora")
             for (k in previo.keys()) if (k !in conocidos) j.put(k, previo.get(k))   // también hasta / salvo
             val h = diaIso(j.opt("hasta"))
             if (h != null && inicio.toLocalDate().toString() > h) j.remove("hasta")   // se movió la serie más allá de su fin
@@ -249,7 +250,7 @@ object Nucleo {
         }
         if (color.isNotEmpty()) j.put("color", color)
         if (alarma) j.put("alarma", true)
-        if (cuenta && !cumple) j.put("cuenta", true)
+        if (cuenta && !cumple) { j.put("cuenta", true); if (conHora) j.put("conhora", true) }
         val avisos = avisos0 ?: if (antes0 >= 0) listOf(antes0) else emptyList()
         var antes = antes0
         if (tipo == "tarea") j.put("cada", cada ?: (CADA_HORAS * 60))
@@ -261,7 +262,7 @@ object Nucleo {
         escribir(File(items, "$nuevoId.json"), j.toString(1))
         val salvoGuardado = j.optJSONArray("salvo")?.let { a -> (0 until a.length()).mapNotNull { k -> diaIso(a.opt(k)) }.toSet() } ?: emptySet()
         return Item(nuevoId, texto.trim(), tipo, inicio, repetir, ciclo, color, cada ?: (CADA_HORAS * 60),
-            importante(texto), notas, avisos, cumple, nacido, antes, diaIso(j.opt("hasta")), salvoGuardado, alarma, cuenta && !cumple)
+            importante(texto), notas, avisos, cumple, nacido, antes, diaIso(j.opt("hasta")), salvoGuardado, alarma, cuenta && !cumple, cuenta && !cumple && conHora)
     }
 
     fun borrarItem(it: Item) {
