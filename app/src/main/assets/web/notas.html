@@ -6,6 +6,7 @@
 <title>Notas</title>
 <meta name="theme-color" content="#f6f5f4">
 <script src="/notas/local.js"></script>
+<script src="/notas/textos.js"></script>   <!-- textos en castellano e inglés (antes de menu.js) -->
 <script src="/notas/menu.js"></script>   <!-- menú del logo y tema claro/oscuro -->
 <!-- Notas privadas.
      Candado: se cifra AQUÍ (TweetNaCl secretbox; clave = PBKDF2-HMAC-SHA512 de la contraseña); el servidor solo guarda lo cifrado. -->
@@ -178,38 +179,38 @@ body.seleccion #bnueva, body.seleccion #bcandados, body.seleccion #bpapelera { d
 <main>
   <div class="vistas">
     <img class="logo" src="/notas/logo-notas.svg" alt="">
-    <button id="bpapelera" title="Borrar varias notas"></button>
-    <button id="bcandados" title="Abrir / cerrar las notas con candado"></button>
-    <button id="bnueva" class="principal">+ Nueva</button>
+    <button id="bpapelera" data-t-title="n_papelera" title="Borrar varias notas"></button>
+    <button id="bcandados" data-t-title="n_candados" title="Abrir / cerrar las notas con candado"></button>
+    <button id="bnueva" class="principal" data-t="n_nueva">+ Nueva</button>
   </div>
   <div id="barrasel">
-    <button id="selno" type="button">Cancelar</button><button id="seltodas" type="button">Todas</button><button id="selsi" type="button" disabled>Eliminar</button></div>
-  <header><h1><img class="tit" src="/notas/notas-titulo.svg" alt="">Notas</h1></header>
-  <section class="tarjeta"><input id="buscar" type="search" placeholder="Buscar en las notas" autocomplete="off" enterkeyhint="search"></section>
+    <button id="selno" type="button" data-t="cancelar">Cancelar</button><button id="seltodas" type="button" data-t="n_todas">Todas</button><button id="selsi" type="button" data-t="n_eliminar" disabled>Eliminar</button></div>
+  <header><h1><img class="tit" src="/notas/notas-titulo.svg" alt=""><span data-t="n_titulo_h">Notas</span></h1></header>
+  <section class="tarjeta"><input id="buscar" type="search" data-t-placeholder="n_buscar_ph" placeholder="Buscar en las notas" autocomplete="off" enterkeyhint="search"></section>
   <div id="msj"></div>
   <div id="lista"></div>
 </main>
 
 <div id="editor">
   <div class="barraed">
-    <button id="bvolver" title="Volver (guarda)"></button>
+    <button id="bvolver" data-t-title="n_volver" title="Volver (guarda)"></button>
     <button id="bmodo"></button>
-    <button id="bcasilla" title="Añadir una casilla"></button>
-    <button id="bcolor" title="Color"><i class="bola"></i></button>
+    <button id="bcasilla" data-t-title="n_casilla" title="Añadir una casilla"></button>
+    <button id="bcolor" data-t-title="color" title="Color"><i class="bola"></i></button>
     <select id="ecolor" hidden></select>
-    <button id="bfijar" title="Fijar arriba"></button>
-    <button id="bcandado" title="Poner o quitar candado"></button>
+    <button id="bfijar" data-t-title="n_fijar" title="Fijar arriba"></button>
+    <button id="bcandado" data-t-title="n_candado" title="Poner o quitar candado"></button>
     <span class="esp"></span>
-    <button id="bcopiar" title="Copiar la nota entera"></button>
-    <button id="bborrar" title="Borrar"></button>
+    <button id="bcopiar" data-t-title="n_copiar" title="Copiar la nota entera"></button>
+    <button id="bborrar" data-t-title="borrar" title="Borrar"></button>
   </div>
   <div class="circulos" id="colores" hidden></div>
   <div class="cuerpo">
     <div class="ecab">
-      <textarea id="etitulo" rows="1" placeholder="Título" autocomplete="off" enterkeyhint="next"></textarea>   <!-- 10-nov (D): títulos largos en varias líneas -->
+      <textarea id="etitulo" rows="1" data-t-placeholder="n_titulo_ph" placeholder="Título" autocomplete="off" enterkeyhint="next"></textarea>   <!-- 10-nov (D): títulos largos en varias líneas -->
       <span id="eestado" class="chip"></span>
     </div>
-    <label class="cimp"><input type="checkbox" id="eimp">Importante</label>   <!-- 10-nov (D): menu.js casillaImportante -->
+    <label class="cimp"><input type="checkbox" id="eimp"><span data-t="importante">Importante</span></label>   <!-- 10-nov (D): menu.js casillaImportante -->
     <div id="evista"></div>
     <div id="eeditor"></div>
     <textarea id="etexto" hidden></textarea>
@@ -217,13 +218,13 @@ body.seleccion #bnueva, body.seleccion #bcandados, body.seleccion #bpapelera { d
 </div>
 
 <div id="dlg"><form id="dform">
-  <h2 id="dtitulo">Contraseña</h2>
+  <h2 id="dtitulo" data-t="n_contrasena">Contraseña</h2>
   <p id="dtexto"></p>
-  <input id="dpass" type="password" autocomplete="current-password" placeholder="Contraseña">
-  <input id="dpass2" type="password" autocomplete="new-password" placeholder="Repítela">
+  <input id="dpass" type="password" autocomplete="current-password" data-t-placeholder="n_contrasena" placeholder="Contraseña">
+  <input id="dpass2" type="password" autocomplete="new-password" data-t-placeholder="n_repitela" placeholder="Repítela">
   <div style="display:flex; gap:8px; justify-content:flex-end">
-    <button type="button" id="dcancelar">Cancelar</button>
-    <button type="submit" class="principal" id="dok">Aceptar</button>
+    <button type="button" id="dcancelar" data-t="cancelar">Cancelar</button>
+    <button type="submit" class="principal" id="dok" data-t="n_aceptar">Aceptar</button>
   </div>
 </form></div>
 
@@ -231,9 +232,10 @@ body.seleccion #bnueva, body.seleccion #bcandados, body.seleccion #bpapelera { d
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const COLORES = {"": ["Azul de la app", "#29b6f6"], rojo: ["Rojo", "#e01b24"], naranja: ["Naranja", "#ff7800"],
-  amarillo: ["Amarillo", "#f6d32d"], verde: ["Verde", "#2ec27e"], azul: ["Azul", "#3584e4"],
-  morado: ["Morado", "#9141ac"], marron: ["Marrón", "#986a44"], negro: ["Negro", "#3d3846"]};
+traducirPagina();   // textos fijos del HTML (textos.js)
+const COLORES = {"": [tr("c_app"), "#29b6f6"], rojo: [tr("c_rojo"), "#e01b24"], naranja: [tr("c_naranja"), "#ff7800"],
+  amarillo: [tr("c_amarillo"), "#f6d32d"], verde: [tr("c_verde"), "#2ec27e"], azul: [tr("c_azul"), "#3584e4"],
+  morado: [tr("c_morado"), "#9141ac"], marron: [tr("c_marron"), "#986a44"], negro: [tr("c_negro"), "#3d3846"]};
 let notas = [], candado = null, clave = null;        // clave = Uint8Array(32) en memoria mientras está abierto
 const claras = new Map();                             // id → {titulo, texto} de las cifradas ya abiertas
 let actual = null, editando = false, tGuardar = 0, guardando = Promise.resolve();
@@ -278,7 +280,7 @@ function pedirPass(titulo, texto, doble) {
       e.preventDefault();
       const a = $("dpass").value;
       if (!a) return;
-      if (doble && a !== $("dpass2").value) { $("dtexto").textContent = "No coinciden. Escríbela otra vez en las dos."; return; }
+      if (doble && a !== $("dpass2").value) { $("dtexto").textContent = tr("p_no_coinciden"); return; }
       fin(a);
     };
   });
@@ -286,9 +288,9 @@ function pedirPass(titulo, texto, doble) {
 async function abrirCandados() {   // pide la contraseña (o la crea) y deja la clave en memoria
   if (clave) return true;
   if (!candado) {
-    const p = await pedirPass("Crear contraseña", "Será la de todas las notas con candado. Si la olvidas, no se pueden recuperar.", true);
+    const p = await pedirPass(tr("p_crear"), tr("p_crear_txt"), true);
     if (!p) return false;
-    msj("Preparando…"); await new Promise(r => setTimeout(r, 30));
+    msj(tr("p_preparando")); await new Promise(r => setTimeout(r, 30));
     const sal = nacl.randomBytes(16), vueltas = VUELTAS;
     const k = pbkdf2(p, sal, vueltas);
     clave = k;
@@ -298,12 +300,12 @@ async function abrirCandados() {   // pide la contraseña (o la crea) y deja la 
     await cargar();
     return !!clave;
   }
-  const p = await pedirPass("Abrir candados", "Escribe tu contraseña de las notas.", false);
+  const p = await pedirPass(tr("p_abrir"), tr("p_abrir_txt"), false);
   if (!p) return false;
-  msj("Abriendo…"); await new Promise(r => setTimeout(r, 30));
+  msj(tr("p_abriendo")); await new Promise(r => setTimeout(r, 30));
   const k = pbkdf2(p, deb64(candado.sal), candado.vueltas);
-  if (!descifrar(candado.prueba, k)) { msj("Contraseña incorrecta"); return false; }
-  clave = k; msj("Candados abiertos (hasta que cierres la página o pulses 🔒)");
+  if (!descifrar(candado.prueba, k)) { msj(tr("p_mal")); return false; }
+  clave = k; msj(tr("p_abiertos"));
   pintar();
   return true;
 }
@@ -314,36 +316,34 @@ const pausa = () => new Promise(r => setTimeout(r, 30));   // que se vea el mens
 function cifrarCon(obj, k) { const n = nacl.randomBytes(24); return {nonce: b64(n), datos: b64(nacl.secretbox(utf8(JSON.stringify(obj)), n, k))}; }
 async function cambiarPass() {
   await cargar();   // lo último guardado
-  if (!candado) { msj("Aún no hay contraseña: se crea al poner el primer candado a una nota"); return; }
-  const vieja = await pedirPass("Cambiar contraseña", "Primero escribe la contraseña de ahora.", false);
+  if (!candado) { msj(tr("p_sin_pass")); return; }
+  const vieja = await pedirPass(tr("p_cambiar"), tr("p_cambiar_txt"), false);
   if (!vieja) return;
-  msj("Comprobando…"); await pausa();
+  msj(tr("p_comprobando")); await pausa();
   const kv = pbkdf2(vieja, deb64(candado.sal), candado.vueltas);
-  if (!descifrar(candado.prueba, kv)) { msj("Contraseña incorrecta"); return; }
-  const nueva = await pedirPass("Contraseña nueva", "Escríbela dos veces. Será la de todas las notas con candado.", true);
+  if (!descifrar(candado.prueba, kv)) { msj(tr("p_mal")); return; }
+  const nueva = await pedirPass(tr("p_nueva"), tr("p_nueva_txt"), true);
   if (!nueva) return;
-  msj("Cambiando…"); await pausa();
+  msj(tr("p_cambiando")); await pausa();
   const sal = nacl.randomBytes(16), kn = pbkdf2(nueva, sal, VUELTAS), lista = [];
   for (const n of notas.filter(n => n.candado)) {
     const c = descifrar(n.candado, kv);
-    if (!c) { msj("Una nota con candado no se abre con esa contraseña. No he cambiado nada."); return; }
+    if (!c) { msj(tr("p_nota_no_abre")); return; }
     lista.push({id: n.id, base: n.editada, candado: cifrarCon(c, kn)});
   }
   const t = await enviar("/notas/candado-cambiar", JSON.stringify(
     {prueba_vieja: candado.prueba, candado: {sal: b64(sal), vueltas: VUELTAS, prueba: cifrarCon({ok: 1}, kn)}, notas: lista}));
   let r; try { r = JSON.parse(t); } catch (e) { r = {ok: false, aviso: t}; }
-  if (!r.ok) { msj(r.aviso || "No se ha podido cambiar"); return; }
+  if (!r.ok) { msj(r.aviso || tr("p_no_cambiar")); return; }
   clave = kn; claras.clear();
   await cargar();
-  msj("Contraseña cambiada" + (lista.length ? ` (${lista.length} ${lista.length === 1 ? "nota" : "notas"} con candado)` : ""));
+  msj(tr("p_cambiada", lista.length));
 }
 async function olvidarPass() {
   await cargar();
   const n = notas.filter(n => n.candado).length;
-  if (!candado && !n) { msj("No hay contraseña ni notas con candado"); return; }
-  const si = await window.confirmarBorrado("", n
-    ? `Sin la contraseña no se pueden abrir: se borrarán para siempre ${n === 1 ? "la nota" : "las " + n + " notas"} con candado y la contraseña. Las demás notas no se tocan. Luego podrás crear una contraseña nueva.`
-    : "Se quitará la contraseña (no hay notas con candado). Luego podrás crear una nueva.");
+  if (!candado && !n) { msj(tr("p_nada")); return; }
+  const si = await confirmarBorrar("", n ? tr("p_olvido_n", n) : tr("p_olvido_0"));   // 21-nov: antes llamaba a confirmarBorrado, que no existe
   if (!si) return;
   msj(await enviar("/notas/candado-olvidar", ""));
   clave = null; claras.clear();
@@ -355,16 +355,16 @@ window.candadoNotas = {cambiar: cambiarPass, olvidar: olvidarPass};
 async function enviar(ruta, cuerpo) {
   try {
     const r = await fetch(ruta, {method: "POST", body: cuerpo, credentials: "same-origin"});
-    return r.ok ? await r.text() : "No se ha podido (" + r.status + ")";
-  } catch (e) { return "No llego al servidor"; }
+    return r.ok ? await r.text() : tr("err_peticion", r.status);
+  } catch (e) { return tr("n_sin_servidor"); }
 }
 async function cargar() {
   try {
     const r = await fetch("/notas/datos", {cache: "no-store", credentials: "same-origin"});
-    if (!r.ok) { msj("Sin permiso (" + r.status + ")"); return; }
+    if (!r.ok) { msj(tr("n_sin_permiso", r.status)); return; }
     const d = await r.json();
     notas = d.notas; candado = d.candado;
-  } catch (e) { msj("No llego al servidor"); return; }
+  } catch (e) { msj(tr("n_sin_servidor")); return; }
   pintar();
 }
 function claro(n) {   // {titulo, texto} o null si está cerrada
@@ -387,7 +387,7 @@ function pintar() {
     || (b.n.editada > a.n.editada ? 1 : -1));
   visibles = filas.filter(f => !f.n.candado).map(f => f.n.id);   // las de candado no se pueden marcar
   if (seleccion) { for (const id of [...seleccion]) if (!visibles.includes(id)) seleccion.delete(id); contarSel(); }
-  if (!filas.length) lista.append(el("div", "vacio", q ? "Nada con eso" : "Aún no hay notas. Pulsa «+ Nueva»."));
+  if (!filas.length) lista.append(el("div", "vacio", q ? tr("n_nada_con_eso") : tr("n_vacia_lista")));
   let grupo = null, rej = null;
   for (const {n, c} of filas) {
     const g = n.fijada ? "📌 Fijadas" : "Otras";
@@ -400,10 +400,10 @@ function tarjeta(n, c) {
   const t = el("div", "nota" + (imp ? " imp" : ""));
   const barra = el("span", "barra"); barra.style.background = (n.color && COLORES[n.color]?.[1]) || (imp ? "#e01b24" : COLORES[""][1]); t.append(barra);
   if (!c) {
-    const h = el("h3", "", "Nota con candado"); h.insertAdjacentHTML("beforeend", '<span class="cand">' + ICO.candado(false) + "</span>");   // 10-nov (D): candado a la derecha
-    t.append(h, el("div", "vista", "Pulsa para abrirla con tu contraseña"));
+    const h = el("h3", "", tr("n_con_candado")); h.insertAdjacentHTML("beforeend", '<span class="cand">' + ICO.candado(false) + "</span>");   // 10-nov (D): candado a la derecha
+    t.append(h, el("div", "vista", tr("n_pulsa_abrir")));
   } else {
-    const h = el("h3", "", c.titulo || "Sin título");
+    const h = el("h3", "", c.titulo || tr("n_sin_titulo"));
     if (imp) h.insertAdjacentHTML("afterbegin", ICO.imp());   // dibujado en vez de ❗
     if (n.candado) h.insertAdjacentHTML("beforeend", '<span class="cand">' + ICO.candado(true) + "</span>");
     t.append(h);
@@ -442,23 +442,23 @@ function tarjeta(n, c) {
 }
 function cuando(iso) {
   const d = new Date(iso), hoy = new Date();
-  const h = d.toLocaleTimeString("es", {hour: "2-digit", minute: "2-digit"});
-  if (d.toDateString() === hoy.toDateString()) return "hoy " + h;
-  return d.toLocaleDateString("es", {day: "numeric", month: "short"}) + " " + h;
+  const h = tr("notas_hora", d);
+  if (d.toDateString() === hoy.toDateString()) return tr("notas_hoy", h);
+  return tr("notas_dia", d) + " " + h;
 }
 
 // ---------- editor ----------
 async function abrir(n) {
   if (n && n.candado && !clave && !(await abrirCandados())) return;
   const c = n ? claro(n) : {titulo: "", texto: ""};
-  if (!c) { msj("No se ha podido abrir"); return; }
+  if (!c) { msj(tr("n_no_abrir")); return; }
   actual = n ? {...n, titulo: c.titulo, texto: c.texto, base: n.editada} : {id: "", titulo: "", texto: "", color: "", fijada: false, candado: null, base: ""};
   actual.conCandado = !!(n && n.candado);
   $("etitulo").value = actual.titulo; setTimeout(tituloAlto); $("etexto").value = actual.texto; $("ecolor").value = actual.color || ""; impN.poner();
   ponerBotones();
   $("editor").classList.add("abierto");
   modo(!n || !actual.texto);   // nueva o vacía → directamente a escribir
-  $("eestado").textContent = n ? "" : "nueva";
+  $("eestado").textContent = n ? "" : tr("n_est_nueva");
 }
 function ponerBotones() {
   $("bfijar").style.opacity = actual.fijada ? 1 : .45;
@@ -514,7 +514,7 @@ function bajarFilas() {   // lo mismo en el editor, moviendo las filas (el texto
 }
 function ponerCasilla(f, hecha) {
   if (f.querySelector(".cbx")) return;
-  const cb = el("input", "cbx"); cb.type = "checkbox"; cb.checked = !!hecha; cb.setAttribute("aria-label", "Casilla");
+  const cb = el("input", "cbx"); cb.type = "checkbox"; cb.checked = !!hecha; cb.setAttribute("aria-label", tr("n_casilla_aria"));
   cb.onchange = () => { f.classList.toggle("hecha", cb.checked); if (alFinal()) bajarFilas(); volcar(); };
   f.classList.toggle("hecha", !!hecha); f.prepend(cb);
 }
@@ -577,7 +577,7 @@ function construirEditor() {
     const m = l.match(CASILLA_RE);
     ed.append(m ? crearFila({check: true, hecha: m[2] !== " ", sangria: m[1]}, m[3] || "") : crearFila({}, l));
   }
-  if (ed.children.length === 1 && !$("etexto").value) ed.firstElementChild.querySelector("textarea").placeholder = "Escribe aquí…";
+  if (ed.children.length === 1 && !$("etexto").value) ed.firstElementChild.querySelector("textarea").placeholder = tr("n_escribe_aqui");
   ajustarTodas();
 }
 $("eeditor").onclick = ev => { if (ev.target === $("eeditor")) enfocar($("eeditor").lastElementChild.querySelector("textarea")); };
@@ -589,7 +589,7 @@ function modo(edit) {
   $("bcasilla").style.display = $("bcolor").style.display = edit ? "" : "none"; if (!edit) $("colores").hidden = true;   // Casilla y Color solo existen mientras se edita
   if (edit) construirEditor();
   $("bmodo").style.display = edit ? "none" : "";   // al editar no hace falta «Ver»: Volver hace lo mismo (guarda y cierra)
-  $("bmodo").innerHTML = ICO.editar() + "<span>Editar</span>";
+  $("bmodo").innerHTML = ICO.editar() + "<span>" + tr("n_editar") + "</span>";
   if (!edit) vista(); else setTimeout(() => { if (actual.titulo) enfocar($("eeditor").lastElementChild.querySelector("textarea")); else $("etitulo").focus(); }, 30);
 }
 function enlazar(p, texto) {   // texto con enlaces clicables
@@ -600,7 +600,7 @@ function enlazar(p, texto) {   // texto con enlaces clicables
 function vista() {
   const v = $("evista"); v.replaceChildren();
   const lineas = $("etexto").value.split("\n");
-  if (!$("etexto").value.trim()) v.append(el("p", "chip", "Vacía. Mantén pulsado aquí para escribir."));
+  if (!$("etexto").value.trim()) v.append(el("p", "chip", tr("n_vacia_nota")));
   lineas.forEach((l, i) => {
     const m = l.match(/^(\s*)- \[([ xX])\](?: (.*))?$/);
     if (m) {
@@ -630,16 +630,16 @@ function guardar() {
     if (!actual) return;
     const titulo = impN.texto(), texto = $("etexto").value;
     if (!actual.id && !titulo.trim() && !texto.trim()) return;   // nueva y vacía: no se guarda
-    if (titulo === actual.titulo && texto === actual.texto && !actual.cambiado) { $("eestado").textContent = "guardada"; return; }
-    if (actual.conCandado && !clave) { $("eestado").textContent = "⚠ abre los candados (🔒) para guardar"; return; }
+    if (titulo === actual.titulo && texto === actual.texto && !actual.cambiado) { $("eestado").textContent = tr("n_est_guardada"); return; }
+    if (actual.conCandado && !clave) { $("eestado").textContent = tr("n_est_abre"); return; }
     const datos = {id: actual.id, base: actual.base, color: $("ecolor").value, fijada: actual.fijada,
       titulo: actual.conCandado ? "" : titulo, texto: actual.conCandado ? "" : texto,
       candado: actual.conCandado ? cifrar({titulo, texto}) : null};
     let r;
-    try { r = JSON.parse(await enviar("/notas/guardar", JSON.stringify(datos))); } catch (e) { r = {ok: false, aviso: "no se ha podido guardar"}; }
-    if (!r.ok) { $("eestado").textContent = "⚠ " + (r.aviso || "sin guardar"); return; }
+    try { r = JSON.parse(await enviar("/notas/guardar", JSON.stringify(datos))); } catch (e) { r = {ok: false, aviso: tr("n_no_guardar")}; }
+    if (!r.ok) { $("eestado").textContent = "⚠ " + (r.aviso || tr("n_est_sin")); return; }
     actual.id = r.nota.id; actual.base = r.nota.editada; actual.titulo = titulo; actual.texto = texto; actual.cambiado = false;
-    $("eestado").textContent = r.aviso ? "⚠ copia" : "guardada";
+    $("eestado").textContent = r.aviso ? tr("n_est_copia") : tr("n_est_guardada");
     if (r.aviso) msj(r.aviso);
   });
   return guardando;
@@ -655,7 +655,7 @@ async function cerrar() {
 $("bnueva").onclick = () => abrir(null);
 $("buscar").oninput = pintar;
 $("bcandados").onclick = async () => {
-  if (clave) { clave = null; claras.clear(); msj("Candados cerrados"); pintar(); }
+  if (clave) { clave = null; claras.clear(); msj(tr("p_cerrados")); pintar(); }
   else await abrirCandados();
 };
 $("bvolver").innerHTML = ICO.volver();   // iconos dibujados (menu.js) en vez de emojis
@@ -679,9 +679,9 @@ $("bcopiar").onclick = async () => {
   }
   // el aviso va dentro del propio botón (tic verde / cruz roja del mismo tamaño): no mueve nada de la barra
   $("bcopiar").innerHTML = ok ? SVG_COPIADO : SVG_NO_COPIADO;
-  $("bcopiar").title = ok ? "Copiada" : "No se ha podido copiar";
+  $("bcopiar").title = ok ? tr("n_copiada") : tr("n_no_copiar");
   clearTimeout(tCopiado);
-  tCopiado = setTimeout(() => { $("bcopiar").innerHTML = SVG_COPIAR; $("bcopiar").title = "Copiar la nota entera"; }, 1200);
+  tCopiado = setTimeout(() => { $("bcopiar").innerHTML = SVG_COPIAR; $("bcopiar").title = tr("n_copiar"); }, 1200);
 };
 $("bvolver").onclick = cerrar;
 $("bmodo").onclick = () => { if (editando) guardar(); modo(!editando); };
@@ -746,14 +746,14 @@ $("bcandado").onclick = async () => {
   if (!actual.conCandado && !(await abrirCandados())) return;
   if (actual.conCandado && !clave && !(await abrirCandados())) return;
   actual.conCandado = !actual.conCandado; actual.cambiado = true; ponerBotones();
-  msj(actual.conCandado ? "Nota con candado: se guarda cifrada" : "Candado quitado: se guarda sin cifrar");
+  msj(actual.conCandado ? tr("n_cand_puesto") : tr("n_cand_quitado"));
   programar(100);
 };
 $("bborrar").onclick = async () => {
   if (!actual) return;
   const n = actual;
   // no se enseña el título: con candado podría ser privado
-  if (!(await confirmarBorrar("", "Se borrará esta nota."))) return;   // ventana en el centro (menu.js)
+  if (!(await confirmarBorrar("", tr("n_se_borrara")))) return;   // ventana en el centro (menu.js)
   if (actual !== n) return;   // se cerró la nota mientras tanto
   clearTimeout(tGuardar);
   if (actual.id) msj(await enviar("/notas/borrar", actual.id));
@@ -764,13 +764,13 @@ function contarSel() {
   const n = seleccion ? seleccion.size : 0;
   if (borrandoSel) {   // mientras se borran: nada se puede tocar
     $("selsi").disabled = $("selno").disabled = $("seltodas").disabled = true;
-    $("selsi").textContent = "Eliminando…"; return;
+    $("selsi").textContent = tr("n_eliminando"); return;
   }
   $("selno").disabled = false; $("seltodas").disabled = !visibles.length;
-  $("selsi").disabled = !n; $("selsi").textContent = n ? "Eliminar (" + n + ")" : "Eliminar";
-  $("seltodas").textContent = n && n === visibles.length ? "Ninguna" : "Todas";
+  $("selsi").disabled = !n; $("selsi").textContent = n ? tr("n_eliminar") + " (" + n + ")" : tr("n_eliminar");
+  $("seltodas").textContent = n && n === visibles.length ? tr("n_ninguna") : tr("n_todas");
 }
-function avisoCandado() { msj("Las notas con candado no se borran desde aquí: ábrela y bórrala dentro"); }
+function avisoCandado() { msj(tr("n_aviso_cand")); }
 function modoSel(si, desdeAtras) {   // el gesto de atrás de Android lo cancela (un paso de historial mientras dura)
   if (si && !seleccion) history.pushState({sel: 1}, "");
   else if (!si && seleccion && !desdeAtras && history.state?.sel) { ignorarPop++; history.back(); }
@@ -794,18 +794,18 @@ $("selsi").onclick = async () => {
   if (!seleccion || !seleccion.size || borrandoSel) return;
   const ids = [...seleccion].filter(id => !notas.find(x => x.id === id)?.candado);   // nunca las de candado
   if (!ids.length) return;
-  const aviso = ids.length === 1 ? "Se borrará 1 nota." : "Se borrarán " + ids.length + " notas.";
+  const aviso = tr("n_borrar_n", ids.length);
   // no se enseñan los títulos: con candado podrían ser privados
   const si = await confirmarBorrar("", aviso);   // ventana en el centro (menu.js)
   if (!si || !seleccion) return;
   borrandoSel = true; contarSel();
   let mal = 0;
   try {
-    for (const id of ids) { const r = await enviar("/notas/borrar", id); if (!/^Borrada|ya no está/.test(r)) mal++; }
+    for (const id of ids) { const r = await enviar("/notas/borrar", id); if (!tr("n_ok_borrada").test(r)) mal++; }
   } finally { borrandoSel = false; }
   modoSel(false);
   await cargar();
-  msj(mal ? (ids.length - mal) + " borradas; " + mal + " no se han podido borrar" : (ids.length === 1 ? "1 nota borrada" : ids.length + " notas borradas"));
+  msj(mal ? tr("n_borradas_mal", ids.length - mal, mal) : tr("n_borradas", ids.length));
 };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && seleccion && !actual && !borrandoSel) modoSel(false); });
 document.addEventListener("keydown", e => {

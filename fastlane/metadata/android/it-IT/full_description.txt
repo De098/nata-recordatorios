@@ -1,0 +1,22 @@
+Promemoria è un calendario con attività, appuntamenti, avvisi e note private che funziona tutto sul telefono: nessun account, nessun server e nessun permesso di accesso a internet. I tuoi dati non lasciano mai il dispositivo.
+
+<b>Calendario</b>
+• Attività che continuano a ricordartelo finché non le segni come «Fatto».
+• Appuntamenti con avvisi in anticipo (all'ora esatta, 1 ora prima, il giorno prima…).
+• Ripetizioni: ogni giorno, settimana, mese o anno, e giorni alterni (3 sì, 2 no).
+• Colori, note e compleanni con l'età. Le cose importanti, scritte in MAIUSCOLO, avvisano prima.
+• Ricerca.
+
+<b>Avvisi</b>
+Sveglie esatte sul telefono stesso, con il pulsante «Fatto» nella notifica. Vengono riprogrammate da sole quando il telefono si riavvia.
+
+<b>Note con lucchetto</b>
+Note di testo con colori e fissaggio in alto. Le note con lucchetto vengono cifrate sul telefono con la tua password (PBKDF2 + NaCl secretbox); se la dimentichi, non si possono recuperare.
+
+<b>Widget</b>
+In arrivo (con «Fatto»), Mese con pallini colorati, Mese con le voci scritte su ogni giorno e i pulsanti Aggiungi / Nuova nota.
+
+<b>Backup</b>
+Esporta tutto in un file e ripristinalo su un altro telefono (le note con lucchetto restano cifrate).
+
+Tema chiaro e scuro. Software libero (GPL-3.0).

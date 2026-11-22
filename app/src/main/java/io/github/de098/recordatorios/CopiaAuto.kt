@@ -24,7 +24,8 @@ import java.time.format.DateTimeFormatter
  */
 object CopiaAuto {
     private const val PREFS = "copiaauto"
-    private const val CARPETA = "Recordatorios"
+    /** Nombre histórico de la carpeta (instalaciones antiguas y migración desde Descargas). */
+    private const val CARPETA_HISTORICA = "Recordatorios"
     /** Documents/Recordatorios: los archivos que no son foto, música ni vídeo van por la colección general de MediaStore. */
     private val ARCHIVOS: Uri get() = MediaStore.Files.getContentUri("external")
     private const val PREFIJO = "recordatorios-copia-auto-"
@@ -44,16 +45,39 @@ object CopiaAuto {
         return if (ok) u else null
     }
 
+    /**
+     * Nombre de la carpeta por defecto dentro de Documentos. Se decide la primera vez que hace falta y se guarda para
+     * siempre (preferencia «carpetaNombre»), aunque luego cambie el idioma: si ya había copias en Documents/Recordatorios
+     * (instalación antigua) se queda «Recordatorios»; si no, el nombre del idioma del móvil (string carpeta_nombre).
+     */
+    @Synchronized
+    fun carpetaDefecto(c: Context): String {
+        val ctx = c.applicationContext
+        val p = prefs(ctx)
+        p.getString("carpetaNombre", null)?.let { if (it.isNotBlank()) return it }
+        val existe = try {
+            java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOCUMENTS), CARPETA_HISTORICA).exists() ||
+                ctx.contentResolver.query(ARCHIVOS, arrayOf(MediaStore.MediaColumns._ID),
+                    "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("Documents/$CARPETA_HISTORICA%"), null)?.use { it.count > 0 } ?: false
+        } catch (_: Exception) { false }
+        val n = if (existe) CARPETA_HISTORICA else ctx.getString(R.string.carpeta_nombre)
+        p.edit().putString("carpetaNombre", n).apply()
+        return n
+    }
+
+    /** Ruta para enseñar («Documents/Daybook», «Documentos/Recordatorios»…). */
+    fun rutaDefecto(c: Context): String = c.getString(R.string.carpeta_def, carpetaDefecto(c))
+
     /** Nombre para enseñar en Ajustes («Documents/Recordatorios») o vacío si no hay carpeta elegida. */
     fun nombreCarpeta(c: Context): String {
         val u = carpeta(c) ?: return ""
-        val id = try { DocumentsContract.getTreeDocumentId(u) } catch (_: Exception) { return "Carpeta elegida" }
-        return id.substringAfter(':', id).ifEmpty { "Memoria interna" }
+        val id = try { DocumentsContract.getTreeDocumentId(u) } catch (_: Exception) { return c.getString(R.string.ca_carpeta_elegida) }
+        return id.substringAfter(':', id).ifEmpty { c.getString(R.string.ca_memoria_interna) }
     }
 
     /** Carpeta para abrir el selector: Documentos/Recordatorios (si no existe, el sistema abre otra). */
-    fun carpetaInicial(): Uri =
-        DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents/$CARPETA")
+    fun carpetaInicial(c: Context): Uri =
+        DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents/${carpetaDefecto(c)}")
 
     /** Guarda la carpeta que ha elegido la persona (con permiso permanente) y suelta la anterior. */
     @Synchronized
@@ -81,22 +105,21 @@ object CopiaAuto {
         try { migrarDeDescargas(ctx) } catch (_: Exception) {}
         if (!activa(ctx) || carpeta(ctx) != null) return
         val p = prefs(ctx)
-        val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOCUMENTS), CARPETA)
+        val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOCUMENTS), carpetaDefecto(ctx))
         if (dir.exists()) { p.edit().putBoolean("carpetaCreada", true).apply(); return }
         if (p.getBoolean("carpetaCreada", false)) return   // ya la creó esta app (si la han borrado, la recrea la próxima copia)
         val r = ctx.contentResolver
         val ya = r.query(ARCHIVOS, arrayOf(MediaStore.MediaColumns._ID),
-            "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("Documents/$CARPETA%"), null)?.use { it.count > 0 } ?: false
+            "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("Documents/${carpetaDefecto(ctx)}%"), null)?.use { it.count > 0 } ?: false
         if (!ya) try {
             val v = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, "LEEME-recordatorios.txt")
                 put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, "Documents/$CARPETA")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "Documents/${carpetaDefecto(ctx)}")
             }
             val uri = r.insert(ARCHIVOS, v)
             if (uri != null) r.openOutputStream(uri, "wt")!!.use {
-                it.write(("Aquí guarda la app Recordatorios sus copias de seguridad automáticas (recordatorios-copia-auto-….json).\n" +
-                    "Para recuperarlas: en la app, toca el logo → Importar y elige el archivo.\n").toByteArray())
+                it.write(ctx.getString(R.string.ca_leeme, carpetaDefecto(ctx)).toByteArray())
             }
         } catch (_: Exception) { return }
         p.edit().putBoolean("carpetaCreada", true).apply()
@@ -113,20 +136,20 @@ object CopiaAuto {
         val r = ctx.contentResolver
         val viejos = mutableListOf<Pair<Long, String>>()
         r.query(ARCHIVOS, arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME),
-            "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("Download/$CARPETA/%"), null)?.use { q ->
+            "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("Download/$CARPETA_HISTORICA/%"), null)?.use { q ->
             while (q.moveToNext()) viejos += q.getLong(0) to (q.getString(1) ?: "")
         }
         for ((id, nombre) in viejos) {
             val uri = android.content.ContentUris.withAppendedId(ARCHIVOS, id)
             try {   // mover de verdad (no copiar): se cambia la carpeta del archivo
-                r.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.RELATIVE_PATH, "Documents/$CARPETA") }, null, null)
+                r.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.RELATIVE_PATH, "Documents/${carpetaDefecto(ctx)}") }, null, null)
                 continue
             } catch (_: Exception) {}
             try {   // si no se deja mover: copiar a Documentos y borrar el de Descargas
                 val v = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, nombre)
                     put(MediaStore.MediaColumns.MIME_TYPE, if (nombre.endsWith(".txt")) "text/plain" else "application/json")
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, "Documents/$CARPETA")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, "Documents/${carpetaDefecto(ctx)}")
                 }
                 val nuevo = r.insert(ARCHIVOS, v) ?: continue
                 r.openInputStream(uri)!!.use { entrada -> r.openOutputStream(nuevo, "wt")!!.use { salida -> entrada.copyTo(salida) } }
@@ -135,7 +158,7 @@ object CopiaAuto {
         }
         // la carpeta vieja, si ya está vacía
         try {
-            val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), CARPETA)
+            val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), CARPETA_HISTORICA)
             if (dir.isDirectory && dir.list()?.isEmpty() == true) dir.delete()
         } catch (_: Exception) {}
         p.edit().putBoolean("migradoDocumentos", true).apply()
@@ -185,24 +208,24 @@ object CopiaAuto {
         return try {
             val j = JSONObject(Copia.exportar())
             val vacia = j.optJSONArray("items")?.length() == 0 && j.optJSONArray("notas")?.length() == 0
-            if (vacia) { p.edit().putLong("ultima", ahora).apply(); return "No hay nada que guardar todavía" }
+            if (vacia) { p.edit().putLong("ultima", ahora).apply(); return ctx.getString(R.string.ca_nada) }
             j.remove("fecha")                                  // la fecha cambia siempre: no cuenta para comparar
             val huella = java.security.MessageDigest.getInstance("SHA-1").digest(j.toString().toByteArray())
                 .joinToString("") { "%02x".format(it) }
             if (!forzar && huella == p.getString("huella", "")) {   // nada ha cambiado desde la última copia
-                p.edit().putLong("ultima", ahora).apply(); return "Sin cambios desde la última copia"
+                p.edit().putLong("ultima", ahora).apply(); return ctx.getString(R.string.ca_sin_cambios)
             }
             val texto = Copia.exportar()
             val arbol = carpeta(ctx)
             val sitio = if (arbol != null && guardarEnCarpeta(ctx, arbol, texto)) {
                 limpiarCarpeta(ctx, arbol); nombreCarpeta(ctx)
             } else {   // sin carpeta elegida o no se ha podido escribir en ella
-                guardar(ctx, texto); limpiar(ctx); "Documentos/$CARPETA"
+                guardar(ctx, texto); limpiar(ctx); rutaDefecto(ctx)
             }
             p.edit().putLong("ultima", ahora).putString("huella", huella).apply()
-            "Copia guardada en $sitio"
+            ctx.getString(R.string.ca_guardada_en, sitio)
         } catch (_: Exception) {
-            "No se ha podido guardar la copia"   // se reintenta en el siguiente repaso (no se anota «ultima»)
+            ctx.getString(R.string.err_copia_guardar)   // se reintenta en el siguiente repaso (no se anota «ultima»)
         }
     }
 
@@ -247,7 +270,7 @@ object CopiaAuto {
         val v = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, nombreNuevo())
             put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
-            put(MediaStore.MediaColumns.RELATIVE_PATH, "Documents/$CARPETA")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, "Documents/${carpetaDefecto(c)}")
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = r.insert(ARCHIVOS, v) ?: throw IllegalStateException("sin sitio")
@@ -267,7 +290,7 @@ object CopiaAuto {
         r.query(ARCHIVOS,
             arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME),
             "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? AND ${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?",
-            arrayOf("Documents/$CARPETA%", "$PREFIJO%"), null)?.use { q ->
+            arrayOf("Documents/${carpetaDefecto(c)}%", "$PREFIJO%"), null)?.use { q ->
             while (q.moveToNext()) {
                 val nombre = q.getString(1) ?: continue
                 lista += nombre to android.content.ContentUris.withAppendedId(ARCHIVOS, q.getLong(0))

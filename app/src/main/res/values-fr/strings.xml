@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nombre">Pense-bête</string>
+    <string name="w_desc_proximos">À venir : ce qui est en retard et ce qui arrive, avec ✔ Fait</string>
+    <string name="w_desc_mes">Le mois avec des points de couleur</string>
+    <string name="w_desc_botones">Ajouter et Nouvelle note</string>
+    <string name="w_nombre_proximos">À venir</string>
+    <string name="w_nombre_mes">Mois</string>
+    <string name="w_nombre_mes_grande">Mois détaillé</string>
+    <string name="w_desc_mes_grande">Le mois avec ce qui est prévu écrit sur chaque jour</string>
+    <string name="w_nombre_cuenta">Compte à rebours</string>
+    <string name="w_desc_cuenta">Les jours (et heures, minutes et secondes) qui restent avant la fin d\'un compte à rebours</string>
+    <string name="w_nombre_botones">Ajouter / Note</string>
+    <string name="w_apuntar">Ajouter</string>
+    <string name="w_nota_nueva">Nouvelle note</string>
+    <string name="w_prev_nombre">Vacances</string>
+    <string name="w_prev_dias">12 jours</string>
+    <string name="w_prev_fecha">sam. 21 nov.</string>
+    <string name="w_d0">L</string>
+    <string name="w_d1">M</string>
+    <string name="w_d2">M</string>
+    <string name="w_d3">J</string>
+    <string name="w_d4">V</string>
+    <string name="w_d5">S</string>
+    <string name="w_d6">D</string>
+    <string name="hecho_btn">✓ Fait</string>
+    <string name="deshacer">Annuler</string>
+    <string name="parar">Arrêter</string>
+    <string name="cada_15">Toutes les 15 min</string>
+    <string name="cada_30">Toutes les 30 min</string>
+    <string name="cada_60">Toutes les heures</string>
+    <string name="cada_120">Toutes les 2 heures</string>
+    <string name="cada_180">Toutes les 3 heures</string>
+    <string name="cada_360">Toutes les 6 heures</string>
+    <string name="cada_720">Toutes les 12 heures</string>
+    <string name="cada_1440">Tous les jours</string>
+    <string name="rep_no">Une fois</string>
+    <string name="rep_diario">Tous les jours</string>
+    <string name="rep_semanal">Toutes les semaines</string>
+    <string name="rep_mensual">Tous les mois</string>
+    <string name="rep_ciclo">Jours alternés (x oui, y non)</string>
+    <string name="rep_anual">Tous les ans</string>
+    <string name="av_0">À l\'heure</string>
+    <string name="av_30">30 min avant</string>
+    <string name="av_60">1 heure avant</string>
+    <string name="av_120">2 heures avant</string>
+    <string name="av_180">3 heures avant</string>
+    <string name="av_360">6 heures avant</string>
+    <string name="av_dia">En début de journée</string>
+    <string name="av_1440">1 jour avant</string>
+    <string name="av_2880">2 jours avant</string>
+    <string name="av_10080">1 semaine avant</string>
+    <string name="c_app">Bleu de l\'appli</string>
+    <string name="c_rojo">Rouge</string>
+    <string name="c_naranja">Orange</string>
+    <string name="c_amarillo">Jaune</string>
+    <string name="c_verde">Vert</string>
+    <string name="c_azul">Bleu</string>
+    <string name="c_morado">Violet</string>
+    <string name="c_marron">Marron</string>
+    <string name="c_negro">Noir</string>
+    <string name="f_hoy_a">aujourd\'hui à %1$s</string>
+    <string name="f_manana_a">demain à %1$s</string>
+    <string name="f_ayer_a">hier à %1$s</string>
+    <string name="f_dia_a">%1$s %2$d %3$s à %4$s</string>
+    <string name="f_dia_anio_a">%1$s %2$d %3$s %4$d à %5$s</string>
+    <string name="d_hoy">aujourd\'hui</string>
+    <string name="d_manana">demain</string>
+    <string name="d_ayer">hier</string>
+    <string name="d_dia">%1$s %2$d %3$s</string>
+    <string name="t_cuenta_hoy"> · c\'est aujourd\'hui !</string>
+    <string name="t_cuenta_manana"> · demain</string>
+    <string name="t_cuenta_faltan"> · encore %1$d jours</string>
+    <string name="t_cumple">🎂 Anniversaire : %1$s</string>
+    <string name="t_cumple_edad"> · %1$d ans</string>
+    <string name="ac_hoy_t">🎂 %1$s fête son anniversaire aujourd\'hui ! 🎉</string>
+    <string name="ac_hoy_x_edad">%1$d ans aujourd\'hui 🥳 N\'oubliez pas de lui souhaiter un joyeux anniversaire ! 🎈</string>
+    <string name="ac_hoy_x">🥳 N\'oubliez pas de lui souhaiter un joyeux anniversaire ! 🎈</string>
+    <string name="ac_manana_t">🎁 %1$s fête son anniversaire demain 🎈</string>
+    <string name="ac_manana_x_edad">%1$d ans · Le cadeau est prêt ? 🎉</string>
+    <string name="ac_manana_x">Le cadeau est prêt ? 🎉</string>
+    <string name="ac_dia_t">🎁 %1$s fête son anniversaire le %2$s 🎈</string>
+    <string name="ac_dia_x_edad">Plus que %1$d jours · %2$d ans 🎉</string>
+    <string name="ac_dia_x">Plus que %1$d jours 🎉</string>
+    <string name="acu_hoy_t">⏳ C\'est le grand jour ! %1$s</string>
+    <string name="acu_hoy_x">Le compte à rebours est terminé 🎉</string>
+    <string name="acu_manana_t">⏳ Demain : %1$s</string>
+    <string name="acu_manana_x">Plus qu\'un jour</string>
+    <string name="acu_dia_x">Plus que %1$d jours · %2$s</string>
+    <string name="r_hasta">, jusqu\'au %1$d %2$s</string>
+    <string name="r_anual">Tous les ans le %1$d %2$s à %3$s</string>
+    <string name="r_anual_cumple">Tous les ans le %1$d %2$s</string>
+    <string name="r_diario">Tous les jours à %1$s</string>
+    <string name="r_semanal">Tous les %1$s à %2$s</string>
+    <!-- %3$s (ordinal inglés) no se usa en francés -->
+    <string name="r_mensual">Le %1$d de chaque mois à %2$s</string>
+    <string name="r_ciclo_1_1">Un jour sur deux</string>
+    <string name="r_ciclo_resto">%1$s à %2$s (à partir du %3$d %4$s)</string>
+    <string name="res_hoy">☀ Aujourd\'hui, %1$s %2$d</string>
+    <string name="cal_fue">C\'était %1$s</string>
+    <string name="av_tocaba">Prévu %1$s</string>
+    <string name="cal_err_datos">Non enregistré : données non valides</string>
+    <string name="cal_err_texto">Non enregistré : le texte manque</string>
+    <string name="cal_err_ciclo">Non enregistré : jours oui/non non valides</string>
+    <string name="cal_apuntado">Ajouté : %1$s</string>
+    <string name="cal_guardado">Enregistré : %1$s</string>
+    <string name="cal_err_peticion">Non supprimé : requête non valide</string>
+    <string name="cal_err_yano">Non supprimé : n\'existe plus</string>
+    <string name="cal_borrado">Supprimé : %1$s</string>
+    <string name="cal_borrada_vez">Seulement celui-ci supprimé : %1$s</string>
+    <string name="cal_borradas_sig">Celui-ci et les suivants supprimés : %1$s</string>
+    <string name="cal_err_marcar">Impossible de marquer comme fait</string>
+    <string name="cal_no_existe">Cette tâche n\'existe plus</string>
+    <string name="cal_hecho">✔ Fait : %1$s</string>
+    <string name="cal_err_deshacer">Impossible d\'annuler</string>
+    <string name="cal_deshecho">Annulé : %1$s</string>
+    <string name="nt_datos_raros">données non valides</string>
+    <string name="nt_copia">%1$s (copie)</string>
+    <string name="nt_nota">Note</string>
+    <string name="nt_cambiada_otro_sitio">Cette note a été modifiée ailleurs au même moment : la vôtre a été enregistrée comme copie</string>
+    <string name="nt_larga">Note trop longue</string>
+    <string name="nt_err_id">Non supprimée : identifiant non valide</string>
+    <!-- «Supprimée» y «n’existe plus» los reconoce textos.js (n_ok_borrada): no cambiarlos sin cambiar allí -->
+    <string name="nt_err_yano">Non supprimée : n’existe plus</string>
+    <string name="nt_borrada">Supprimée</string>
+    <string name="nt_ya_pass">Il y a déjà un mot de passe</string>
+    <string name="nt_datos_raros2">Données non valides</string>
+    <string name="nt_pass_creada">Mot de passe créé</string>
+    <string name="nt_sin_pass">Il n\'y a pas encore de mot de passe</string>
+    <string name="nt_pass_otro_sitio">Le mot de passe a été changé ailleurs. Rouvrez les Notes et réessayez.</string>
+    <string name="nt_candado_cambio">Une note à cadenas a changé entre-temps. Rien n\'a été touché : réessayez.</string>
+    <string name="w_hoy">Aujourd\'hui</string>
+    <string name="w_manana">Demain</string>
+    <string name="w_vacio_sig">Rien ce jour-là  ·  › pour la suite</string>
+    <string name="w_nada_dia">Rien ce jour-là</string>
+    <string name="w_atrasadas">En retard</string>
+    <string name="w_sub_hecha">fait</string>
+    <string name="w_sub_cita">rendez-vous</string>
+    <string name="w_toast_hecho">Fait : %1$s</string>
+    <string name="w_toast_actualizado">Mis à jour</string>
+    <string name="wc_elegir">Touchez pour choisir</string>
+    <string name="wc_dias">%1$d jours</string>
+    <string name="wc_hoy">Aujourd\'hui !</string>
+    <string name="wc_ayer">Hier</string>
+    <string name="wc_hace">Il y a %1$d jours</string>
+    <string name="wc_ya_hora">C\'est l\'heure !</string>
+    <string name="wc_cual">Quel compte à rebours voulez-vous afficher ?</string>
+    <string name="wc_ninguna">Vous n\'en avez pas encore. Ouvrez l\'appli, touchez « + Ajouter », choisissez « Compte à rebours » puis ajoutez de nouveau le widget.</string>
+    <string name="wc_abrir">Ouvrir l\'appli</string>
+    <string name="wc_faltan"> (encore %1$d jours)</string>
+    <string name="wc_paso"> (déjà terminé)</string>
+    <string name="al_recordatorio">Rappel</string>
+    <string name="al_posp10">Reporter de 10 min</string>
+    <string name="al_posp60">Reporter d\'1 heure</string>
+    <string name="al_pospman">Reporter à demain</string>
+    <string name="canal_tareas">Tâches</string>
+    <string name="canal_citas">Rendez-vous</string>
+    <string name="canal_cumples">Anniversaires</string>
+    <string name="canal_resumen">Résumé du jour</string>
+    <string name="canal_otros">Autres rappels</string>
+    <string name="canal_alarmas">Alarmes</string>
+    <string name="canal_alarmas_desc">Les rappels pour lesquels vous avez choisi de faire sonner une alarme</string>
+    <string name="toast_posp_hoy">Reporté à %1$s</string>
+    <string name="toast_posp_manana">Reporté à demain à %1$s</string>
+    <string name="av_hecha">✔ Fait : %1$s</string>
+    <string name="av_sin_querer">Touché par erreur ? Touchez « Annuler ».</string>
+    <string name="posp_10">10 min</string>
+    <string name="posp_60">1 heure</string>
+    <string name="err_guardar_movil">Impossible d\'enregistrer sur ce téléphone</string>
+    <string name="err_abrir_archivos">Impossible d\'ouvrir les fichiers sur ce téléphone</string>
+    <string name="err_carpetas">Impossible de choisir des dossiers sur ce téléphone</string>
+    <string name="err_navegador">Aucun navigateur pour ouvrir la page</string>
+    <string name="err_carpeta">Impossible d\'utiliser ce dossier</string>
+    <!-- «Sauvegarde enregistrée» lo reconoce textos.js (copia_ok): no cambiarlo sin cambiar allí -->
+    <string name="copia_guardada">Sauvegarde enregistrée</string>
+    <string name="err_copia_guardar">Impossible d\'enregistrer la sauvegarde</string>
+    <string name="err_copia_leer">Impossible de lire ce fichier</string>
+    <string name="ca_carpeta_elegida">Dossier choisi</string>
+    <string name="ca_memoria_interna">Mémoire interne</string>
+    <string name="ca_leeme">L\'appli Pense-bête enregistre ici, dans Documents/%1$s, ses sauvegardes automatiques (recordatorios-copia-auto-….json).\nPour en restaurer une : dans l\'appli, touchez le logo → Importer et choisissez le fichier.\n</string>
+    <string name="ca_nada">Rien à sauvegarder pour l\'instant</string>
+    <string name="ca_sin_cambios">Aucun changement depuis la dernière sauvegarde</string>
+    <string name="carpeta_nombre">Pense-bête</string>
+    <string name="carpeta_def">Documents/%1$s</string>
+    <string name="ca_guardada_en">Sauvegarde enregistrée dans %1$s</string>
+    <string name="co_no_es">Ce fichier n\'est pas une sauvegarde de Pense-bête</string>
+    <string name="co_nueva">Cette sauvegarde vient d\'une version plus récente de l\'appli : mettez-la d\'abord à jour</string>
+    <string name="co_nada">La sauvegarde ne contenait rien de nouveau</string>
+    <string name="co_recuperado">Restauré : %1$s</string>
+    <string name="co_y"> et </string>
+    <plurals name="r_ciclo">
+        <item quantity="one">%1$d jour oui, %2$d non</item>
+        <item quantity="many">%1$d jours oui, %2$d non</item>
+        <item quantity="other">%1$d jours oui, %2$d non</item>
+    </plurals>
+    <plurals name="res_atrasadas">
+        <item quantity="one">🔔 %1$d tâche en retard</item>
+        <item quantity="many">🔔 %1$d tâches en retard</item>
+        <item quantity="other">🔔 %1$d tâches en retard</item>
+    </plurals>
+    <plurals name="nt_borradas_cand">
+        <item quantity="one">%1$d note à cadenas et le mot de passe supprimés</item>
+        <item quantity="many">%1$d notes à cadenas et le mot de passe supprimés</item>
+        <item quantity="other">%1$d notes à cadenas et le mot de passe supprimés</item>
+    </plurals>
+    <plurals name="wc_n_dias">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="co_cosas">
+        <item quantity="one">%1$d élément</item>
+        <item quantity="many">%1$d éléments</item>
+        <item quantity="other">%1$d éléments</item>
+    </plurals>
+    <plurals name="co_notas">
+        <item quantity="one">%1$d note</item>
+        <item quantity="many">%1$d notes</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
+    <plurals name="co_hechos">
+        <item quantity="one">%1$d tâche faite</item>
+        <item quantity="many">%1$d tâches faites</item>
+        <item quantity="other">%1$d tâches faites</item>
+    </plurals>
+    <plurals name="co_sin_clave">
+        <item quantity="one">. %1$d note à cadenas n\'a pas été importée : la sauvegarde utilise un autre mot de passe que ce téléphone</item>
+        <item quantity="many">. %1$d notes à cadenas n\'ont pas été importées : la sauvegarde utilise un autre mot de passe que ce téléphone</item>
+        <item quantity="other">. %1$d notes à cadenas n\'ont pas été importées : la sauvegarde utilise un autre mot de passe que ce téléphone</item>
+    </plurals>
+    <string-array name="dias_l">
+        <item>lundi</item>
+        <item>mardi</item>
+        <item>mercredi</item>
+        <item>jeudi</item>
+        <item>vendredi</item>
+        <item>samedi</item>
+        <item>dimanche</item>
+    </string-array>
+    <!-- para «Tous les lundis à…» -->
+    <string-array name="dias_rep">
+        <item>lundis</item>
+        <item>mardis</item>
+        <item>mercredis</item>
+        <item>jeudis</item>
+        <item>vendredis</item>
+        <item>samedis</item>
+        <item>dimanches</item>
+    </string-array>
+    <string-array name="dias_c">
+        <item>lun.</item>
+        <item>mar.</item>
+        <item>mer.</item>
+        <item>jeu.</item>
+        <item>ven.</item>
+        <item>sam.</item>
+        <item>dim.</item>
+    </string-array>
+    <string-array name="meses_c">
+        <item>janv.</item>
+        <item>févr.</item>
+        <item>mars</item>
+        <item>avr.</item>
+        <item>mai</item>
+        <item>juin</item>
+        <item>juil.</item>
+        <item>août</item>
+        <item>sept.</item>
+        <item>oct.</item>
+        <item>nov.</item>
+        <item>déc.</item>
+    </string-array>
+    <string-array name="meses_l">
+        <item>janvier</item>
+        <item>février</item>
+        <item>mars</item>
+        <item>avril</item>
+        <item>mai</item>
+        <item>juin</item>
+        <item>juillet</item>
+        <item>août</item>
+        <item>septembre</item>
+        <item>octobre</item>
+        <item>novembre</item>
+        <item>décembre</item>
+    </string-array>
+    <!-- en francés no hay sufijo ordinal en «Le 5 de chaque mois» -->
+    <string-array name="ordinal">
+        <item></item>
+        <item></item>
+        <item></item>
+        <item></item>
+    </string-array>
+</resources>

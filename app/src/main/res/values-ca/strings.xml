@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nombre">Recordatoris</string>
+    <string name="w_desc_proximos">Propers: el que és pendent i el que ve, amb ✔ Fet</string>
+    <string name="w_desc_mes">El mes amb punts de colors</string>
+    <string name="w_desc_botones">Afegeix i Nota nova</string>
+    <string name="w_nombre_proximos">Propers</string>
+    <string name="w_nombre_mes">Mes</string>
+    <string name="w_nombre_mes_grande">Mes amb el que hi ha</string>
+    <string name="w_desc_mes_grande">El mes amb el que hi ha previst escrit a cada dia</string>
+    <string name="w_nombre_cuenta">Compte enrere</string>
+    <string name="w_desc_cuenta">Els dies (i hores, minuts i segons) que falten perquè acabi un compte enrere</string>
+    <string name="w_nombre_botones">Afegeix / Nota</string>
+    <string name="w_apuntar">Afegeix</string>
+    <string name="w_nota_nueva">Nota nova</string>
+    <string name="w_prev_nombre">Vacances</string>
+    <string name="w_prev_dias">12 dies</string>
+    <string name="w_prev_fecha">ds. 21 nov.</string>
+    <string name="w_d0">Dl</string>
+    <string name="w_d1">Dt</string>
+    <string name="w_d2">Dc</string>
+    <string name="w_d3">Dj</string>
+    <string name="w_d4">Dv</string>
+    <string name="w_d5">Ds</string>
+    <string name="w_d6">Dg</string>
+    <string name="hecho_btn">✓ Fet</string>
+    <string name="deshacer">Desfés</string>
+    <string name="parar">Atura</string>
+    <string name="cada_15">Cada 15 min</string>
+    <string name="cada_30">Cada 30 min</string>
+    <string name="cada_60">Cada hora</string>
+    <string name="cada_120">Cada 2 hores</string>
+    <string name="cada_180">Cada 3 hores</string>
+    <string name="cada_360">Cada 6 hores</string>
+    <string name="cada_720">Cada 12 hores</string>
+    <string name="cada_1440">Cada dia</string>
+    <string name="rep_no">Una vegada</string>
+    <string name="rep_diario">Cada dia</string>
+    <string name="rep_semanal">Cada setmana</string>
+    <string name="rep_mensual">Cada mes</string>
+    <string name="rep_ciclo">Dies alterns (x sí, y no)</string>
+    <string name="rep_anual">Cada any</string>
+    <string name="av_0">A l’hora</string>
+    <string name="av_30">30 min abans</string>
+    <string name="av_60">1 hora abans</string>
+    <string name="av_120">2 hores abans</string>
+    <string name="av_180">3 hores abans</string>
+    <string name="av_360">6 hores abans</string>
+    <string name="av_dia">A primera hora del dia</string>
+    <string name="av_1440">1 dia abans</string>
+    <string name="av_2880">2 dies abans</string>
+    <string name="av_10080">1 setmana abans</string>
+    <string name="c_app">Blau de l’app</string>
+    <string name="c_rojo">Vermell</string>
+    <string name="c_naranja">Taronja</string>
+    <string name="c_amarillo">Groc</string>
+    <string name="c_verde">Verd</string>
+    <string name="c_azul">Blau</string>
+    <string name="c_morado">Lila</string>
+    <string name="c_marron">Marró</string>
+    <string name="c_negro">Negre</string>
+    <string name="f_hoy_a">avui a les %1$s</string>
+    <string name="f_manana_a">demà a les %1$s</string>
+    <string name="f_ayer_a">ahir a les %1$s</string>
+    <string name="f_dia_a">%1$s %2$d %3$s a les %4$s</string>
+    <string name="f_dia_anio_a">%1$s %2$d %3$s %4$d a les %5$s</string>
+    <string name="d_hoy">avui</string>
+    <string name="d_manana">demà</string>
+    <string name="d_ayer">ahir</string>
+    <string name="d_dia">%1$s %2$d %3$s</string>
+    <string name="t_cuenta_hoy">" · és avui!"</string>
+    <string name="t_cuenta_manana">" · demà"</string>
+    <string name="t_cuenta_faltan">" · falten %1$d dies"</string>
+    <string name="t_cumple">🎂 Aniversari: %1$s</string>
+    <string name="t_cumple_edad">" · Fa %1$d anys"</string>
+    <string name="ac_hoy_t">🎂 Avui és l’aniversari de: %1$s 🎉</string>
+    <string name="ac_hoy_x_edad">Avui fa %1$d anys 🥳 No t’oblidis de dir-li per molts anys! 🎈</string>
+    <string name="ac_hoy_x">🥳 No t’oblidis de dir-li per molts anys! 🎈</string>
+    <string name="ac_manana_t">🎁 Demà és l’aniversari de: %1$s 🎈</string>
+    <string name="ac_manana_x_edad">Fa %1$d anys · Ja tens el regal? 🎉</string>
+    <string name="ac_manana_x">Ja tens el regal? 🎉</string>
+    <string name="ac_dia_t">🎁 Aniversari de %1$s: %2$s 🎈</string>
+    <string name="ac_dia_x_edad">Falten %1$d dies · Fa %2$d anys 🎉</string>
+    <string name="ac_dia_x">Falten %1$d dies 🎉</string>
+    <string name="acu_hoy_t">⏳ Ja és avui! %1$s</string>
+    <string name="acu_hoy_x">S’ha acabat el compte enrere 🎉</string>
+    <string name="acu_manana_t">⏳ Demà: %1$s</string>
+    <string name="acu_manana_x">Falta 1 dia</string>
+    <string name="acu_dia_x">Falten %1$d dies · %2$s</string>
+    <string name="r_hasta">, fins al %1$d %2$s</string>
+    <string name="r_anual">Cada any, %1$d %2$s, a les %3$s</string>
+    <string name="r_anual_cumple">Cada any, %1$d %2$s</string>
+    <string name="r_diario">Cada dia a les %1$s</string>
+    <string name="r_semanal">Cada %1$s a les %2$s</string>
+    <string name="r_mensual">El dia %1$d de cada mes a les %2$s</string>
+    <string name="r_ciclo_1_1">Un dia sí i un dia no</string>
+    <string name="r_ciclo_resto">%1$s a les %2$s (des del %3$d %4$s)</string>
+    <string name="res_hoy">☀ Avui, %1$s %2$d</string>
+    <string name="cal_fue">Era %1$s</string>
+    <string name="av_tocaba">Tocava %1$s</string>
+    <string name="cal_err_datos">No s’ha desat: dades no vàlides</string>
+    <string name="cal_err_texto">No s’ha desat: falta el text</string>
+    <string name="cal_err_ciclo">No s’ha desat: dies sí/no no vàlids</string>
+    <string name="cal_apuntado">Apuntat: %1$s</string>
+    <string name="cal_guardado">Desat: %1$s</string>
+    <string name="cal_err_peticion">No s’ha esborrat: petició no vàlida</string>
+    <string name="cal_err_yano">No s’ha esborrat: ja no existeix</string>
+    <string name="cal_borrado">Esborrat: %1$s</string>
+    <string name="cal_borrada_vez">Esborrada només aquesta: %1$s</string>
+    <string name="cal_borradas_sig">Esborrada aquesta i les següents: %1$s</string>
+    <string name="cal_err_marcar">No s’ha pogut marcar com a feta</string>
+    <string name="cal_no_existe">Aquesta tasca ja no existeix</string>
+    <string name="cal_hecho">✔ Feta: %1$s</string>
+    <string name="cal_err_deshacer">No s’ha pogut desfer</string>
+    <string name="cal_deshecho">Desfet: %1$s</string>
+    <string name="nt_datos_raros">dades no vàlides</string>
+    <string name="nt_copia">%1$s (còpia)</string>
+    <string name="nt_nota">Nota</string>
+    <string name="nt_cambiada_otro_sitio">Aquesta nota s’ha canviat en un altre lloc alhora; la teva s’ha desat com a còpia</string>
+    <string name="nt_larga">La nota és massa llarga</string>
+    <string name="nt_err_id">No esborrada: identificador no vàlid</string>
+    <string name="nt_err_yano">No esborrada: ja no existeix</string>
+    <string name="nt_borrada">Esborrada</string>
+    <string name="nt_ya_pass">Ja hi ha contrasenya</string>
+    <string name="nt_datos_raros2">Dades no vàlides</string>
+    <string name="nt_pass_creada">Contrasenya creada</string>
+    <string name="nt_sin_pass">Encara no hi ha contrasenya</string>
+    <string name="nt_pass_otro_sitio">La contrasenya s’ha canviat en un altre lloc. Torna a obrir les Notes i prova-ho de nou.</string>
+    <string name="nt_candado_cambio">Una nota amb cadenat ha canviat mentrestant. No s’ha tocat res; torna-ho a provar.</string>
+    <string name="w_hoy">Avui</string>
+    <string name="w_manana">Demà</string>
+    <string name="w_vacio_sig">Res aquest dia  ·  › per al següent</string>
+    <string name="w_nada_dia">Res aquest dia</string>
+    <string name="w_atrasadas">Pendents</string>
+    <string name="w_sub_hecha">feta</string>
+    <string name="w_sub_cita">cita</string>
+    <string name="w_toast_hecho">Feta: %1$s</string>
+    <string name="w_toast_actualizado">Actualitzat</string>
+    <string name="wc_elegir">Toca per triar</string>
+    <string name="wc_dias">%1$d dies</string>
+    <string name="wc_hoy">És avui!</string>
+    <string name="wc_ayer">Ahir</string>
+    <string name="wc_hace">Fa %1$d dies</string>
+    <string name="wc_ya_hora">Ja és l’hora!</string>
+    <string name="wc_cual">Quin compte enrere vols mostrar?</string>
+    <string name="wc_ninguna">Encara no en tens cap. Obre l’app, toca «+ Afegeix», tria «Compte enrere» i torna a posar el widget.</string>
+    <string name="wc_abrir">Obre l’app</string>
+    <string name="wc_faltan">" (falten %1$d dies)"</string>
+    <string name="wc_paso">" (ja ha passat)"</string>
+    <string name="al_recordatorio">Recordatori</string>
+    <string name="al_posp10">Ajorna 10 min</string>
+    <string name="al_posp60">Ajorna 1 hora</string>
+    <string name="al_pospman">Ajorna fins demà</string>
+    <string name="canal_tareas">Tasques</string>
+    <string name="canal_citas">Cites</string>
+    <string name="canal_cumples">Aniversaris</string>
+    <string name="canal_resumen">Resum del dia</string>
+    <string name="canal_otros">Altres avisos</string>
+    <string name="canal_alarmas">Alarmes</string>
+    <string name="canal_alarmas_desc">Els avisos que has posat amb alarma</string>
+    <string name="toast_posp_hoy">Ajornat fins a les %1$s</string>
+    <string name="toast_posp_manana">Ajornat fins demà a les %1$s</string>
+    <string name="av_hecha">✔ Feta: %1$s</string>
+    <string name="av_sin_querer">L’has tocat sense voler? Toca «Desfés».</string>
+    <string name="posp_10">10 min</string>
+    <string name="posp_60">1 hora</string>
+    <string name="err_guardar_movil">No es pot desar en aquest mòbil</string>
+    <string name="err_abrir_archivos">No es poden obrir fitxers en aquest mòbil</string>
+    <string name="err_carpetas">No es poden triar carpetes en aquest mòbil</string>
+    <string name="err_navegador">No hi ha cap navegador per obrir la pàgina</string>
+    <string name="err_carpeta">No s’ha pogut fer servir aquesta carpeta</string>
+    <string name="copia_guardada">Còpia desada</string>
+    <string name="err_copia_guardar">No s’ha pogut desar la còpia</string>
+    <string name="err_copia_leer">No s’ha pogut llegir el fitxer</string>
+    <string name="ca_carpeta_elegida">Carpeta triada</string>
+    <string name="ca_memoria_interna">Memòria interna</string>
+    <string name="ca_leeme">Aquí (Documents/%1$s) l’app Recordatoris desa les còpies de seguretat automàtiques (recordatorios-copia-auto-….json).\nPer recuperar-les: a l’app, toca el logotip → Importa i tria el fitxer.\n</string>
+    <string name="ca_nada">Encara no hi ha res per copiar</string>
+    <string name="ca_sin_cambios">Cap canvi des de l’última còpia</string>
+    <string name="carpeta_nombre">Recordatoris</string>
+    <string name="carpeta_def">Documents/%1$s</string>
+    <string name="ca_guardada_en">Còpia desada a %1$s</string>
+    <string name="co_no_es">Aquest fitxer no és una còpia de Recordatoris</string>
+    <string name="co_nueva">Aquesta còpia és d’una versió més nova de l’app: actualitza-la primer</string>
+    <string name="co_nada">La còpia no tenia res de nou</string>
+    <string name="co_recuperado">Recuperat: %1$s</string>
+    <string name="co_y">" i "</string>
+    <plurals name="r_ciclo">
+        <item quantity="one">%1$d dia sí, %2$d no</item>
+        <item quantity="many">%1$d dies sí, %2$d no</item>
+        <item quantity="other">%1$d dies sí, %2$d no</item>
+    </plurals>
+    <plurals name="res_atrasadas">
+        <item quantity="one">🔔 %1$d tasca pendent</item>
+        <item quantity="many">🔔 %1$d tasques pendents</item>
+        <item quantity="other">🔔 %1$d tasques pendents</item>
+    </plurals>
+    <plurals name="nt_borradas_cand">
+        <item quantity="one">S’ha esborrat %1$d nota amb cadenat i la contrasenya</item>
+        <item quantity="many">S’han esborrat %1$d notes amb cadenat i la contrasenya</item>
+        <item quantity="other">S’han esborrat %1$d notes amb cadenat i la contrasenya</item>
+    </plurals>
+    <plurals name="wc_n_dias">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dies</item>
+        <item quantity="other">%1$d dies</item>
+    </plurals>
+    <plurals name="co_cosas">
+        <item quantity="one">%1$d element</item>
+        <item quantity="many">%1$d elements</item>
+        <item quantity="other">%1$d elements</item>
+    </plurals>
+    <plurals name="co_notas">
+        <item quantity="one">%1$d nota</item>
+        <item quantity="many">%1$d notes</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
+    <plurals name="co_hechos">
+        <item quantity="one">%1$d tasca feta</item>
+        <item quantity="many">%1$d tasques fetes</item>
+        <item quantity="other">%1$d tasques fetes</item>
+    </plurals>
+    <plurals name="co_sin_clave">
+        <item quantity="one">. %1$d nota amb cadenat no s’ha importat: la còpia fa servir una contrasenya diferent de la d’aquest mòbil</item>
+        <item quantity="many">. %1$d notes amb cadenat no s’han importat: la còpia fa servir una contrasenya diferent de la d’aquest mòbil</item>
+        <item quantity="other">. %1$d notes amb cadenat no s’han importat: la còpia fa servir una contrasenya diferent de la d’aquest mòbil</item>
+    </plurals>
+    <string-array name="dias_l">
+        <item>dilluns</item>
+        <item>dimarts</item>
+        <item>dimecres</item>
+        <item>dijous</item>
+        <item>divendres</item>
+        <item>dissabte</item>
+        <item>diumenge</item>
+    </string-array>
+    <string-array name="dias_rep">
+        <item>dilluns</item>
+        <item>dimarts</item>
+        <item>dimecres</item>
+        <item>dijous</item>
+        <item>divendres</item>
+        <item>dissabte</item>
+        <item>diumenge</item>
+    </string-array>
+    <string-array name="dias_c">
+        <item>dl.</item>
+        <item>dt.</item>
+        <item>dc.</item>
+        <item>dj.</item>
+        <item>dv.</item>
+        <item>ds.</item>
+        <item>dg.</item>
+    </string-array>
+    <string-array name="meses_c">
+        <item>gen.</item>
+        <item>febr.</item>
+        <item>març</item>
+        <item>abr.</item>
+        <item>maig</item>
+        <item>juny</item>
+        <item>jul.</item>
+        <item>ag.</item>
+        <item>set.</item>
+        <item>oct.</item>
+        <item>nov.</item>
+        <item>des.</item>
+    </string-array>
+    <string-array name="meses_l">
+        <item>gener</item>
+        <item>febrer</item>
+        <item>març</item>
+        <item>abril</item>
+        <item>maig</item>
+        <item>juny</item>
+        <item>juliol</item>
+        <item>agost</item>
+        <item>setembre</item>
+        <item>octubre</item>
+        <item>novembre</item>
+        <item>desembre</item>
+    </string-array>
+    <string-array name="ordinal">
+        <item></item>
+        <item></item>
+        <item></item>
+        <item></item>
+    </string-array>
+</resources>

@@ -10,7 +10,7 @@ import java.time.temporal.ChronoUnit
 /** Lo que pide la web del calendario (/cal/…), contestado en el propio móvil. */
 object Calendario {
     private val NORMAL = mapOf("tarea" to "#29b6f6", "cita" to "#29b6f6")   // sin color elegido: azul del logo de la app (antes tareas gris y citas naranja)
-    private val HEX = N.COLOR_ITEM.filter { it.third != null }.associate { it.first to it.third!! }
+    private val HEX = N.COLORES_HEX.filter { it.second != null }.associate { it.first to it.second!! }
     private val D = java.time.format.DateTimeFormatter.ISO_LOCAL_DATE
 
     private fun color(it: Item) = HEX[it.color] ?: NORMAL[it.tipo]!!
@@ -87,8 +87,8 @@ object Calendario {
             val s = N.siguiente(it, if (it.todoElDia) hoy0 else ahora)
             val pasada = s == null
             val o = s ?: N.ultima(it, ahora) ?: it.inicio
-            val cuando = (if (pasada) "Fue " else "") + (if (it.todoElDia || o.year == ahora.year) N.cuandoTxt(it, o, ahora)
-                else N.fechaCorta(o, ahora).replace(" a las", " ${o.year} a las"))
+            val fecha = if (it.todoElDia || o.year == ahora.year) N.cuandoTxt(it, o, ahora) else N.fechaCorta(o, ahora, conAnio = true)
+            val cuando = if (pasada) N.s(R.string.cal_fue, fecha) else fecha
             val e = JSONObject().apply {
                 put("id", it.id); put("t", N.titulo(it, o)); put("notas", it.notas); put("tipo", it.tipo)
                 put("cumple", it.cumple); put("imp", it.imp); put("c", color(it))
@@ -118,11 +118,11 @@ object Calendario {
             conHora = cuenta && e.optBoolean("conhora")
             inicio = LocalDateTime.parse("${e.getString("fecha")}T${if (cumple || (cuenta && !conHora)) "09:00" else e.getString("hora")}")
         } catch (_: Exception) {
-            return "No guardado: datos raros"
+            return N.s(R.string.cal_err_datos)
         }
-        if (texto.isEmpty()) return "No guardado: falta el texto"
+        if (texto.isEmpty()) return N.s(R.string.cal_err_texto)
         var tipo = e.optString("tipo").takeIf { it == "tarea" || it == "cita" } ?: viejo?.tipo ?: "tarea"
-        val color = e.optString("color").takeIf { c -> e.has("color") && N.COLOR_ITEM.any { it.first == c } } ?: viejo?.color ?: ""
+        val color = e.optString("color").takeIf { c -> e.has("color") && N.COLORES_HEX.any { it.first == c } } ?: viejo?.color ?: ""
         var repetir = e.optString("repetir").takeIf { r -> N.REPETIR.any { it.first == r } } ?: viejo?.repetir ?: "no"
         var nacido: Int? = null
         if (cuenta) { tipo = "cita"; repetir = "no" }
@@ -138,7 +138,7 @@ object Calendario {
                 val no = c?.getInt(1) ?: ciclo?.second ?: 1
                 ciclo = si.coerceIn(1, 30) to no.coerceIn(1, 30)
             } catch (_: Exception) {
-                return "No guardado: días salteados raros"
+                return N.s(R.string.cal_err_ciclo)
             }
         }
         val validos = N.AVISOS.map { it.first }
@@ -157,7 +157,7 @@ object Calendario {
             (repetir == "ciclo" && viejo.ciclo != ciclo)
         val u = N.ultima(it, ahora)
         if (cambia && tipo == "tarea" && repetir != "no" && u != null && u < ahora.minusMinutes(1)) N.marcarHecho(it, u)
-        return "${if (nuevo) "Apuntado" else "Guardado"}: ${if (cumple || cuenta) N.titulo(it) else texto}"
+        return N.s(if (nuevo) R.string.cal_apuntado else R.string.cal_guardado, if (cumple || cuenta) N.titulo(it) else texto)
     }
 
     /**
@@ -176,31 +176,31 @@ object Calendario {
                 modo = j.optString("modo", "todo")
                 val f = j.optString("fecha")
                 if (f.isNotEmpty()) dia = LocalDate.parse(f)
-            } catch (_: Exception) { return "No borrado: petición rara" }
+            } catch (_: Exception) { return N.s(R.string.cal_err_peticion) }
         }
-        val item = N.leerItems().firstOrNull { x -> x.id == id } ?: return "No borrado: ya no está"
+        val item = N.leerItems().firstOrNull { x -> x.id == id } ?: return N.s(R.string.cal_err_yano)
         if ((modo == "esta" || modo == "siguientes") && dia != null && item.repetir != "no" && !item.cumple) {
-            if (!N.quitarVez(item, dia, modo)) return "Borrado: ${item.texto}"
-            return if (modo == "esta") "Borrada solo esa vez: ${item.texto}" else "Borradas esa vez y las siguientes: ${item.texto}"
+            if (!N.quitarVez(item, dia, modo)) return N.s(R.string.cal_borrado, item.texto)
+            return N.s(if (modo == "esta") R.string.cal_borrada_vez else R.string.cal_borradas_sig, item.texto)
         }
         N.borrarItem(item)
-        return "Borrado: ${item.texto}"
+        return N.s(R.string.cal_borrado, item.texto)
     }
 
     /** Marca como hecha la tarea «id__AAAAMMDDTHHMM». */
     fun marcar(clave: String): String {
-        val m = Regex("""([0-9a-f]{6,32})__(\d{8}T\d{4})""").matchEntire(clave.trim()) ?: return "No se ha podido marcar"
-        val it = N.leerItems().firstOrNull { it.id == m.groupValues[1] } ?: return "Esa tarea ya no existe"
+        val m = Regex("""([0-9a-f]{6,32})__(\d{8}T\d{4})""").matchEntire(clave.trim()) ?: return N.s(R.string.cal_err_marcar)
+        val it = N.leerItems().firstOrNull { it.id == m.groupValues[1] } ?: return N.s(R.string.cal_no_existe)
         N.marcarHecho(it, LocalDateTime.parse(m.groupValues[2], java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmm")))
-        return "✔ Hecho: ${it.texto}"
+        return N.s(R.string.cal_hecho, it.texto)
     }
 
     /** Deshace «✔ Hecho» (botón «Deshacer» del aviso, por si se pulsó sin querer). */
     fun desmarcar(clave: String): String {
-        val m = Regex("""([0-9a-f]{6,32})__(\d{8}T\d{4})""").matchEntire(clave.trim()) ?: return "No se ha podido deshacer"
-        val it = N.leerItems().firstOrNull { it.id == m.groupValues[1] } ?: return "Esa tarea ya no existe"
+        val m = Regex("""([0-9a-f]{6,32})__(\d{8}T\d{4})""").matchEntire(clave.trim()) ?: return N.s(R.string.cal_err_deshacer)
+        val it = N.leerItems().firstOrNull { it.id == m.groupValues[1] } ?: return N.s(R.string.cal_no_existe)
         N.desmarcarHecho(it, LocalDateTime.parse(m.groupValues[2], java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmm")))
-        return "Deshecho: ${it.texto}"
+        return N.s(R.string.cal_deshecho, it.texto)
     }
 
     // ---------------------------------------------------------------- avisos del móvil
@@ -245,7 +245,7 @@ object Calendario {
                     var t = o; var k = 0
                     while (t < tope && k < 60) {
                         poner(t, (if (it.imp) "‼ " else "🔔 ") + it.texto,
-                            N.conNotas("Tocaba " + N.fechaCorta(o, t), it, " · ", 120), "tarea", o, N.clave(it, o), it.alarma)
+                            N.conNotas(N.s(R.string.av_tocaba, N.fechaCorta(o, t)), it, " · ", 120), "tarea", o, N.clave(it, o), it.alarma)
                         t = t.plusMinutes(it.cada.toLong()); k++
                     }
                 }

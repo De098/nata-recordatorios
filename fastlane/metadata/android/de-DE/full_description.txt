@@ -1,0 +1,22 @@
+Merkzettel ist ein Kalender mit Aufgaben, Terminen, Erinnerungen und privaten Notizen, der komplett auf deinem Handy läuft: kein Konto, kein Server und keine Internetberechtigung. Deine Daten verlassen nie das Gerät.
+
+<b>Kalender</b>
+• Aufgaben, die dich so lange erinnern, bis du sie als „Erledigt“ markierst.
+• Termine mit Vorab-Erinnerungen (zum Zeitpunkt, 1 Stunde vorher, am Vortag…).
+• Wiederholungen: täglich, wöchentlich, monatlich oder jährlich, und im Wechsel (3 Tage ja, 2 nein).
+• Farben, Notizen und Geburtstage mit Alter. Wichtiges, in GROSSBUCHSTABEN geschrieben, erinnert früher.
+• Suche.
+
+<b>Erinnerungen</b>
+Exakte Alarme direkt auf dem Handy, mit „Erledigt“-Knopf in der Benachrichtigung. Nach einem Neustart werden sie automatisch neu geplant.
+
+<b>Gesperrte Notizen</b>
+Textnotizen mit Farben und Anheften. Gesperrte Notizen werden auf dem Handy mit deinem Passwort verschlüsselt (PBKDF2 + NaCl secretbox); vergisst du es, lassen sie sich nicht wiederherstellen.
+
+<b>Widgets</b>
+Demnächst (mit „Erledigt“), Monat mit farbigen Punkten, Monat mit den Einträgen in jedem Tag und die Knöpfe Neu / Neue Notiz.
+
+<b>Sicherung</b>
+Exportiere alles in eine Datei und stelle es auf einem anderen Handy wieder her (gesperrte Notizen bleiben verschlüsselt).
+
+Helles und dunkles Design. Freie Software (GPL-3.0).

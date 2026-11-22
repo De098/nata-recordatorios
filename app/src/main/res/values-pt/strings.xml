@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nombre">Lembretes</string>
+    <string name="w_desc_proximos">Próximos: o que está em atraso e o que vem aí, com ✔ Feito</string>
+    <string name="w_desc_mes">O mês com pontos coloridos</string>
+    <string name="w_desc_botones">Adicionar e Nova nota</string>
+    <string name="w_nombre_proximos">Próximos</string>
+    <string name="w_nombre_mes">Mês</string>
+    <string name="w_nombre_mes_grande">Mês com o apontado</string>
+    <string name="w_desc_mes_grande">O mês com o que está previsto escrito em cada dia</string>
+    <string name="w_nombre_cuenta">Contagem decrescente</string>
+    <string name="w_desc_cuenta">Os dias (e horas, minutos e segundos) que faltam para acabar uma contagem decrescente</string>
+    <string name="w_nombre_botones">Adicionar / Nota</string>
+    <string name="w_apuntar">Adicionar</string>
+    <string name="w_nota_nueva">Nova nota</string>
+    <string name="w_prev_nombre">Férias</string>
+    <string name="w_prev_dias">12 dias</string>
+    <string name="w_prev_fecha">sáb. 21 nov.</string>
+    <string name="w_d0">S</string>
+    <string name="w_d1">T</string>
+    <string name="w_d2">Q</string>
+    <string name="w_d3">Q</string>
+    <string name="w_d4">S</string>
+    <string name="w_d5">S</string>
+    <string name="w_d6">D</string>
+    <string name="hecho_btn">✓ Feito</string>
+    <string name="deshacer">Anular</string>
+    <string name="parar">Parar</string>
+    <string name="cada_15">A cada 15 min</string>
+    <string name="cada_30">A cada 30 min</string>
+    <string name="cada_60">A cada hora</string>
+    <string name="cada_120">A cada 2 horas</string>
+    <string name="cada_180">A cada 3 horas</string>
+    <string name="cada_360">A cada 6 horas</string>
+    <string name="cada_720">A cada 12 horas</string>
+    <string name="cada_1440">Todos os dias</string>
+    <string name="rep_no">Uma vez</string>
+    <string name="rep_diario">Todos os dias</string>
+    <string name="rep_semanal">Todas as semanas</string>
+    <string name="rep_mensual">Todos os meses</string>
+    <string name="rep_ciclo">Dias alternados (x sim, y não)</string>
+    <string name="rep_anual">Todos os anos</string>
+    <string name="av_0">À hora certa</string>
+    <string name="av_30">30 min antes</string>
+    <string name="av_60">1 hora antes</string>
+    <string name="av_120">2 horas antes</string>
+    <string name="av_180">3 horas antes</string>
+    <string name="av_360">6 horas antes</string>
+    <string name="av_dia">No início do dia</string>
+    <string name="av_1440">1 dia antes</string>
+    <string name="av_2880">2 dias antes</string>
+    <string name="av_10080">1 semana antes</string>
+    <string name="c_app">Azul da app</string>
+    <string name="c_rojo">Vermelho</string>
+    <string name="c_naranja">Laranja</string>
+    <string name="c_amarillo">Amarelo</string>
+    <string name="c_verde">Verde</string>
+    <string name="c_azul">Azul</string>
+    <string name="c_morado">Roxo</string>
+    <string name="c_marron">Castanho</string>
+    <string name="c_negro">Preto</string>
+    <string name="f_hoy_a">hoje às %1$s</string>
+    <string name="f_manana_a">amanhã às %1$s</string>
+    <string name="f_ayer_a">ontem às %1$s</string>
+    <string name="f_dia_a">%1$s %2$d %3$s às %4$s</string>
+    <string name="f_dia_anio_a">%1$s %2$d %3$s %4$d às %5$s</string>
+    <string name="d_hoy">hoje</string>
+    <string name="d_manana">amanhã</string>
+    <string name="d_ayer">ontem</string>
+    <string name="d_dia">%1$s %2$d %3$s</string>
+    <string name="t_cuenta_hoy">" · é hoje!"</string>
+    <string name="t_cuenta_manana">" · amanhã"</string>
+    <string name="t_cuenta_faltan">" · faltam %1$d dias"</string>
+    <string name="t_cumple">🎂 Aniversário: %1$s</string>
+    <string name="t_cumple_edad">" · Faz %1$d anos"</string>
+    <string name="ac_hoy_t">🎂 Hoje é o aniversário de %1$s! 🎉</string>
+    <string name="ac_hoy_x_edad">Faz %1$d anos hoje 🥳 Não se esqueça de dar os parabéns! 🎈</string>
+    <string name="ac_hoy_x">🥳 Não se esqueça de dar os parabéns! 🎈</string>
+    <string name="ac_manana_t">🎁 Amanhã é o aniversário de %1$s 🎈</string>
+    <string name="ac_manana_x_edad">Faz %1$d anos · Já tem a prenda? 🎉</string>
+    <string name="ac_manana_x">Já tem a prenda? 🎉</string>
+    <string name="ac_dia_t">🎁 O aniversário de %1$s é %2$s 🎈</string>
+    <string name="ac_dia_x_edad">Faltam %1$d dias · Faz %2$d anos 🎉</string>
+    <string name="ac_dia_x">Faltam %1$d dias 🎉</string>
+    <string name="acu_hoy_t">⏳ Chegou o dia! %1$s</string>
+    <string name="acu_hoy_x">A contagem decrescente terminou 🎉</string>
+    <string name="acu_manana_t">⏳ Amanhã: %1$s</string>
+    <string name="acu_manana_x">Falta 1 dia</string>
+    <string name="acu_dia_x">Faltam %1$d dias · %2$s</string>
+    <string name="r_hasta">, até %1$d de %2$s</string>
+    <string name="r_anual">Todos os anos a %1$d de %2$s às %3$s</string>
+    <string name="r_anual_cumple">Todos os anos a %1$d de %2$s</string>
+    <string name="r_diario">Todos os dias às %1$s</string>
+    <string name="r_semanal">%1$s às %2$s</string>
+    <string name="r_mensual">No dia %1$d de cada mês às %2$s</string>
+    <string name="r_ciclo_1_1">Dia sim, dia não</string>
+    <string name="r_ciclo_resto">%1$s às %2$s (a partir de %3$d %4$s)</string>
+    <string name="res_hoy">☀ Hoje, %1$s, %2$d</string>
+    <string name="cal_fue">Foi %1$s</string>
+    <string name="av_tocaba">Estava previsto %1$s</string>
+    <string name="cal_err_datos">Não guardado: dados inválidos</string>
+    <string name="cal_err_texto">Não guardado: falta o texto</string>
+    <string name="cal_err_ciclo">Não guardado: dias sim/não inválidos</string>
+    <string name="cal_apuntado">Apontado: %1$s</string>
+    <string name="cal_guardado">Guardado: %1$s</string>
+    <string name="cal_err_peticion">Não eliminado: pedido inválido</string>
+    <string name="cal_err_yano">Não eliminado: já não existe</string>
+    <string name="cal_borrado">Eliminado: %1$s</string>
+    <string name="cal_borrada_vez">Eliminada só esta: %1$s</string>
+    <string name="cal_borradas_sig">Eliminada esta e as seguintes: %1$s</string>
+    <string name="cal_err_marcar">Não foi possível marcar como feita</string>
+    <string name="cal_no_existe">Essa tarefa já não existe</string>
+    <string name="cal_hecho">✔ Feito: %1$s</string>
+    <string name="cal_err_deshacer">Não foi possível anular</string>
+    <string name="cal_deshecho">Anulado: %1$s</string>
+    <string name="nt_datos_raros">dados inválidos</string>
+    <string name="nt_copia">%1$s (cópia)</string>
+    <string name="nt_nota">Nota</string>
+    <string name="nt_cambiada_otro_sitio">Esta nota foi alterada noutro sítio ao mesmo tempo, por isso a sua foi guardada como cópia</string>
+    <string name="nt_larga">A nota é demasiado longa</string>
+    <string name="nt_err_id">Não eliminada: id inválido</string>
+    <string name="nt_err_yano">Não eliminada: já não existe</string>
+    <string name="nt_borrada">Eliminada</string>
+    <string name="nt_ya_pass">Já existe uma palavra-passe</string>
+    <string name="nt_datos_raros2">Dados inválidos</string>
+    <string name="nt_pass_creada">Palavra-passe criada</string>
+    <string name="nt_sin_pass">Ainda não há palavra-passe</string>
+    <string name="nt_pass_otro_sitio">A palavra-passe foi mudada noutro sítio. Volte a abrir as Notas e tente de novo.</string>
+    <string name="nt_candado_cambio">Uma nota com cadeado mudou entretanto. Não foi tocado nada; tente de novo.</string>
+    <string name="w_hoy">Hoje</string>
+    <string name="w_manana">Amanhã</string>
+    <string name="w_vacio_sig">Nada neste dia  ·  › para o seguinte</string>
+    <string name="w_nada_dia">Nada neste dia</string>
+    <string name="w_atrasadas">Em atraso</string>
+    <string name="w_sub_hecha">feita</string>
+    <string name="w_sub_cita">compromisso</string>
+    <string name="w_toast_hecho">Feito: %1$s</string>
+    <string name="w_toast_actualizado">Atualizado</string>
+    <string name="wc_elegir">Toque para escolher</string>
+    <string name="wc_dias">%1$d dias</string>
+    <string name="wc_hoy">É hoje!</string>
+    <string name="wc_ayer">Ontem</string>
+    <string name="wc_hace">Há %1$d dias</string>
+    <string name="wc_ya_hora">Chegou a hora!</string>
+    <string name="wc_cual">Que contagem decrescente quer mostrar?</string>
+    <string name="wc_ninguna">Ainda não tem nenhuma. Abra a app, toque em «+ Adicionar», escolha «Contagem decrescente» e volte a adicionar o widget.</string>
+    <string name="wc_abrir">Abrir a app</string>
+    <string name="wc_faltan">" (faltam %1$d dias)"</string>
+    <string name="wc_paso">" (já passou)"</string>
+    <string name="al_recordatorio">Lembrete</string>
+    <string name="al_posp10">Adiar 10 min</string>
+    <string name="al_posp60">Adiar 1 hora</string>
+    <string name="al_pospman">Adiar para amanhã</string>
+    <string name="canal_tareas">Tarefas</string>
+    <string name="canal_citas">Compromissos</string>
+    <string name="canal_cumples">Aniversários</string>
+    <string name="canal_resumen">Resumo do dia</string>
+    <string name="canal_otros">Outros avisos</string>
+    <string name="canal_alarmas">Alarmes</string>
+    <string name="canal_alarmas_desc">Os avisos em que escolheu tocar um alarme</string>
+    <string name="toast_posp_hoy">Adiado para as %1$s</string>
+    <string name="toast_posp_manana">Adiado para amanhã às %1$s</string>
+    <string name="av_hecha">✔ Feito: %1$s</string>
+    <string name="av_sin_querer">Tocou sem querer? Toque em «Anular».</string>
+    <string name="posp_10">10 min</string>
+    <string name="posp_60">1 hora</string>
+    <string name="err_guardar_movil">Não é possível guardar neste telemóvel</string>
+    <string name="err_abrir_archivos">Não é possível abrir ficheiros neste telemóvel</string>
+    <string name="err_carpetas">Não é possível escolher pastas neste telemóvel</string>
+    <string name="err_navegador">Não há nenhum navegador para abrir a página</string>
+    <string name="err_carpeta">Não foi possível usar essa pasta</string>
+    <string name="copia_guardada">Cópia guardada</string>
+    <string name="err_copia_guardar">Não foi possível guardar a cópia</string>
+    <string name="err_copia_leer">Não foi possível ler o ficheiro</string>
+    <string name="ca_carpeta_elegida">Pasta escolhida</string>
+    <string name="ca_memoria_interna">Memória interna</string>
+    <string name="ca_leeme">Aqui (Documents/%1$s) a app Lembretes guarda as cópias de segurança automáticas (recordatorios-copia-auto-….json).\nPara recuperar uma: na app, toque no logótipo → Importar e escolha o ficheiro.\n</string>
+    <string name="ca_nada">Ainda não há nada para copiar</string>
+    <string name="ca_sin_cambios">Sem alterações desde a última cópia</string>
+    <string name="carpeta_nombre">Lembretes</string>
+    <string name="carpeta_def">Documents/%1$s</string>
+    <string name="ca_guardada_en">Cópia guardada em %1$s</string>
+    <string name="co_no_es">Este ficheiro não é uma cópia do Lembretes</string>
+    <string name="co_nueva">Esta cópia é de uma versão mais recente da app: atualize-a primeiro</string>
+    <string name="co_nada">A cópia não tinha nada de novo</string>
+    <string name="co_recuperado">Recuperado: %1$s</string>
+    <string name="co_y">" e "</string>
+    <plurals name="r_ciclo">
+        <item quantity="one">%1$d dia sim, %2$d não</item>
+        <item quantity="many">%1$d dias sim, %2$d não</item>
+        <item quantity="other">%1$d dias sim, %2$d não</item>
+    </plurals>
+    <plurals name="res_atrasadas">
+        <item quantity="one">🔔 %1$d tarefa em atraso</item>
+        <item quantity="many">🔔 %1$d tarefas em atraso</item>
+        <item quantity="other">🔔 %1$d tarefas em atraso</item>
+    </plurals>
+    <plurals name="nt_borradas_cand">
+        <item quantity="one">Eliminada %1$d nota com cadeado e a palavra-passe</item>
+        <item quantity="many">Eliminadas %1$d notas com cadeado e a palavra-passe</item>
+        <item quantity="other">Eliminadas %1$d notas com cadeado e a palavra-passe</item>
+    </plurals>
+    <plurals name="wc_n_dias">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <plurals name="co_cosas">
+        <item quantity="one">%1$d item</item>
+        <item quantity="many">%1$d itens</item>
+        <item quantity="other">%1$d itens</item>
+    </plurals>
+    <plurals name="co_notas">
+        <item quantity="one">%1$d nota</item>
+        <item quantity="many">%1$d notas</item>
+        <item quantity="other">%1$d notas</item>
+    </plurals>
+    <plurals name="co_hechos">
+        <item quantity="one">%1$d tarefa feita</item>
+        <item quantity="many">%1$d tarefas feitas</item>
+        <item quantity="other">%1$d tarefas feitas</item>
+    </plurals>
+    <plurals name="co_sin_clave">
+        <item quantity="one">. %1$d nota com cadeado não foi importada: a cópia usa uma palavra-passe diferente da deste telemóvel</item>
+        <item quantity="many">. %1$d notas com cadeado não foram importadas: a cópia usa uma palavra-passe diferente da deste telemóvel</item>
+        <item quantity="other">. %1$d notas com cadeado não foram importadas: a cópia usa uma palavra-passe diferente da deste telemóvel</item>
+    </plurals>
+    <string-array name="dias_l">
+        <item>segunda-feira</item>
+        <item>terça-feira</item>
+        <item>quarta-feira</item>
+        <item>quinta-feira</item>
+        <item>sexta-feira</item>
+        <item>sábado</item>
+        <item>domingo</item>
+    </string-array>
+    <string-array name="dias_rep">
+        <item>Todas as segundas</item>
+        <item>Todas as terças</item>
+        <item>Todas as quartas</item>
+        <item>Todas as quintas</item>
+        <item>Todas as sextas</item>
+        <item>Todos os sábados</item>
+        <item>Todos os domingos</item>
+    </string-array>
+    <string-array name="dias_c">
+        <item>seg.</item>
+        <item>ter.</item>
+        <item>qua.</item>
+        <item>qui.</item>
+        <item>sex.</item>
+        <item>sáb.</item>
+        <item>dom.</item>
+    </string-array>
+    <string-array name="meses_c">
+        <item>jan.</item>
+        <item>fev.</item>
+        <item>mar.</item>
+        <item>abr.</item>
+        <item>mai.</item>
+        <item>jun.</item>
+        <item>jul.</item>
+        <item>ago.</item>
+        <item>set.</item>
+        <item>out.</item>
+        <item>nov.</item>
+        <item>dez.</item>
+    </string-array>
+    <string-array name="meses_l">
+        <item>janeiro</item>
+        <item>fevereiro</item>
+        <item>março</item>
+        <item>abril</item>
+        <item>maio</item>
+        <item>junho</item>
+        <item>julho</item>
+        <item>agosto</item>
+        <item>setembro</item>
+        <item>outubro</item>
+        <item>novembro</item>
+        <item>dezembro</item>
+    </string-array>
+    <string-array name="ordinal">
+        <item></item>
+        <item></item>
+        <item></item>
+        <item></item>
+    </string-array>
+</resources>

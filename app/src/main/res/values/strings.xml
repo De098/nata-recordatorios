@@ -1,14 +1,281 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nombre">Recordatorios</string>
-    <string name="w_desc_proximos">Próximos: lo atrasado y lo que viene, con ✔ Hecho</string>
-    <string name="w_desc_mes">Mes con los puntos de colores</string>
-    <string name="w_desc_botones">Añadir y Nota nueva</string>
-    <string name="w_nombre_proximos">Próximos</string>
-    <string name="w_nombre_mes">Mes</string>
-    <string name="w_nombre_mes_grande">Mes con lo apuntado</string>
-    <string name="w_desc_mes_grande">Mes con lo apuntado escrito en cada día</string>
-    <string name="w_nombre_cuenta">Cuenta atrás</string>
-    <string name="w_desc_cuenta">Los días (y horas, minutos y segundos) que faltan para una cuenta atrás</string>
-    <string name="w_nombre_botones">Apuntar / Nota</string>
+    <string name="nombre">Daybook</string>
+    <string name="w_desc_proximos">Upcoming: what\'s overdue and what\'s next, with ✔ Done</string>
+    <string name="w_desc_mes">Month with coloured dots</string>
+    <string name="w_desc_botones">Add and New note</string>
+    <string name="w_nombre_proximos">Upcoming</string>
+    <string name="w_nombre_mes">Month</string>
+    <string name="w_nombre_mes_grande">Month with entries</string>
+    <string name="w_desc_mes_grande">Month with what\'s planned written on each day</string>
+    <string name="w_nombre_cuenta">Countdown</string>
+    <string name="w_desc_cuenta">The days (and hours, minutes and seconds) left until a countdown ends</string>
+    <string name="w_nombre_botones">Add / Note</string>
+    <string name="w_apuntar">Add</string>
+    <string name="w_nota_nueva">New note</string>
+    <string name="w_prev_nombre">Holiday</string>
+    <string name="w_prev_dias">12 days</string>
+    <string name="w_prev_fecha">Sat 21 Nov</string>
+    <string name="w_d0">M</string>
+    <string name="w_d1">T</string>
+    <string name="w_d2">W</string>
+    <string name="w_d3">T</string>
+    <string name="w_d4">F</string>
+    <string name="w_d5">S</string>
+    <string name="w_d6">S</string>
+    <string name="hecho_btn">✓ Done</string>
+    <string name="deshacer">Undo</string>
+    <string name="parar">Stop</string>
+    <string name="cada_15">15 minutes</string>
+    <string name="cada_30">30 minutes</string>
+    <string name="cada_60">1 hour</string>
+    <string name="cada_120">2 hours</string>
+    <string name="cada_180">3 hours</string>
+    <string name="cada_360">6 hours</string>
+    <string name="cada_720">12 hours</string>
+    <string name="cada_1440">1 day</string>
+    <string name="rep_no">Once</string>
+    <string name="rep_diario">Every day</string>
+    <string name="rep_semanal">Every week</string>
+    <string name="rep_mensual">Every month</string>
+    <string name="rep_ciclo">Alternating days (x on, y off)</string>
+    <string name="rep_anual">Every year</string>
+    <string name="av_0">At the time</string>
+    <string name="av_30">30 min before</string>
+    <string name="av_60">1 hour before</string>
+    <string name="av_120">2 hours before</string>
+    <string name="av_180">3 hours before</string>
+    <string name="av_360">6 hours before</string>
+    <string name="av_dia">At the start of the day</string>
+    <string name="av_1440">1 day before</string>
+    <string name="av_2880">2 days before</string>
+    <string name="av_10080">1 week before</string>
+    <string name="c_app">App blue</string>
+    <string name="c_rojo">Red</string>
+    <string name="c_naranja">Orange</string>
+    <string name="c_amarillo">Yellow</string>
+    <string name="c_verde">Green</string>
+    <string name="c_azul">Blue</string>
+    <string name="c_morado">Purple</string>
+    <string name="c_marron">Brown</string>
+    <string name="c_negro">Black</string>
+    <string name="f_hoy_a">today at %1$s</string>
+    <string name="f_manana_a">tomorrow at %1$s</string>
+    <string name="f_ayer_a">yesterday at %1$s</string>
+    <string name="f_dia_a">%1$s %2$d %3$s at %4$s</string>
+    <string name="f_dia_anio_a">%1$s %2$d %3$s %4$d at %5$s</string>
+    <string name="d_hoy">today</string>
+    <string name="d_manana">tomorrow</string>
+    <string name="d_ayer">yesterday</string>
+    <string name="d_dia">%1$s %2$d %3$s</string>
+    <string name="t_cuenta_hoy"> · it\'s today!</string>
+    <string name="t_cuenta_manana"> · tomorrow</string>
+    <string name="t_cuenta_faltan"> · %1$d days to go</string>
+    <string name="t_cumple">🎂 %1$s\'s birthday</string>
+    <string name="t_cumple_edad"> · Turns %1$d</string>
+    <string name="ac_hoy_t">🎂 It\'s %1$s\'s birthday today! 🎉</string>
+    <string name="ac_hoy_x_edad">Turns %1$d today 🥳 Don\'t forget to wish them a happy birthday! 🎈</string>
+    <string name="ac_hoy_x">🥳 Don\'t forget to wish them a happy birthday! 🎈</string>
+    <string name="ac_manana_t">🎁 %1$s\'s birthday is tomorrow 🎈</string>
+    <string name="ac_manana_x_edad">Turns %1$d · Got a present yet? 🎉</string>
+    <string name="ac_manana_x">Got a present yet? 🎉</string>
+    <string name="ac_dia_t">🎁 %1$s\'s birthday is on %2$s 🎈</string>
+    <string name="ac_dia_x_edad">%1$d days to go · Turns %2$d 🎉</string>
+    <string name="ac_dia_x">%1$d days to go 🎉</string>
+    <string name="acu_hoy_t">⏳ Today\'s the day! %1$s</string>
+    <string name="acu_hoy_x">The countdown is over 🎉</string>
+    <string name="acu_manana_t">⏳ Tomorrow: %1$s</string>
+    <string name="acu_manana_x">1 day to go</string>
+    <string name="acu_dia_x">%1$d days to go · %2$s</string>
+    <string name="r_hasta">, until %1$d %2$s</string>
+    <string name="r_anual">Every year on %1$d %2$s at %3$s</string>
+    <string name="r_anual_cumple">Every year on %1$d %2$s</string>
+    <string name="r_diario">Every day at %1$s</string>
+    <string name="r_semanal">Every %1$s at %2$s</string>
+    <string name="r_mensual">Every month on the %1$d%3$s at %2$s</string>
+    <string name="r_ciclo_1_1">Every other day</string>
+    <string name="r_ciclo_resto">%1$s at %2$s (from %3$d %4$s)</string>
+    <string name="res_hoy">☀ Today, %1$s %2$d</string>
+    <string name="cal_fue">Was %1$s</string>
+    <string name="av_tocaba">Was due %1$s</string>
+    <string name="cal_err_datos">Not saved: invalid data</string>
+    <string name="cal_err_texto">Not saved: the text is missing</string>
+    <string name="cal_err_ciclo">Not saved: invalid on/off days</string>
+    <string name="cal_apuntado">Added: %1$s</string>
+    <string name="cal_guardado">Saved: %1$s</string>
+    <string name="cal_err_peticion">Not deleted: invalid request</string>
+    <string name="cal_err_yano">Not deleted: already gone</string>
+    <string name="cal_borrado">Deleted: %1$s</string>
+    <string name="cal_borrada_vez">Deleted just that one: %1$s</string>
+    <string name="cal_borradas_sig">Deleted that one and all following: %1$s</string>
+    <string name="cal_err_marcar">Couldn\'t mark it as done</string>
+    <string name="cal_no_existe">That task no longer exists</string>
+    <string name="cal_hecho">✔ Done: %1$s</string>
+    <string name="cal_err_deshacer">Couldn\'t undo</string>
+    <string name="cal_deshecho">Undone: %1$s</string>
+    <string name="nt_datos_raros">invalid data</string>
+    <string name="nt_copia">%1$s (copy)</string>
+    <string name="nt_nota">Note</string>
+    <string name="nt_cambiada_otro_sitio">This note was changed elsewhere at the same time, so yours has been saved as a copy</string>
+    <string name="nt_larga">Note is too long</string>
+    <string name="nt_err_id">Not deleted: invalid id</string>
+    <string name="nt_err_yano">Not deleted: already gone</string>
+    <string name="nt_borrada">Deleted</string>
+    <string name="nt_ya_pass">There\'s already a password</string>
+    <string name="nt_datos_raros2">Invalid data</string>
+    <string name="nt_pass_creada">Password created</string>
+    <string name="nt_sin_pass">There\'s no password yet</string>
+    <string name="nt_pass_otro_sitio">The password was changed elsewhere. Reopen Notes and try again.</string>
+    <string name="nt_candado_cambio">A locked note changed in the meantime. Nothing has been touched, so please try again.</string>
+    <string name="w_hoy">Today</string>
+    <string name="w_manana">Tomorrow</string>
+    <string name="w_vacio_sig">Nothing on this day  ·  › for what\'s next</string>
+    <string name="w_nada_dia">Nothing on this day</string>
+    <string name="w_atrasadas">Overdue</string>
+    <string name="w_sub_hecha">done</string>
+    <string name="w_sub_cita">event</string>
+    <string name="w_toast_hecho">Done: %1$s</string>
+    <string name="w_toast_actualizado">Updated</string>
+    <string name="wc_elegir">Tap to choose</string>
+    <string name="wc_dias">%1$d days</string>
+    <string name="wc_hoy">Today!</string>
+    <string name="wc_ayer">Yesterday</string>
+    <string name="wc_hace">%1$d days ago</string>
+    <string name="wc_ya_hora">It\'s time!</string>
+    <string name="wc_cual">Which countdown do you want to show?</string>
+    <string name="wc_ninguna">You haven\'t got any yet. Open the app, tap “+ Add”, choose “Countdown” and then add the widget again.</string>
+    <string name="wc_abrir">Open the app</string>
+    <string name="wc_faltan"> (%1$d days to go)</string>
+    <string name="wc_paso"> (already over)</string>
+    <string name="al_recordatorio">Reminder</string>
+    <string name="al_posp10">Snooze 10 min</string>
+    <string name="al_posp60">Snooze 1 hour</string>
+    <string name="al_pospman">Snooze until tomorrow</string>
+    <string name="canal_tareas">Tasks</string>
+    <string name="canal_citas">Events</string>
+    <string name="canal_cumples">Birthdays</string>
+    <string name="canal_resumen">Daily summary</string>
+    <string name="canal_otros">Other reminders</string>
+    <string name="canal_alarmas">Alarms</string>
+    <string name="canal_alarmas_desc">Reminders you\'ve set to sound an alarm</string>
+    <string name="toast_posp_hoy">Snoozed until %1$s</string>
+    <string name="toast_posp_manana">Snoozed until tomorrow at %1$s</string>
+    <string name="av_hecha">✔ Done: %1$s</string>
+    <string name="av_sin_querer">Tapped by mistake? Tap “Undo”.</string>
+    <string name="posp_10">10 min</string>
+    <string name="posp_60">1 hour</string>
+    <string name="err_guardar_movil">Can\'t save on this phone</string>
+    <string name="err_abrir_archivos">Can\'t open files on this phone</string>
+    <string name="err_carpetas">Can\'t choose folders on this phone</string>
+    <string name="err_navegador">There\'s no browser to open the page</string>
+    <string name="err_carpeta">Couldn\'t use that folder</string>
+    <string name="copia_guardada">Backup saved</string>
+    <string name="err_copia_guardar">Couldn\'t save the backup</string>
+    <string name="err_copia_leer">Couldn\'t read that file</string>
+    <string name="ca_carpeta_elegida">Chosen folder</string>
+    <string name="ca_memoria_interna">Internal storage</string>
+    <string name="ca_leeme">The Daybook app saves its automatic backups here, in Documents/%1$s (recordatorios-copia-auto-….json).\nTo restore one: in the app, tap the logo → Import and choose the file.\n</string>
+    <string name="ca_nada">Nothing to back up yet</string>
+    <string name="ca_sin_cambios">No changes since the last backup</string>
+    <string name="carpeta_nombre">Daybook</string>
+    <string name="carpeta_def">Documents/%1$s</string>
+    <string name="ca_guardada_en">Backup saved to %1$s</string>
+    <string name="co_no_es">That file isn\'t a Daybook backup</string>
+    <string name="co_nueva">That backup is from a newer version of the app: update it first</string>
+    <string name="co_nada">The backup had nothing new</string>
+    <string name="co_recuperado">Restored: %1$s</string>
+    <string name="co_y"> and </string>
+    <plurals name="r_ciclo">
+        <item quantity="one">%1$d day on, %2$d off</item>
+        <item quantity="other">%1$d days on, %2$d off</item>
+    </plurals>
+    <plurals name="res_atrasadas">
+        <item quantity="one">🔔 %1$d overdue task</item>
+        <item quantity="other">🔔 %1$d overdue tasks</item>
+    </plurals>
+    <plurals name="nt_borradas_cand">
+        <item quantity="one">Deleted %1$d locked note and the password</item>
+        <item quantity="other">Deleted %1$d locked notes and the password</item>
+    </plurals>
+    <plurals name="wc_n_dias">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="co_cosas">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <plurals name="co_notas">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
+    <plurals name="co_hechos">
+        <item quantity="one">%1$d completed task</item>
+        <item quantity="other">%1$d completed tasks</item>
+    </plurals>
+    <plurals name="co_sin_clave">
+        <item quantity="one">. %1$d locked note wasn\'t imported: the backup uses a different password from this phone</item>
+        <item quantity="other">. %1$d locked notes weren\'t imported: the backup uses a different password from this phone</item>
+    </plurals>
+    <string-array name="dias_l">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+    <string-array name="dias_rep">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+    <string-array name="dias_c">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
+    <string-array name="meses_c">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+    <string-array name="meses_l">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string-array name="ordinal">
+        <item>st</item>
+        <item>nd</item>
+        <item>rd</item>
+        <item>th</item>
+    </string-array>
 </resources>

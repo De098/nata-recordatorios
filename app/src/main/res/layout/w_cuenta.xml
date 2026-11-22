@@ -4,15 +4,15 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/raiz" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:gravity="center" android:padding="6dp" android:background="@drawable/w_fondo_claro">
     <TextView android:id="@+id/cnombre" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="2" android:gravity="center"
-        android:maxLines="2" android:text="Vacaciones" android:textStyle="bold" android:textColor="#241F31" android:fontFamily="@font/nunito"
+        android:maxLines="2" android:text="@string/w_prev_nombre" android:textStyle="bold" android:textColor="#241F31" android:fontFamily="@font/nunito"
         android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6dp" android:autoSizeMaxTextSize="22dp" android:autoSizeStepGranularity="1dp"/>
     <TextView android:id="@+id/cdias" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" android:gravity="center"
-        android:maxLines="1" android:text="12 días" android:textStyle="bold" android:textColor="#0288D1" android:fontFamily="@font/nunito"
+        android:maxLines="1" android:text="@string/w_prev_dias" android:textStyle="bold" android:textColor="#0288D1" android:fontFamily="@font/nunito"
         android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="64dp" android:autoSizeStepGranularity="1dp"/>
     <Chronometer android:id="@+id/ccrono" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3" android:gravity="center"
         android:maxLines="1" android:textStyle="bold" android:textColor="#0288D1" android:fontFamily="@font/nunito" android:visibility="gone"
         android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6dp" android:autoSizeMaxTextSize="40dp" android:autoSizeStepGranularity="1dp"/>
     <TextView android:id="@+id/cfecha" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.4" android:gravity="center"
-        android:maxLines="1" android:text="sáb 21 nov" android:textColor="#6F6A78" android:fontFamily="@font/nunito"
+        android:maxLines="1" android:text="@string/w_prev_fecha" android:textColor="#6F6A78" android:fontFamily="@font/nunito"
         android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="5dp" android:autoSizeMaxTextSize="14dp" android:autoSizeStepGranularity="1dp"/>
 </LinearLayout>

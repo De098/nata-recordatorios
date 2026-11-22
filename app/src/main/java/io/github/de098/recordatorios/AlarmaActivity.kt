@@ -50,7 +50,7 @@ class AlarmaActivity : Activity() {
         }
         col.addView(TextView(this).apply { text = "⏰"; textSize = 64f; gravity = Gravity.CENTER })
         col.addView(TextView(this).apply {
-            text = i.getStringExtra("titulo") ?: "Recordatorio"; textSize = 28f; typeface = Typeface.DEFAULT_BOLD
+            text = i.getStringExtra("titulo") ?: getString(R.string.al_recordatorio); textSize = 28f; typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#2b2b2b")); gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8))
         })
         val txt = i.getStringExtra("texto") ?: ""
@@ -58,13 +58,13 @@ class AlarmaActivity : Activity() {
             text = txt; textSize = 18f; setTextColor(Color.parseColor("#4a4a4a")); gravity = Gravity.CENTER
         })
         col.addView(View(this), LinearLayout.LayoutParams(1, dp(24)))
-        if (Avisos.sePuedeHecho(i)) col.addView(boton("✓ Hecho", Color.parseColor("#26A269"), Color.WHITE) {
+        if (Avisos.sePuedeHecho(i)) col.addView(boton(getString(R.string.hecho_btn), Color.parseColor("#26A269"), Color.WHITE) {
             Avisos.hecho(this, Intent(i).putExtra("k", i.getStringExtra("id")?.substringBefore("@")), true)
         })
-        col.addView(boton("Posponer 10 min", Color.parseColor("#29b6f6"), Color.WHITE) { Avisos.posponer(this, i, 10) })
-        col.addView(boton("Posponer 1 hora", Color.parseColor("#29b6f6"), Color.WHITE) { Avisos.posponer(this, i, 60) })
-        col.addView(boton("Posponer hasta mañana", Color.parseColor("#29b6f6"), Color.WHITE) { Avisos.posponer(this, i, -1) })
-        col.addView(boton("Parar", Color.parseColor("#e4e0da"), Color.parseColor("#2b2b2b")) { Avisos.quitar(this, i) })
+        col.addView(boton(getString(R.string.al_posp10), Color.parseColor("#29b6f6"), Color.WHITE) { Avisos.posponer(this, i, 10) })
+        col.addView(boton(getString(R.string.al_posp60), Color.parseColor("#29b6f6"), Color.WHITE) { Avisos.posponer(this, i, 60) })
+        col.addView(boton(getString(R.string.al_pospman), Color.parseColor("#29b6f6"), Color.WHITE) { Avisos.posponer(this, i, -1) })
+        col.addView(boton(getString(R.string.parar), Color.parseColor("#e4e0da"), Color.parseColor("#2b2b2b")) { Avisos.quitar(this, i) })
         setContentView(ScrollView(this).apply { setBackgroundColor(Color.parseColor("#FFF8F0")); addView(col) })
     }
 }

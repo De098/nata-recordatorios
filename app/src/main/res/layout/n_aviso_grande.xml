@@ -10,5 +10,5 @@
         android:textSize="14dp" android:fontFamily="@font/nunito" android:maxLines="8" android:ellipsize="end"/>
     <TextView android:id="@+id/nb" android:layout_width="wrap_content" android:layout_height="38dp" android:gravity="center"
         android:layout_gravity="end" android:layout_marginTop="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:background="@drawable/w_hecho"
-        android:text="✓ Hecho" android:textSize="15dp" android:textStyle="bold" android:textColor="#FFFFFF" android:fontFamily="@font/nunito"/>
+        android:text="@string/hecho_btn" android:textSize="15dp" android:textStyle="bold" android:textColor="#FFFFFF" android:fontFamily="@font/nunito"/>
 </LinearLayout>

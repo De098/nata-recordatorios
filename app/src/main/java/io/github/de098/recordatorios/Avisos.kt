@@ -34,24 +34,24 @@ object Avisos {
 
     // canal → nombre visible en Ajustes (se puede elegir sonido/vibración de cada uno)
     private val CANALES = linkedMapOf(
-        "tarea" to "Tareas",
-        "cita" to "Citas",
-        "cumple" to "Cumpleaños",
-        "resumen" to "Resumen del día",
-        "otro" to "Otros avisos",
+        "tarea" to R.string.canal_tareas,
+        "cita" to R.string.canal_citas,
+        "cumple" to R.string.canal_cumples,
+        "resumen" to R.string.canal_resumen,
+        "otro" to R.string.canal_otros,
     )
 
     fun crearCanales(c: Context) {
         val nm = c.getSystemService(NotificationManager::class.java)
         for ((id, nombre) in CANALES)
-            nm.createNotificationChannel(NotificationChannel(id, nombre, NotificationManager.IMPORTANCE_HIGH))
+            nm.createNotificationChannel(NotificationChannel(id, c.getString(nombre), NotificationManager.IMPORTANCE_HIGH))
         // 11-nov: avisos con alarma. Suenan con el tono de despertador (aunque el móvil esté en silencio de notificaciones)
         // y vibran; el sonido se repite hasta pararlo (FLAG_INSISTENT).
-        nm.createNotificationChannel(NotificationChannel(CANAL_ALARMA, "Alarmas", NotificationManager.IMPORTANCE_HIGH).apply {
+        nm.createNotificationChannel(NotificationChannel(CANAL_ALARMA, c.getString(R.string.canal_alarmas), NotificationManager.IMPORTANCE_HIGH).apply {
             setSound(android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI, android.media.AudioAttributes.Builder()
                 .setUsage(android.media.AudioAttributes.USAGE_ALARM).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
             enableVibration(true); vibrationPattern = longArrayOf(0, 600, 400, 600, 400, 600)
-            description = "Avisos de lo que marcas «Que suene alarma»"
+            description = c.getString(R.string.canal_alarmas_desc)
         })
     }
 
@@ -85,8 +85,8 @@ object Avisos {
             i.getStringExtra("tipo") ?: "otro", i.getStringExtra("dia") ?: "", i.getBooleanExtra("alarma", false)))
         quitar(c, i)
         Programador.pronto(c)
-        val cuando = if (min > 0) "a las ${hasta.format(Nucleo.HM)}" else "mañana a las ${hasta.format(Nucleo.HM)}"
-        android.widget.Toast.makeText(c, "Pospuesto: $cuando", android.widget.Toast.LENGTH_SHORT).show()
+        val hora = hasta.format(Nucleo.HM)
+        android.widget.Toast.makeText(c, c.getString(if (min > 0) R.string.toast_posp_hoy else R.string.toast_posp_manana, hora), android.widget.Toast.LENGTH_SHORT).show()
     }
 
     /** «✔ Hecho» / «Deshacer» (los usa el botón del aviso y la pantalla de la alarma). */
@@ -107,7 +107,7 @@ object Avisos {
     /** hecha = true: la tarea ya está marcada → «✔ Hecha» con el botón «Deshacer» (se quita sola al minuto). */
     fun mostrar(c: Context, i: Intent, hecha: Boolean = false) {
         crearCanales(c)
-        val titulo = i.getStringExtra("titulo")?.takeIf { it.isNotBlank() } ?: "Recordatorio"
+        val titulo = i.getStringExtra("titulo")?.takeIf { it.isNotBlank() } ?: c.getString(R.string.al_recordatorio)
         val texto = i.getStringExtra("texto") ?: ""
         val tipo = i.getStringExtra("tipo")?.lowercase()?.takeIf { it in CANALES } ?: "otro"
         val dia = i.getStringExtra("dia")?.takeIf { it.isNotEmpty() }
@@ -131,15 +131,15 @@ object Avisos {
             PendingIntent.getBroadcast(c, id xor (if (hecha) 0x4448 else 0x4845), q,
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
-        val tit = if (hecha) "✔ Hecha: $titulo" else titulo
-        val txt = if (hecha) "¿Ha sido sin querer? Pulsa «Deshacer»." else texto
+        val tit = if (hecha) c.getString(R.string.av_hecha, titulo) else titulo
+        val txt = if (hecha) c.getString(R.string.av_sin_querer) else texto
         fun vista(diseno: Int) = RemoteViews(c.packageName, diseno).apply {
             setTextViewText(R.id.nt, tit)
             setTextViewText(R.id.nx, txt)
             setViewVisibility(R.id.nx, if (txt.isBlank()) android.view.View.GONE else android.view.View.VISIBLE)
             if (boton == null) setViewVisibility(R.id.nb, android.view.View.GONE)
             else {
-                setTextViewText(R.id.nb, if (hecha) "Deshacer" else "✓ Hecho")
+                setTextViewText(R.id.nb, if (hecha) c.getString(R.string.deshacer) else c.getString(R.string.hecho_btn))
                 setInt(R.id.nb, "setBackgroundResource", if (hecha) R.drawable.n_boton_borde else R.drawable.w_hecho)
                 setTextColor(R.id.nb, if (hecha) 0xFF26A269.toInt() else 0xFFFFFFFF.toInt())
                 setOnClickPendingIntent(R.id.nb, boton)
@@ -164,7 +164,7 @@ object Avisos {
         // 11-nov: posponer desde el aviso (tareas, citas y cuentas atrás; no cumpleaños ni resumen)
         if (!hecha && (tipo == "tarea" || tipo == "cita")) {
             val icono = android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_aviso)
-            for ((n, min) in listOf("10 min" to 10, "1 hora" to 60, "Mañana" to -1)) {
+            for ((n, min) in listOf(c.getString(R.string.posp_10) to 10, c.getString(R.string.posp_60) to 60, c.getString(R.string.w_manana) to -1)) {
                 val q = datos(i, Intent(c, PosponerReceiver::class.java).setAction(ACCION_POSPONER)).putExtra("min", min)
                     .setData(android.net.Uri.parse("recordatorios://posponer/$min/${codificar(idTxt)}"))
                 b.addAction(Notification.Action.Builder(icono, n,
@@ -179,7 +179,7 @@ object Avisos {
             b.setCategory(Notification.CATEGORY_ALARM).setAutoCancel(false).setOnlyAlertOnce(false).setTimeoutAfter(10 * 60_000)
             val parar = datos(i, Intent(c, PosponerReceiver::class.java).setAction(ACCION_PARAR))
                 .setData(android.net.Uri.parse("recordatorios://parar/${codificar(idTxt)}"))
-            b.addAction(Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_aviso), "Parar",
+            b.addAction(Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_aviso), c.getString(R.string.parar),
                 PendingIntent.getBroadcast(c, id xor 0x5041, parar, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())
             val n = b.build()
             n.flags = n.flags or Notification.FLAG_INSISTENT

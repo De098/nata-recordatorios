@@ -45,9 +45,9 @@ object Copia {
     /** Devuelve el mensaje para enseñar («Recuperado: …» o por qué no). */
     @Synchronized
     fun importar(texto: String): String {
-        val j = try { JSONObject(texto) } catch (_: Exception) { return "Ese archivo no es una copia de Recordatorios" }
-        if (j.optString("app") != APP) return "Ese archivo no es una copia de Recordatorios"
-        if (j.optInt("formato") > 1) return "Esa copia es de una versión más nueva de la app: actualízala primero"
+        val j = try { JSONObject(texto) } catch (_: Exception) { return Nucleo.s(R.string.co_no_es) }
+        if (j.optString("app") != APP) return Nucleo.s(R.string.co_no_es)
+        if (j.optInt("formato") > 1) return Nucleo.s(R.string.co_nueva)
 
         var nItems = 0; var nHechos = 0; var nNotas = 0; var sinClave = 0
         j.optJSONArray("items")?.let { a ->
@@ -86,12 +86,11 @@ object Copia {
             }
         }
         val partes = mutableListOf<String>()
-        if (nItems > 0) partes += "$nItems cosa${if (nItems > 1) "s" else ""} apuntada${if (nItems > 1) "s" else ""}"
-        if (nNotas > 0) partes += "$nNotas nota${if (nNotas > 1) "s" else ""}"
-        if (nHechos > 0 && partes.isEmpty()) partes += "$nHechos «hecho»"
-        var msj = if (partes.isEmpty()) "La copia no tenía nada nuevo" else "Recuperado: " + partes.joinToString(" y ")
-        if (sinClave > 0) msj += ". $sinClave nota${if (sinClave > 1) "s" else ""} con candado no se han traído: " +
-            "la contraseña de la copia es distinta de la de aquí"
+        if (nItems > 0) partes += Nucleo.n(R.plurals.co_cosas, nItems)
+        if (nNotas > 0) partes += Nucleo.n(R.plurals.co_notas, nNotas)
+        if (nHechos > 0 && partes.isEmpty()) partes += Nucleo.n(R.plurals.co_hechos, nHechos)
+        var msj = if (partes.isEmpty()) Nucleo.s(R.string.co_nada) else Nucleo.s(R.string.co_recuperado, partes.joinToString(Nucleo.s(R.string.co_y)))
+        if (sinClave > 0) msj += Nucleo.n(R.plurals.co_sin_clave, sinClave)
         return msj
     }
 }

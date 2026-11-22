@@ -1,0 +1,22 @@
+Pense-bête est un calendrier avec tâches, rendez-vous, rappels et notes privées qui fonctionne entièrement sur votre téléphone : sans compte, sans serveur et sans autorisation d'accès à Internet. Vos données ne quittent jamais l'appareil.
+
+<b>Calendrier</b>
+• Des tâches qui vous le rappellent tant que vous ne les avez pas marquées « Fait ».
+• Des rendez-vous avec rappels à l'avance (à l'heure, 1 heure avant, la veille…).
+• Répétitions : tous les jours, toutes les semaines, tous les mois ou tous les ans, et jours alternés (3 oui, 2 non).
+• Couleurs, notes et anniversaires avec l'âge. Les éléments importants, écrits en MAJUSCULES, vous préviennent plus tôt.
+• Recherche.
+
+<b>Rappels</b>
+Des alarmes exactes sur le téléphone lui-même, avec un bouton « Fait » dans la notification. Elles sont reprogrammées automatiquement quand le téléphone redémarre.
+
+<b>Notes à cadenas</b>
+Des notes texte avec couleurs et épinglage. Les notes à cadenas sont chiffrées sur le téléphone avec votre mot de passe (PBKDF2 + NaCl secretbox) ; si vous l'oubliez, elles sont irrécupérables.
+
+<b>Widgets</b>
+À venir (avec « Fait »), Mois avec points de couleur, Mois avec ce qui est prévu écrit sur chaque jour, et boutons Ajouter / Nouvelle note.
+
+<b>Sauvegarde</b>
+Exportez tout dans un fichier et restaurez-le sur un autre téléphone (les notes à cadenas restent chiffrées).
+
+Thème clair et sombre. Logiciel libre (GPL-3.0).

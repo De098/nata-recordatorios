@@ -74,18 +74,18 @@ object Widgets {
         return PendingIntent.getActivity(c, rc, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
-    private val DIAS = arrayOf("dom", "lun", "mar", "mié", "jue", "vie", "sáb")
-    private val DIAS_L = arrayOf("domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado")
-    private val MESES = arrayOf("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
-        "octubre", "noviembre", "diciembre")
+    // nombres en el idioma del móvil (de Nucleo); dow = Calendar.DAY_OF_WEEK (domingo = 1)
+    private fun diaC(dow: Int) = Nucleo.DIAS_C[(dow + 5) % 7]
+    private fun diaL(dow: Int) = Nucleo.DIAS[(dow + 5) % 7]
+    private val MESES get() = Nucleo.MESES
 
     private fun nombreDia(d: String, hoy: String): String {
         val f = Calendar.getInstance().apply { set(d.substring(0, 4).toInt(), d.substring(5, 7).toInt() - 1, d.substring(8, 10).toInt()) }
         val h = Calendar.getInstance().apply { set(hoy.substring(0, 4).toInt(), hoy.substring(5, 7).toInt() - 1, hoy.substring(8, 10).toInt()) }
         val dif = ((f.timeInMillis - h.timeInMillis) / 86_400_000.0).let { Math.round(it).toInt() }
         return when (dif) {
-            0 -> "Hoy"; 1 -> "Mañana"
-            else -> "${DIAS[f.get(Calendar.DAY_OF_WEEK) - 1].replaceFirstChar { it.uppercase() }} ${f.get(Calendar.DAY_OF_MONTH)} ${MESES[f.get(Calendar.MONTH)].take(3)}"
+            0 -> Nucleo.s(R.string.w_hoy); 1 -> Nucleo.s(R.string.w_manana)
+            else -> Nucleo.s(R.string.d_dia, diaC(f.get(Calendar.DAY_OF_WEEK)).replaceFirstChar { it.uppercase() }, f.get(Calendar.DAY_OF_MONTH), Nucleo.MESES_C[f.get(Calendar.MONTH)])
         }
     }
 
@@ -133,8 +133,8 @@ object Widgets {
         // título: «Hoy, domingo 8» / «Mañana, lunes 9» / «Jueves 12 nov»
         val f = Calendar.getInstance().apply { set(dia.substring(0, 4).toInt(), dia.substring(5, 7).toInt() - 1, dia.substring(8, 10).toInt()) }
         val nombre = nombreDia(dia, hoy)
-        v.setTextViewText(R.id.titulo, if (nombre == "Hoy" || nombre == "Mañana")
-            "$nombre, ${DIAS_L[f.get(Calendar.DAY_OF_WEEK) - 1]} ${f.get(Calendar.DAY_OF_MONTH)}" else nombre)
+        v.setTextViewText(R.id.titulo, if (nombre == Nucleo.s(R.string.w_hoy) || nombre == Nucleo.s(R.string.w_manana))
+            "$nombre, ${diaL(f.get(Calendar.DAY_OF_WEEK))} ${f.get(Calendar.DAY_OF_MONTH)}" else nombre)
         v.setOnClickPendingIntent(R.id.titulo, abrir(c, 9000 + wid, dia = dia, pestana = "cal"))
         // flechas: apagadas si no hay a dónde ir
         val hayAnt = dia > hoy; val haySig = dias.any { it > dia }
@@ -147,7 +147,7 @@ object Widgets {
 
         val filas = filasProximos(c, wid, d)
         val vacio = filas.isEmpty()
-        if (vacio) v.setTextViewText(R.id.vacio, if (dias.any { it > dia }) "Nada este día  ·  › para lo siguiente" else "Nada este día")
+        if (vacio) v.setTextViewText(R.id.vacio, if (dias.any { it > dia }) c.getString(R.string.w_vacio_sig) else c.getString(R.string.w_nada_dia))
         v.setViewVisibility(R.id.vacio, if (vacio) View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.lista, if (vacio) View.GONE else View.VISIBLE)
         if (Build.VERSION.SDK_INT >= 31) {
@@ -199,17 +199,17 @@ object Widgets {
             val pendK = (0 until pend.length()).map { pend.getJSONObject(it).optString("k") }.toSet()
             val atrasadas = (0 until pend.length()).map { pend.getJSONObject(it) }.filter { it.optString("d") < hoy }
             if (dia == hoy && atrasadas.isNotEmpty()) {
-                cab("Atrasadas")
-                for (o in atrasadas) fila(o, "Tocaba " + o.optString("cuando"), true)
-                cab("Hoy")
+                cab(c.getString(R.string.w_atrasadas))
+                for (o in atrasadas) fila(o, c.getString(R.string.av_tocaba, o.optString("cuando")), true)
+                cab(c.getString(R.string.w_hoy))
             }
             val cosas = d.optJSONArray("cosas") ?: JSONArray()
             for (i in 0 until cosas.length()) {
                 val o = cosas.getJSONObject(i)
                 if (o.optString("d") != dia) continue
                 if (dia == hoy && o.optString("k") in pendK && o.optString("d") < hoy) continue
-                val sub = listOfNotNull(o.optString("h").ifEmpty { null }, if (o.optBoolean("hecho")) "hecha" else null,
-                    if (o.optString("tipo") == "cita" && !o.optBoolean("cumple")) "cita" else null,
+                val sub = listOfNotNull(o.optString("h").ifEmpty { null }, if (o.optBoolean("hecho")) c.getString(R.string.w_sub_hecha) else null,
+                    if (o.optString("tipo") == "cita" && !o.optBoolean("cumple")) c.getString(R.string.w_sub_cita) else null,
                     o.optString("notas").ifEmpty { null }).joinToString(" · ")
                 fila(o, sub, false)
             }
@@ -222,6 +222,7 @@ object Widgets {
         val p = paleta(c)
         val prefs = c.getSharedPreferences("sincro", Context.MODE_PRIVATE)
         val desplaza = prefs.getInt("mes_$wid", 0)
+        Nucleo.iniciar(c)   // los nombres de los meses salen de los textos de la app
         val v = RemoteViews(c.packageName, R.layout.w_mes)
         v.setInt(R.id.raiz, "setBackgroundResource", p.fondo)
         v.setTextColor(R.id.mes, p.texto)
@@ -278,6 +279,7 @@ object Widgets {
         val p = paleta(c)
         val prefs = c.getSharedPreferences("sincro", Context.MODE_PRIVATE)
         val desplaza = prefs.getInt("mes_$wid", 0)
+        Nucleo.iniciar(c)
         val v = RemoteViews(c.packageName, R.layout.w_mes_grande)
         v.setInt(R.id.raiz, "setBackgroundResource", p.fondo)
         v.setTextColor(R.id.mes, p.texto)
@@ -426,9 +428,9 @@ class AccionWidget : Activity() {
                 Calendario.marcar(k)
                 Avisos.cancelar(app, k)
                 Programador.pronto(app)
-                Toast.makeText(app, "Hecho: $t", Toast.LENGTH_SHORT).show()
+                Toast.makeText(app, app.getString(R.string.w_toast_hecho, t), Toast.LENGTH_SHORT).show()
             }
-            "actualizar" -> { Programador.pronto(app); Toast.makeText(app, "Actualizado", Toast.LENGTH_SHORT).show() }
+            "actualizar" -> { Programador.pronto(app); Toast.makeText(app, app.getString(R.string.w_toast_actualizado), Toast.LENGTH_SHORT).show() }
             "abrir" -> startActivity(Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra(MainActivity.EXTRA_DIA, intent.getStringExtra("dia")).putExtra(MainActivity.EXTRA_PESTANA, "cal"))

@@ -47,41 +47,57 @@ data class Item(
  */
 object Nucleo {
     const val CADA_HORAS = 6
-    val CADA = listOf(15 to "15 minutos", 30 to "30 minutos", 60 to "1 hora", 120 to "2 horas", 180 to "3 horas",
-        360 to "6 horas", 720 to "12 horas", 1440 to "1 día")
+    /** Opciones «Recordar cada» (minutos → texto en el idioma del móvil). */
+    val CADA get() = listOf(15 to s(R.string.cada_15), 30 to s(R.string.cada_30), 60 to s(R.string.cada_60), 120 to s(R.string.cada_120),
+        180 to s(R.string.cada_180), 360 to s(R.string.cada_360), 720 to s(R.string.cada_720), 1440 to s(R.string.cada_1440))
     val GRACIA_CITA: Duration = Duration.ofHours(2)   // aviso «a la hora»: aún vale un rato después
-    val REPETIR = listOf("no" to "Una vez", "diario" to "Cada día", "semanal" to "Cada semana", "mensual" to "Cada mes",
-        "ciclo" to "Días salteados (x sí, y no)", "anual" to "Cada año")
+    val REPETIR get() = listOf("no" to s(R.string.rep_no), "diario" to s(R.string.rep_diario), "semanal" to s(R.string.rep_semanal),
+        "mensual" to s(R.string.rep_mensual), "ciclo" to s(R.string.rep_ciclo), "anual" to s(R.string.rep_anual))
     val HORA_CUMPLE: LocalTime = LocalTime.of(9, 0)
     val AVISOS_CUMPLE = listOf(1440, DIA)
-    val AVISOS = listOf(0 to "A la hora", 30 to "30 min antes", 60 to "1 hora antes", 120 to "2 horas antes",
-        180 to "3 horas antes", 360 to "6 horas antes", DIA to "Al empezar el día",
-        1440 to "1 día antes", 2880 to "2 días antes", 10080 to "1 semana antes")
-    val COLOR_ITEM = listOf(Triple("", "Azul de la app", null), Triple("rojo", "🔴 Rojo", "#e01b24"),
-        Triple("naranja", "🟠 Naranja", "#ff7800"), Triple("amarillo", "🟡 Amarillo", "#f6d32d"),
-        Triple("verde", "🟢 Verde", "#2ec27e"), Triple("azul", "🔵 Azul", "#3584e4"),
-        Triple("morado", "🟣 Morado", "#9141ac"), Triple("marron", "🟤 Marrón", "#986a44"),
-        Triple("negro", "⚫ Negro", "#000000"))
+    val AVISOS get() = listOf(0 to s(R.string.av_0), 30 to s(R.string.av_30), 60 to s(R.string.av_60), 120 to s(R.string.av_120),
+        180 to s(R.string.av_180), 360 to s(R.string.av_360), DIA to s(R.string.av_dia),
+        1440 to s(R.string.av_1440), 2880 to s(R.string.av_2880), 10080 to s(R.string.av_10080))
+    /** Colores con su código (sin texto: se puede leer sin Context). */
+    val COLORES_HEX = listOf("" to null, "rojo" to "#e01b24", "naranja" to "#ff7800", "amarillo" to "#f6d32d", "verde" to "#2ec27e",
+        "azul" to "#3584e4", "morado" to "#9141ac", "marron" to "#986a44", "negro" to "#000000")
+    val COLOR_ITEM get() = listOf(Triple("", s(R.string.c_app), null), Triple("rojo", "🔴 " + s(R.string.c_rojo), "#e01b24"),
+        Triple("naranja", "🟠 " + s(R.string.c_naranja), "#ff7800"), Triple("amarillo", "🟡 " + s(R.string.c_amarillo), "#f6d32d"),
+        Triple("verde", "🟢 " + s(R.string.c_verde), "#2ec27e"), Triple("azul", "🔵 " + s(R.string.c_azul), "#3584e4"),
+        Triple("morado", "🟣 " + s(R.string.c_morado), "#9141ac"), Triple("marron", "🟤 " + s(R.string.c_marron), "#986a44"),
+        Triple("negro", "⚫ " + s(R.string.c_negro), "#000000"))
     /** 11-nov: estas horas se cambian en Ajustes (ajustes_nat.json); por defecto 7:00, 6:00 las importantes y resumen a las 8:00. */
     val horaDia: LocalTime get() = horaAj("horaDia", LocalTime.of(7, 0))
     val horaDiaImportante: LocalTime get() = horaDia.let { if (it.hour >= 1) it.minusHours(1) else LocalTime.MIN }
     /** null = resumen diario desactivado */
     val horaResumen: LocalTime? get() = if (ajustesNat().optString("resumen", "si") == "no") null else horaAj("horaResumen", LocalTime.of(8, 0))
-    val DIAS = listOf("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
-    val DIAS_C = listOf("lun", "mar", "mié", "jue", "vie", "sáb", "dom")
-    val MESES_C = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
-    val MESES = listOf("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
-        "octubre", "noviembre", "diciembre")
+    // de lunes a domingo / de enero a diciembre, en el idioma del móvil (res/values*/strings.xml)
+    val DIAS get() = ctx.resources.getStringArray(R.array.dias_l).toList()
+    val DIAS_REP get() = ctx.resources.getStringArray(R.array.dias_rep).toList()   // los de «Todos los lunes…» / «Every Monday…»
+    val DIAS_C get() = ctx.resources.getStringArray(R.array.dias_c).toList()
+    val MESES_C get() = ctx.resources.getStringArray(R.array.meses_c).toList()
+    val MESES get() = ctx.resources.getStringArray(R.array.meses_l).toList()
+    private val ORDINAL get() = ctx.resources.getStringArray(R.array.ordinal)   // st, nd, rd, th (en castellano, vacíos)
+    private fun ordinal(n: Int): String = ORDINAL[when { n % 100 in 11..13 -> 3; n % 10 == 1 -> 0; n % 10 == 2 -> 1; n % 10 == 3 -> 2; else -> 3 }]
 
     private val CLAVE = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmm")
     val ISO_MIN: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
     val HM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
     lateinit var base: File
+    private lateinit var ctx: Context
+
+    /** Texto de res/values (en el idioma del móvil) con sus huecos; sirve en los object que no tienen Context. */
+    fun s(id: Int, vararg a: Any): String = ctx.getString(id, *a)
+
+    /** Texto con plural (una cosa / varias): la cantidad elige la forma y se pasa también como primer hueco salvo que se den otros. */
+    fun n(id: Int, cantidad: Int, vararg a: Any): String =
+        ctx.resources.getQuantityString(id, cantidad, *(if (a.isEmpty()) arrayOf<Any>(cantidad) else a))
     private val items get() = File(base, "items")
     private val hechos get() = File(base, "hechos")
 
     fun iniciar(c: Context) {
+        ctx = c.applicationContext
         if (!::base.isInitialized) base = c.applicationContext.filesDir
     }
 
@@ -171,7 +187,7 @@ object Nucleo {
                 var tipo = j.optString("tipo", "tarea")
                 var repetir = j.optString("repetir", "no")
                 val antes = j.optInt("antes", 1440)
-                val color = txt(j, "color").takeIf { c -> COLOR_ITEM.any { it.first == c } } ?: ""
+                val color = txt(j, "color").takeIf { c -> COLORES_HEX.any { it.first == c } } ?: ""
                 val cada = maxOf(5, j.optInt("cada", CADA_HORAS * 60))
                 val texto = txt(j, "texto")
                 val av = j.optJSONArray("avisos")
@@ -418,24 +434,26 @@ object Nucleo {
 
     // ---------------------------------------------------------------- textos
 
-    fun fechaCorta(d: LocalDateTime, ahora: LocalDateTime = LocalDateTime.now()): String {
+    /** «hoy a las 19:00» / «today at 19:00»; conAnio añade el año a las fechas lejanas («lun 16 nov 2027 a las…»). */
+    fun fechaCorta(d: LocalDateTime, ahora: LocalDateTime = LocalDateTime.now(), conAnio: Boolean = false): String {
         val hora = d.format(HM)
         val hoy = ahora.toLocalDate()
         return when (d.toLocalDate()) {
-            hoy -> "hoy a las $hora"
-            hoy.plusDays(1) -> "mañana a las $hora"
-            hoy.minusDays(1) -> "ayer a las $hora"
-            else -> "${DIAS_C[d.dayOfWeek.value - 1]} ${d.dayOfMonth} ${MESES_C[d.monthValue - 1]} a las $hora"
+            hoy -> s(R.string.f_hoy_a, hora)
+            hoy.plusDays(1) -> s(R.string.f_manana_a, hora)
+            hoy.minusDays(1) -> s(R.string.f_ayer_a, hora)
+            else -> if (conAnio) s(R.string.f_dia_anio_a, DIAS_C[d.dayOfWeek.value - 1], d.dayOfMonth, MESES_C[d.monthValue - 1], d.year, hora)
+                else s(R.string.f_dia_a, DIAS_C[d.dayOfWeek.value - 1], d.dayOfMonth, MESES_C[d.monthValue - 1], hora)
         }
     }
 
     /** Como fechaCorta pero sin hora (cumpleaños). */
     fun diaCorto(d: LocalDateTime, ahora: LocalDateTime = LocalDateTime.now()): String =
         when (java.time.temporal.ChronoUnit.DAYS.between(ahora.toLocalDate(), d.toLocalDate())) {
-            0L -> "hoy"
-            1L -> "mañana"
-            -1L -> "ayer"
-            else -> "${DIAS_C[d.dayOfWeek.value - 1]} ${d.dayOfMonth} ${MESES_C[d.monthValue - 1]}" +
+            0L -> s(R.string.d_hoy)
+            1L -> s(R.string.d_manana)
+            -1L -> s(R.string.d_ayer)
+            else -> s(R.string.d_dia, DIAS_C[d.dayOfWeek.value - 1], d.dayOfMonth, MESES_C[d.monthValue - 1]) +
                 (if (d.year != ahora.year) " ${d.year}" else "")
         }
 
@@ -445,14 +463,14 @@ object Nucleo {
             val n = if (o == null) null else java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), o.toLocalDate())
             return "⏳ ${it.texto}" + when {
                 n == null || n < 0 -> ""
-                n == 0L -> " · ¡es hoy!"
-                n == 1L -> " · mañana"
-                else -> " · faltan $n días"
+                n == 0L -> s(R.string.t_cuenta_hoy)
+                n == 1L -> s(R.string.t_cuenta_manana)
+                else -> s(R.string.t_cuenta_faltan, (n ?: 0L).toInt())
             }
         }
         if (!it.cumple) return it.texto
-        var t = "🎂 Cumple de ${it.texto}"
-        if (it.nacido != null && o != null && o.year - it.nacido > 0) t += " · ${o.year - it.nacido} años"
+        var t = s(R.string.t_cumple, it.texto)
+        if (it.nacido != null && o != null && o.year - it.nacido > 0) t += s(R.string.t_cumple_edad, o.year - it.nacido)
         return t
     }
 
@@ -462,12 +480,12 @@ object Nucleo {
         val nombre = it.texto
         val anos = it.nacido?.let { o.year - it }?.takeIf { it > 0 }
         return when {
-            n <= 0 -> "🎂 ¡Hoy es el cumple de $nombre! 🎉" to
-                ((if (anos != null) "Cumple $anos años 🥳 " else "🥳 ") + "¡No te olvides de felicitarle! 🎈")
-            n == 1L -> "🎁 Mañana es el cumple de $nombre 🎈" to
-                ((if (anos != null) "Cumple $anos años · " else "") + "¿Tienes ya el regalo? 🎉")
-            else -> "🎁 El cumple de $nombre es el ${diaCorto(o, ahora)} 🎈" to
-                ("Faltan $n días" + (if (anos != null) " · cumple $anos años" else "") + " 🎉")
+            n <= 0 -> s(R.string.ac_hoy_t, nombre) to
+                (if (anos != null) s(R.string.ac_hoy_x_edad, anos) else s(R.string.ac_hoy_x))
+            n == 1L -> s(R.string.ac_manana_t, nombre) to
+                (if (anos != null) s(R.string.ac_manana_x_edad, anos) else s(R.string.ac_manana_x))
+            else -> s(R.string.ac_dia_t, nombre, diaCorto(o, ahora)) to
+                (if (anos != null) s(R.string.ac_dia_x_edad, n.toInt(), anos) else s(R.string.ac_dia_x, n.toInt()))
         }
     }
 
@@ -475,9 +493,9 @@ object Nucleo {
     fun avisoCuenta(it: Item, o: LocalDateTime, ahora: LocalDateTime = LocalDateTime.now()): Pair<String, String> {
         val n = java.time.temporal.ChronoUnit.DAYS.between(ahora.toLocalDate(), o.toLocalDate())
         return when {
-            n <= 0 -> "⏳ ¡Hoy es el día! ${it.texto}" to "Se acabó la cuenta atrás 🎉"
-            n == 1L -> "⏳ Mañana: ${it.texto}" to "Falta 1 día"
-            else -> "⏳ ${it.texto}" to "Faltan $n días · ${diaCorto(o, ahora)}"
+            n <= 0 -> s(R.string.acu_hoy_t, it.texto) to s(R.string.acu_hoy_x)
+            n == 1L -> s(R.string.acu_manana_t, it.texto) to s(R.string.acu_manana_x)
+            else -> "⏳ ${it.texto}" to s(R.string.acu_dia_x, n.toInt(), diaCorto(o, ahora))
         }
     }
 
@@ -506,26 +524,24 @@ object Nucleo {
         val h = it.hasta
         if (h == null || it.repetir == "no") return t
         val d = LocalDate.parse(h)
-        return "$t, hasta el ${d.dayOfMonth} de ${MESES[d.monthValue - 1]}"
+        return t + s(R.string.r_hasta, d.dayOfMonth, MESES[d.monthValue - 1])
     }
 
     private fun describirRepeticion0(it: Item): String {
         val ini = it.inicio
         val hora = ini.format(HM)
         return when (it.repetir) {
-            "anual" -> "Cada año el ${ini.dayOfMonth} de ${MESES[ini.monthValue - 1]}" + (if (it.cumple) "" else " a las $hora")
-            "diario" -> "Todos los días a las $hora"
-            "semanal" -> {
-                val dia = DIAS[ini.dayOfWeek.value - 1]
-                "Todos los $dia${if (dia.endsWith("s")) "" else "s"} a las $hora"
-            }
-            "mensual" -> "El día ${ini.dayOfMonth} de cada mes a las $hora"
+            "anual" -> if (it.cumple) s(R.string.r_anual_cumple, ini.dayOfMonth, MESES[ini.monthValue - 1])
+                else s(R.string.r_anual, ini.dayOfMonth, MESES[ini.monthValue - 1], hora)
+            "diario" -> s(R.string.r_diario, hora)
+            "semanal" -> s(R.string.r_semanal, DIAS_REP[ini.dayOfWeek.value - 1], hora)
+            "mensual" -> s(R.string.r_mensual, ini.dayOfMonth, hora, ordinal(ini.dayOfMonth))
             "ciclo" -> {
                 val (si, no) = it.ciclo!!
-                val t = if (si == 1 && no == 1) "Un día sí y otro no" else "$si día${if (si > 1) "s" else ""} sí, $no no"
-                "$t a las $hora (desde el ${ini.dayOfMonth} ${MESES_C[ini.monthValue - 1]})"
+                val t = if (si == 1 && no == 1) s(R.string.r_ciclo_1_1) else n(R.plurals.r_ciclo, si, si, no)
+                s(R.string.r_ciclo_resto, t, hora, ini.dayOfMonth, MESES_C[ini.monthValue - 1])
             }
-            else -> "Una vez"
+            else -> s(R.string.rep_no)
         }
     }
 
@@ -549,12 +565,11 @@ object Nucleo {
             }
         }
         if (cumples.isEmpty() && cosas.isEmpty() && atrasadas == 0) return null
-        val lineas = mutableListOf("☀ Hoy ${DIAS[ahora.dayOfWeek.value - 1]} ${ahora.dayOfMonth}")
+        val lineas = mutableListOf(s(R.string.res_hoy, DIAS[ahora.dayOfWeek.value - 1], ahora.dayOfMonth))
         lineas += cumples
         lineas += cosas.sortedWith(compareBy({ it.first }, { it.second })).map { it.second }
         if (atrasadas > 0) {
-            val s = if (atrasadas > 1) "s" else ""
-            lineas += "🔔 $atrasadas tarea$s atrasada$s"
+            lineas += n(R.plurals.res_atrasadas, atrasadas)
         }
         return lineas.joinToString("\n")
     }

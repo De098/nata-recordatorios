@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Recordatorios</title>
+<title data-t="app">Recordatorios</title>
 <meta name="theme-color" content="#f6f5f4">
 <script src="/cal/local.js"></script>
+<script src="/cal/textos.js"></script>   <!-- textos en castellano e inglés (antes de menu.js) -->
 <script src="/cal/menu.js"></script>   <!-- menú del logo y tema claro/oscuro -->
 <link rel="preload" href="/cal/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -298,25 +299,25 @@ html.estrecho #bvista > span:first-of-type { display: none; }
 <main>
   <div class="vistas">
     <img class="logo" src="/cal/logo.svg" alt="">
-    <button id="blupa" aria-label="Buscar" title="Buscar"></button>
-    <button class="hoy" id="bhoy">Hoy</button>
-    <button id="bvista">☰ Calendario ▾</button>
+    <button id="blupa" data-t-aria="buscar" data-t-title="buscar" aria-label="Buscar" title="Buscar"></button>
+    <button class="hoy" id="bhoy" data-t="hoy">Hoy</button>
+    <button id="bvista" data-t="vista_btn">☰ Calendario ▾</button>
     <div id="menuv" hidden>
-      <button data-v="cal">Calendario</button>
-      <button data-v="semana">🗓️ Agenda de la semana</button>
-      <button data-v="mes">📋 Agenda del mes</button>
+      <button data-v="cal" data-t="v_cal">Calendario</button>
+      <button data-v="semana" data-t="v_semana">🗓️ Agenda de la semana</button>
+      <button data-v="mes" data-t="v_mes">📋 Agenda del mes</button>
     </div>
   </div>
   <section class="tarjeta" id="buscar" hidden>   <!-- se abre con la lupa de arriba -->
-    <input id="bq" type="search" placeholder="Buscar en lo apuntado (p. ej. fisio, Ana)" autocomplete="off" enterkeyhint="search">
+    <input id="bq" type="search" data-t-placeholder="buscar_ph" placeholder="Buscar en lo apuntado (p. ej. fisio, Ana)" autocomplete="off" enterkeyhint="search">
     <div id="bresultados"></div>
   </section>
   <header>
-    <button id="ant" aria-label="Mes anterior">‹</button>
+    <button id="ant" data-t-aria="mes_ant" aria-label="Mes anterior">‹</button>
     <h1 id="titulo">…</h1>
-    <button id="sig" aria-label="Mes siguiente">›<span id="cargando" aria-label="Cargando"><i></i><i></i><i></i></span></button>
+    <button id="sig" data-t-aria="mes_sig" aria-label="Mes siguiente">›<span id="cargando" data-t-aria="cargando" aria-label="Cargando"><i></i><i></i><i></i></span></button>
   </header>
-  <p id="error">No se han podido leer los datos.</p>
+  <p id="error" data-t="err_datos">No se han podido leer los datos.</p>
   <section class="tarjeta" id="pend" hidden></section>
   <section class="tarjeta" id="scal">
     <div class="semana"><span class="nsem"></span><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
@@ -325,8 +326,8 @@ html.estrecho #bvista > span:first-of-type { display: none; }
   <section class="tarjeta" id="lista"></section>
   <section class="tarjeta" id="agenda" hidden></section>
   <section class="tarjeta">
-    <button id="bnuevo">+ Añadir</button>
-    <p class="pista">o mantén pulsado un día del calendario</p>
+    <button id="bnuevo" data-t="anadir_mas">+ Añadir</button>
+    <p class="pista" data-t="pista">o mantén pulsado un día del calendario</p>
     <p id="msj"></p>
   </section>
   <!-- sin botones Cancelar/Cerrar en las ventanitas (se cierran con el gesto de atrás o tocando fuera; los botones siguen ocultos con «hidden») -->
@@ -334,76 +335,77 @@ html.estrecho #bvista > span:first-of-type { display: none; }
 <div id="selsem" hidden>
   <div class="caja">
     <div class="cab">
-      <button id="ss-a" aria-label="Año anterior">«</button><button id="ss-m" aria-label="Mes anterior">‹</button>
+      <button id="ss-a" data-t-aria="anio_ant" aria-label="Año anterior">«</button><button id="ss-m" data-t-aria="mes_ant" aria-label="Mes anterior">‹</button>
       <b id="ssmes"></b>
-      <button id="ss+m" aria-label="Mes siguiente">›</button><button id="ss+a" aria-label="Año siguiente">»</button>
+      <button id="ss+m" data-t-aria="mes_sig" aria-label="Mes siguiente">›</button><button id="ss+a" data-t-aria="anio_sig" aria-label="Año siguiente">»</button>
     </div>
     <div class="dias"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
     <div id="sssemanas"></div>
-    <div class="botones"><button id="sshoy">Esta semana</button><button id="sscerrar" hidden>Cerrar</button></div>
+    <div class="botones"><button id="sshoy" data-t="esta_semana">Esta semana</button><button id="sscerrar" data-t="cerrar" hidden>Cerrar</button></div>
   </div>
 </div>
 <div id="selmes" hidden>
   <div class="caja">
     <div class="anio">
-      <button id="sm-10" aria-label="10 años antes">«</button><button id="sm-1" aria-label="Año anterior">‹</button>
+      <button id="sm-10" data-t-aria="anios_ant10" aria-label="10 años antes">«</button><button id="sm-1" data-t-aria="anio_ant" aria-label="Año anterior">‹</button>
       <input id="smanio" type="number" inputmode="numeric" min="1" max="9999">
-      <button id="sm+1" aria-label="Año siguiente">›</button><button id="sm+10" aria-label="10 años después">»</button>
+      <button id="sm+1" data-t-aria="anio_sig" aria-label="Año siguiente">›</button><button id="sm+10" data-t-aria="anios_sig10" aria-label="10 años después">»</button>
     </div>
     <div class="meses" id="smmeses"></div>
-    <div class="botones"><button id="smhoy">Hoy</button><button id="smcerrar" hidden>Cerrar</button></div>
+    <div class="botones"><button id="smhoy" data-t="hoy">Hoy</button><button id="smcerrar" data-t="cerrar" hidden>Cerrar</button></div>
   </div>
 </div>
 <div id="editar" hidden>
   <div class="caja">
-    <h2 id="etitulo">Cambiar</h2>
+    <h2 id="etitulo" data-t="cambiar">Cambiar</h2>
     <!-- 9-nov (D): formulario al estilo del calendario de Xiaomi -->
     <div class="tipos" id="etipos">
-      <button type="button" data-t="tarea"><i></i>Tarea</button>
-      <button type="button" data-t="cita"><i></i>Cita</button>
-      <button type="button" data-t="cumple"><i></i>Cumpleaños</button>
-      <button type="button" data-t="cuenta"><i></i>Cuenta atrás</button>
+      <button type="button" data-tipo="tarea"><i></i><span data-t="t_tarea">Tarea</span></button>
+      <button type="button" data-tipo="cita"><i></i><span data-t="t_cita">Cita</span></button>
+      <button type="button" data-tipo="cumple"><i></i><span data-t="t_cumple">Cumpleaños</span></button>
+      <button type="button" data-tipo="cuenta"><i></i><span data-t="t_cuenta">Cuenta atrás</span></button>
     </div>
-    <select id="etipo" hidden><option value="tarea">Tarea</option><option value="cita">Cita</option><option value="cumple">Cumpleaños</option><option value="cuenta">Cuenta atrás</option></select>
-    <input id="etexto" autocomplete="off" placeholder="¿Qué quieres apuntar?">
+    <select id="etipo" hidden><option value="tarea" data-t="t_tarea">Tarea</option><option value="cita" data-t="t_cita">Cita</option><option value="cumple" data-t="t_cumple">Cumpleaños</option><option value="cuenta" data-t="t_cuenta">Cuenta atrás</option></select>
+    <input id="etexto" autocomplete="off" data-t-placeholder="que_apuntar" placeholder="¿Qué quieres apuntar?">
     <div class="filacasillas">
-    <label class="cimp"><input type="checkbox" id="eimp">Importante</label>   <!-- 10-nov (D): menu.js casillaImportante -->
-    <label class="calarma" id="ealarma-g" hidden><input type="checkbox" id="ealarma"><i class="calarma-ico"></i>Que suene alarma</label>
+    <label class="cimp"><input type="checkbox" id="eimp"><span data-t="importante">Importante</span></label>   <!-- 10-nov (D): menu.js casillaImportante -->
+    <label class="calarma" id="ealarma-g" hidden><input type="checkbox" id="ealarma"><i class="calarma-ico"></i><span data-t="alarma">Que suene alarma</span></label>
     </div>
-    <input id="enotas" autocomplete="off" placeholder="Notas (opcional)">
+    <input id="enotas" autocomplete="off" data-t-placeholder="notas_op" placeholder="Notas (opcional)">
     <div class="grupo">
-      <label class="campo"><span>Día</span><input id="efecha" type="date"></label>
-      <label class="campo" id="ehora-et"><span>Hora</span><input id="ehora" type="time"></label>
-      <label class="campo" id="enacido-et" hidden><span>Año en que nació</span><input id="enacido" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Opcional"></label>
+      <label class="campo"><span data-t="dia">Día</span><input id="efecha" type="date"></label>
+      <label class="campo" id="ehora-et"><span data-t="hora">Hora</span><input id="ehora" type="time"></label>
+      <label class="campo" id="enacido-et" hidden><span data-t="anio_nac">Año en que nació</span><input id="enacido" type="number" min="1900" max="2100" inputmode="numeric" data-t-placeholder="opcional" placeholder="Opcional"></label>
     </div>
-    <label class="calarma" id="econhora-g" hidden><input type="checkbox" id="econhora"><i class="calarma-ico"></i>Poner hora</label>
+    <label class="calarma" id="econhora-g" hidden><input type="checkbox" id="econhora"><i class="calarma-ico"></i><span data-t="poner_hora">Poner hora</span></label>
     <div class="grupo">
-      <label class="campo" id="erepetir-et"><span>Repetir</span><select id="erepetir"></select></label>
-      <label class="campo" id="eciclo-si"><span>Días que sí</span><input id="esi" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
-      <label class="campo" id="eciclo-no"><span>Días que no</span><input id="eno" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
+      <label class="campo" id="erepetir-et"><span data-t="repetir">Repetir</span><select id="erepetir"></select></label>
+      <label class="campo" id="eciclo-si"><span data-t="dias_si">Días que sí</span><input id="esi" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
+      <label class="campo" id="eciclo-no"><span data-t="dias_no">Días que no</span><input id="eno" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
     </div>
     <div class="grupo" id="eavisos-et">
-      <label class="campo"><span>Avisar</span><select id="eavmas"></select></label>
+      <label class="campo"><span data-t="avisar">Avisar</span><select id="eavmas"></select></label>
       <div id="eavlista"></div>
       <div id="eavisos" hidden></div>
     </div>
     <div class="grupo">
-      <label class="campo" id="ecada-et"><span>Recordar cada</span><select id="ecada"></select></label>
-      <div class="campo ccolor"><span>Color</span>
+      <label class="campo" id="ecada-et"><span data-t="recordar_cada">Recordar cada</span><select id="ecada"></select></label>
+      <div class="campo ccolor"><span data-t="color">Color</span>
         <div class="cder"><div class="circulos" id="ecirculos"></div><b id="ecolornom"></b></div>
         <select id="ecolor" hidden></select></div>
     </div>
     <p class="nota" id="enota"></p>
     <div class="botones">
-      <button id="eborrar">Borrar</button>
-      <button id="ecancelar" hidden>Cancelar</button>
-      <button id="eguardar">Guardar</button>
+      <button id="eborrar" data-t="borrar">Borrar</button>
+      <button id="ecancelar" data-t="cancelar" hidden>Cancelar</button>
+      <button id="eguardar" data-t="guardar">Guardar</button>
     </div>
   </div>
 </div>
 <script>
-const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+traducirPagina();   // textos fijos del HTML (textos.js) y letras de la cabecera del calendario
+document.querySelectorAll(".semana, #selsem .dias").forEach(c => c.querySelectorAll("span:not(.nsem)").forEach((s, i) => { s.textContent = TEXTOS[IDIOMA].letras[i]; }));
+const MESES = TEXTOS[IDIOMA].mesesL, MESES3 = TEXTOS[IDIOMA].meses;   // nombres de mes largos y cortos
 let vista, sel, datos = {cosas: [], pendientes: []};
 const conK = u => u;   // las peticiones las contesta la propia app (local.js)
 const $ = id => document.getElementById(id);
@@ -412,7 +414,7 @@ const deIso = s => { const [a,m,d] = s.split("-").map(Number); return new Date(a
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 
 // vistas: "cal" = calendario, "semana" = agenda de la semana (lunes a domingo), "mes" = agenda del mes
-const NOMBRES_V = {cal: "Calendario", semana: "Agenda de la semana", mes: "Agenda del mes"};
+const NOMBRES_V = {cal: tr("v_cal"), semana: tr("v_semana"), mes: tr("v_mes")};
 // iconos propios (menu.js, ICO) en vez de emojis en el menú de vistas
 // importante: icono rojo dibujado (menu.js) delante del texto, en vez de ❗
 // y las citas con el calendario pequeño dibujado en vez de 📅
@@ -488,12 +490,12 @@ function pintarAgenda(porDia) {
     const k = iso(d), cosas = (porDia[k] || []).filter(c => verHechos() || !c.hecho);
     if (modo === "mes" && !cosas.length) continue;   // en el mes, solo los días con algo
     alguno = alguno || cosas.length > 0;
-    const h = el("h3", k === datos.hoy ? "hoy" : "", `${DIAS[d.getDay()]} ${d.getDate()}${modo === "mes" ? "" : " " + MESES[d.getMonth()].slice(0, 3)}${k === datos.hoy ? " · hoy" : ""}`);
+    const h = el("h3", k === datos.hoy ? "hoy" : "", tr("agenda_dia", d, modo === "mes") + (k === datos.hoy ? tr("hoy_suf") : ""));
     ag.append(h);
     if (!cosas.length) ag.append(el("div", "vacio", "—"));
     for (const c of cosas) { const f = fila(c, null); if (k < datos.hoy) f.classList.add("pasado"); ag.append(f); }
   }
-  if (!alguno && modo === "mes") ag.append(el("div", "vacio", "Nada apuntado este mes"));
+  if (!alguno && modo === "mes") ag.append(el("div", "vacio", tr("nada_mes")));
 }
 
 // 10-nov (D): los puntos de carga llevan los 3 colores más usados en lo que se ve (mes, semana o agenda);
@@ -517,8 +519,8 @@ function pintar() {
   if (modo === "semana") {
     const dom = new Date(lunesRef); dom.setDate(dom.getDate() + 6);
     $("titulo").textContent = lunesRef.getMonth() === dom.getMonth()
-      ? `${lunesRef.getDate()} – ${dom.getDate()} ${MESES[dom.getMonth()].slice(0, 3)}`
-      : `${lunesRef.getDate()} ${MESES[lunesRef.getMonth()].slice(0, 3)} – ${dom.getDate()} ${MESES[dom.getMonth()].slice(0, 3)}`;
+      ? `${lunesRef.getDate()} – ${dom.getDate()} ${MESES3[dom.getMonth()]}`
+      : `${lunesRef.getDate()} ${MESES3[lunesRef.getMonth()]} – ${dom.getDate()} ${MESES3[dom.getMonth()]}`;
   } else $("titulo").textContent = `${MESES[vista.getMonth()]} ${vista.getFullYear()}`;
   if (agenda) { pintarPendientes(); pintarAgenda(porDia); return; }
   const [ini] = rango(), mes = $("mes"); mes.replaceChildren();
@@ -530,7 +532,7 @@ function pintar() {
     if (k === datos.hoy) b.classList.add("hoy");
     if (k === sel) b.classList.add("sel");
     b.append(el("span", "n", d.getDate()));
-    if (num && i % 7 === 0) b.append(el("span", "nsem", semanaISO(d)));   // número de la semana en la esquina del lunes
+    if (num && i % 7 === 0) { const ns = el("span", "nsem", semanaISO(d)); ns.setAttribute("aria-label", tr("sem_n", semanaISO(d))); b.append(ns); }   // número de la semana en la esquina del lunes
     const p = el("span", "puntos");
     if ((porDia[k] || []).some(c => c.imp)) b.classList.add("imp");   // algo IMPORTANTE ese día → número subrayado en rojo
     if ((porDia[k] || []).some(c => c.cumple)) b.classList.add("cumple");   // cumpleaños → rayos de sol
@@ -552,7 +554,7 @@ function pintarPendientes() {
   const pend = $("pend"); pend.replaceChildren();
   pend.hidden = !datos.pendientes.length;
   if (datos.pendientes.length) {
-    pend.append(el("h2", "aviso", "⏰ Sin hacer"));
+    pend.append(el("h2", "aviso", tr("sin_hacer")));
     for (const c of datos.pendientes) pend.append(fila(c, c.cuando));
   }
 }
@@ -561,43 +563,43 @@ function pintarDia(porDia) {
   // lista del día elegido
   const lista = $("lista"); lista.replaceChildren();
   const ds = deIso(sel);
-  const fecha = `${DIAS[ds.getDay()]} ${ds.getDate()} de ${MESES[ds.getMonth()]}`;
-  lista.append(el("h2", "", sel === datos.hoy ? `Hoy, ${fecha}` : fecha[0].toUpperCase() + fecha.slice(1)));
+  const fecha = tr("fecha_larga", ds);
+  lista.append(el("h2", "", sel === datos.hoy ? tr("hoy_coma", fecha) : fecha[0].toUpperCase() + fecha.slice(1)));
   const todo = porDia[sel] || [], del = verHechos() ? todo : todo.filter(c => !c.hecho);
-  if (!del.length) lista.append(el("div", "vacio", todo.length ? "Todo hecho ✔" : "Nada este día"));
+  if (!del.length) lista.append(el("div", "vacio", todo.length ? tr("todo_hecho") : tr("nada_dia")));
   for (const c of del) lista.append(fila(c, null));
 }
 
 // 11-nov: cuenta atrás con hora → «3 días 05:12:09» corriendo en directo (en la lista; sin hora basta el «faltan N días» del título)
 function textoCuenta(t) {
   const ms = new Date(t) - Date.now();
-  if (!(ms > 0)) return "¡Ya es la hora!";
+  if (!(ms > 0)) return tr("ya_hora");
   let s = Math.floor(ms / 1000);
   const d = Math.floor(s / 86400); s %= 86400;
   const p = n => String(n).padStart(2, "0");
-  return (d ? d + (d === 1 ? " día " : " días ") : "") + `${p(Math.floor(s / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`;
+  return (d ? d + (d === 1 ? tr("un_dia") : tr("n_dias")) : "") + `${p(Math.floor(s / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`;
 }
-setInterval(() => { for (const e of document.querySelectorAll(".cdown")) e.textContent = textoCuenta(e.dataset.t); }, 1000);
+setInterval(() => { for (const e of document.querySelectorAll(".cdown")) e.textContent = textoCuenta(e.dataset.fin); }, 1000);
 
 function fila(c, cuando) {
   const f = el("div", "fila" + (c.hecho ? " hecha" : "") + (c.imp ? " imp" : ""));
   const barra = el("span", "barra"); barra.style.background = c.c; f.append(barra);
   const info = el("div", "info");
   info.append(conImp(el("div", "t", c.tt || c.t), c.imp, !c.cumple && c.tipo === "cita"));
-  if (c.cuenta && c.conhora && c.d && c.h) { const x = el("div", "s cdown"); x.dataset.t = c.d + "T" + c.h; x.textContent = textoCuenta(x.dataset.t); info.append(x); }
+  if (c.cuenta && c.conhora && c.d && c.h) { const x = el("div", "s cdown"); x.dataset.fin = c.d + "T" + c.h; x.textContent = textoCuenta(x.dataset.fin); info.append(x); }
   if (c.notas) info.append(el("div", "s", "📝 " + c.notas));
   info.append(el("div", "s", [cuando || c.h, c.rep].filter(Boolean).join(" · ")));
   f.append(info);
   info.onclick = () => abrirEditar(c);
   if (c.tipo === "tarea") {
     if (c.hecho) {
-      f.append(el("span", "estado", "✔ Hecho"));
-      const d = el("button", "deshacer", "Deshacer");   // 10-nov (D): por si se pulsó sin querer
+      f.append(el("span", "estado", tr("hecho_btn")));
+      const d = el("button", "deshacer", tr("deshacer"));   // 10-nov (D): por si se pulsó sin querer
       d.onclick = () => deshacer(c.k, d);
       f.append(d);
     }
     else if (cuando || c.pasada) {
-      const b = el("button", "ok", "✔ Hecho");
+      const b = el("button", "ok", tr("hecho_btn"));
       b.onclick = () => hecho(c.k, b);
       f.append(b);
     }
@@ -634,7 +636,7 @@ async function hecho(k, b) {
     const r = await fetch(conK("/cal/hecho"), {method: "POST", body: k});
     if (r.ok) confeti(rb.left + rb.width / 2, rb.top + rb.height / 2);
     $("msj").textContent = await r.text();
-  } catch (e) { $("msj").textContent = "No se ha podido marcar"; }
+  } catch (e) { $("msj").textContent = tr("err_marcar"); }
   cargar();
 }
 
@@ -642,8 +644,8 @@ async function deshacer(k, b) {
   b.disabled = true; b.textContent = "…";
   try {
     const r = await fetch(conK("/cal/deshecho"), {method: "POST", body: k});
-    $("msj").textContent = r.ok ? await r.text() : "No se ha podido deshacer";
-  } catch (e) { $("msj").textContent = "No se ha podido deshacer"; }
+    $("msj").textContent = r.ok ? await r.text() : tr("err_deshacer");
+  } catch (e) { $("msj").textContent = tr("err_deshacer"); }
   cargar();
 }
 
@@ -663,20 +665,21 @@ function pulsarLargo(b, hacer) {
 
 // formulario de añadir / cambiar: tarea, cita o cumpleaños
 let editando = null, nuevo = false;
-const OP = {repetir: [["no","Una vez"],["diario","Cada día"],["semanal","Cada semana"],["mensual","Cada mes"],["ciclo","Días salteados (x sí, y no)"]],
-  avisos: [[0,"A la hora"],[30,"30 min antes"],[60,"1 hora antes"],[120,"2 horas antes"],[180,"3 horas antes"],[360,"6 horas antes"],
-           ["dia","Al empezar el día"],[1440,"1 día antes"],[2880,"2 días antes"],[10080,"1 semana antes"]],
-  cada: [[15,"15 minutos"],[30,"30 minutos"],[60,"1 hora"],[120,"2 horas"],[180,"3 horas"],[360,"6 horas"],[720,"12 horas"],[1440,"1 día"]],
+// (normalmente las opciones llegan de la app ya traducidas en datos.opciones; esto es solo el respaldo)
+const OP = {repetir: [["no",tr("rep_no")],["diario",tr("rep_diario")],["semanal",tr("rep_semanal")],["mensual",tr("rep_mensual")],["ciclo",tr("rep_ciclo")]],
+  avisos: [[0,tr("av_0")],[30,tr("av_30")],[60,tr("av_60")],[120,tr("av_120")],[180,tr("av_180")],[360,tr("av_360")],
+           ["dia",tr("av_dia")],[1440,tr("av_1440")],[2880,tr("av_2880")],[10080,tr("av_10080")]],
+  cada: [15,30,60,120,180,360,720,1440].map(m => [m, tr("cada_" + m)]),
   cada_def: 360,
-  colores: [["","Azul de la app"],["rojo","🔴 Rojo"],["naranja","🟠 Naranja"],["amarillo","🟡 Amarillo"],["verde","🟢 Verde"],
-            ["azul","🔵 Azul"],["morado","🟣 Morado"],["marron","🟤 Marrón"],["negro","⚫ Negro"]]};
+  colores: [["",tr("c_app")],["rojo","🔴 "+tr("c_rojo")],["naranja","🟠 "+tr("c_naranja")],["amarillo","🟡 "+tr("c_amarillo")],["verde","🟢 "+tr("c_verde")],
+            ["azul","🔵 "+tr("c_azul")],["morado","🟣 "+tr("c_morado")],["marron","🟤 "+tr("c_marron")],["negro","⚫ "+tr("c_negro")]]};
 let opPuestas = "";
 function ponerOpciones() {
   const o = datos.opciones || OP, firma = JSON.stringify(o);
   if (firma === opPuestas) return;
   opPuestas = firma;
   const lista = (sel, pares) => $(sel).replaceChildren(...pares.map(([v, n]) => { const x = el("option", "", n); x.value = v; return x; }));
-  lista("erepetir", o.repetir.map(([v, n]) => [v, n.replace(/ \(.*\)$/, "")]));   // «Días salteados» sin el paréntesis
+  lista("erepetir", o.repetir.map(([v, n]) => [v, n.replace(/ \(.*\)$/, "")]));   // «Días salteados» / «Alternating days» sin el paréntesis
   lista("ecada", o.cada); lista("ecolor", o.colores);
   $("eavisos").replaceChildren(...o.avisos.map(([v, n]) => {
     const l = el("label"), c = el("input"); c.type = "checkbox"; c.value = JSON.stringify(v);
@@ -693,9 +696,9 @@ function verCampos() {
   $("ealarma-g").hidden = cumple || !window.Recordatorios;   // la alarma solo existe en la app
   $("enotas").hidden = cumple;   // cumples sin notas
   $("eciclo-si").hidden = $("eciclo-no").hidden = cumple || cuenta || $("erepetir").value !== "ciclo";
-  for (const b of $("etipos").querySelectorAll("button")) b.classList.toggle("este", b.dataset.t === t);
+  for (const b of $("etipos").querySelectorAll("button")) b.classList.toggle("este", b.dataset.tipo === t);
   pintarColores();
-  $("etexto").placeholder = cumple ? "¿De quién es el cumple?" : cuenta ? "¿Qué estás esperando? (viaje, examen…)" : "¿Qué quieres apuntar?";
+  $("etexto").placeholder = cumple ? tr("de_quien") : cuenta ? tr("que_esperas") : tr("que_apuntar");
   if (cumple && nuevo && tipoPrevio !== "cumple") ponerAvisos([1440, "dia"]);   // cumple nuevo: el día antes y el mismo día
   if (cuenta && nuevo && tipoPrevio !== "cuenta") ponerAvisos([10080, 1440, "dia"]);   // cuenta nueva: una semana antes, el día antes y el mismo día
   tipoPrevio = t;
@@ -706,8 +709,8 @@ $("erepetir").onchange = verCampos;
 // 9-nov (D): el tipo se elige con pestañas con icono (el select #etipo queda oculto y es el que se lee al guardar)
 { const ic = {tarea: "casilla", cita: "cal", cumple: "cumple", cuenta: "reloj"};
   for (const b of $("etipos").querySelectorAll("button")) {
-    if (window.ICO && ICO[ic[b.dataset.t]]) b.querySelector("i").innerHTML = ICO[ic[b.dataset.t]]();
-    b.onclick = () => { $("etipo").value = b.dataset.t; verCampos(); };
+    if (window.ICO && ICO[ic[b.dataset.tipo]]) b.querySelector("i").innerHTML = ICO[ic[b.dataset.tipo]]();
+    b.onclick = () => { $("etipo").value = b.dataset.tipo; verCampos(); };
   } }
 // 11-nov: despertador de la app en la casilla de la alarma
 if (window.ICO && ICO.despertador) document.querySelector("#ealarma-g .calarma-ico").innerHTML = ICO.despertador();
@@ -737,11 +740,11 @@ function pintarAvisos() {
   const puestas = todas.filter(c => c.checked);
   $("eavlista").replaceChildren(...(puestas.length ? puestas.map(c => {
     const f = el("div", "campo"), x = el("button", "", "✕");
-    x.type = "button"; x.title = "Quitar este aviso"; x.setAttribute("aria-label", "Quitar este aviso");
+    x.type = "button"; x.title = tr("quitar_aviso"); x.setAttribute("aria-label", tr("quitar_aviso"));
     x.onclick = () => { c.checked = false; pintarAvisos(); };
     f.append(el("span", "", c.parentNode.textContent), x); return f;
-  }) : [el("div", "campo sin", "Sin aviso")]));
-  const mas = $("eavmas"), op0 = el("option", "", "＋ Añadir"); op0.value = "";
+  }) : [el("div", "campo sin", tr("sin_aviso"))]));
+  const mas = $("eavmas"), op0 = el("option", "", tr("mas_aviso")); op0.value = "";
   mas.replaceChildren(op0, ...todas.filter(c => !c.checked).map(c => { const o = el("option", "", c.parentNode.textContent); o.value = c.value; return o; }));
   mas.value = ""; mas.disabled = puestas.length === todas.length;
 }
@@ -760,7 +763,7 @@ function abrirNuevo(dia) {
   ponerOpciones();
   editando = null; nuevo = true;
   const ahora = new Date(), conDia = !!dia;
-  $("etitulo").textContent = "Añadir";
+  $("etitulo").textContent = tr("anadir");
   $("etexto").value = ""; $("enotas").value = ""; impE.poner();
   $("efecha").value = dia || iso(ahora);
   if (conDia) $("ehora").value = "10:00";
@@ -772,7 +775,7 @@ function abrirNuevo(dia) {
   $("ecolor").value = ""; $("ealarma").checked = false; $("econhora").checked = false;
   $("enota").textContent = "";
   $("eborrar").hidden = true;
-  $("eguardar").textContent = "Añadir";
+  $("eguardar").textContent = tr("anadir");
   verCampos();
   $("editar").hidden = false;
   setTimeout(() => $("etexto").focus(), 50);
@@ -780,7 +783,7 @@ function abrirNuevo(dia) {
 function abrirEditar(c) {
   ponerOpciones();
   editando = c; nuevo = false;
-  $("etitulo").textContent = "Cambiar";
+  $("etitulo").textContent = tr("cambiar");
   $("etexto").value = c.t; $("enotas").value = c.notas || ""; impE.poner();
   $("efecha").value = c.ini.slice(0, 10);
   $("ehora").value = c.ini.slice(11, 16);
@@ -792,9 +795,9 @@ function abrirEditar(c) {
   ponerAvisos(c.avisos || []);
   $("ecada").value = String(cadaCercano(c.cada || 360));
   $("ecolor").value = c.col || "";
-  $("enota").textContent = c.rep ? `Se repite: ${c.rep}. Cambiar día u hora mueve toda la serie (el día es el de inicio).` : "";
-  $("eborrar").hidden = false; $("eborrar").textContent = "Borrar";
-  $("eguardar").textContent = "Guardar";
+  $("enota").textContent = c.rep ? tr("se_repite", c.rep) : "";
+  $("eborrar").hidden = false; $("eborrar").textContent = tr("borrar");
+  $("eguardar").textContent = tr("guardar");
   verCampos();
   $("editar").hidden = false;
 }
@@ -802,8 +805,8 @@ function cerrarEditar() { $("editar").hidden = true; editando = null; nuevo = fa
 async function mandar(ruta, cuerpo) {
   try {
     const r = await fetch(conK(ruta), {method: "POST", body: cuerpo});
-    $("msj").textContent = r.ok ? await r.text() : "No se ha podido (" + r.status + ")";
-  } catch (e) { $("msj").textContent = "No se ha podido guardar"; }
+    $("msj").textContent = r.ok ? await r.text() : tr("err_peticion", r.status);
+  } catch (e) { $("msj").textContent = tr("err_guardar"); }
   cerrarEditar(); cargar();
   $("msj").scrollIntoView({block: "nearest"});
 }
@@ -827,7 +830,7 @@ $("eguardar").onclick = () => {
 $("eborrar").onclick = async () => {
   if (!editando) return;
   const c = editando;
-  const que = c.tipo === "cumple" ? "Este cumpleaños" : c.cuenta ? "Esta cuenta atrás" : c.tipo === "cita" ? "Esta cita" : "Esta tarea";
+  const que = c.tipo === "cumple" ? tr("este_cumple") : c.cuenta ? tr("esta_cuenta") : c.tipo === "cita" ? tr("esta_cita") : tr("esta_tarea");
   if (c.r && c.r !== "no" && !c.cumple && c.tipo !== "cumple" && c.d) {   // se repite: ¿solo esta vez o también las siguientes?
     const modo = await confirmarBorrarVez(c.t, c.d);
     if (!modo || editando !== c) return;
@@ -902,10 +905,10 @@ async function buscar() {
   let lista = [];
   $("cargando").classList.add("si");
   try { const r = await fetch(conK(`/cal/buscar?q=${encodeURIComponent(q)}`), {cache: "no-store"}); lista = await r.json(); }
-  catch (e) { $("bresultados").replaceChildren(el("p", "vacio", "No se ha podido buscar")); return; }
+  catch (e) { $("bresultados").replaceChildren(el("p", "vacio", tr("err_buscar"))); return; }
   finally { if (!pidiendo) $("cargando").classList.remove("si"); }
   if (q !== bUltima) return;   // ya han escrito otra cosa
-  if (!lista.length) { $("bresultados").replaceChildren(el("p", "vacio", "Nada con «" + q + "»")); return; }
+  if (!lista.length) { $("bresultados").replaceChildren(el("p", "vacio", tr("nada_con", q))); return; }
   $("bresultados").replaceChildren(...lista.map(c => {
     const f = el("div", "fila" + (c.imp ? " imp" : "") + (c.pasada ? " hecha" : ""));
     const barra = el("span", "barra"); barra.style.background = c.c; f.append(barra);
@@ -925,7 +928,7 @@ async function buscar() {
 }
 $("bq").oninput = () => { clearTimeout(bTimer); bTimer = setTimeout(buscar, 250); };
 // lupa de arriba: abre/cierra el buscador
-$("blupa").innerHTML = window.ICO ? ICO.lupa() : "Buscar";
+$("blupa").innerHTML = window.ICO ? ICO.lupa() : tr("buscar");
 new MutationObserver(() => $("blupa").classList.toggle("abierta", !$("buscar").hidden)).observe($("buscar"), {attributes: true, attributeFilter: ["hidden"]});
 $("blupa").onclick = () => {
   if ($("buscar").hidden) { $("buscar").hidden = false; $("bq").focus(); }
@@ -939,9 +942,9 @@ let smAnio = 0;
 function smPintar() {
   $("smanio").value = smAnio;
   const hoy = new Date();
-  $("smmeses").replaceChildren(...MESES.map((nombre, m) => {
+  $("smmeses").replaceChildren(...MESES.map((_, m) => {
     const b = el("button", (smAnio === vista.getFullYear() && m === vista.getMonth() ? "este" : "")
-      + (smAnio === hoy.getFullYear() && m === hoy.getMonth() ? " ahora" : ""), nombre.slice(0, 3));
+      + (smAnio === hoy.getFullYear() && m === hoy.getMonth() ? " ahora" : ""), MESES3[m]);
     b.onclick = () => { vista = new Date(smAnio, m, 1); lunesRef = lunesDe(vista); $("selmes").hidden = true; cargar(); };
     return b;
   }));

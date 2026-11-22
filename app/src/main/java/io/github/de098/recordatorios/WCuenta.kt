@@ -94,8 +94,8 @@ object Cuenta {
         val item = elegida(c, wid)?.let { id -> Nucleo.leerItems().firstOrNull { it.id == id && it.cuenta } }
         if (item == null) {
             // sin elegir o borrada: tocar para elegir otra
-            v.setTextViewText(R.id.cnombre, "Cuenta atrás")
-            v.setTextViewText(R.id.cdias, "Toca para elegir")
+            v.setTextViewText(R.id.cnombre, c.getString(R.string.w_nombre_cuenta))
+            v.setTextViewText(R.id.cdias, c.getString(R.string.wc_elegir))
             v.setViewVisibility(R.id.ccrono, View.GONE); v.setViewVisibility(R.id.cfecha, View.GONE)
             v.setOnClickPendingIntent(R.id.raiz, PendingIntent.getActivity(c, 9800 + wid,
                 Intent(c, CuentaConfig::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
@@ -115,8 +115,8 @@ object Cuenta {
         if (!item.conHora) {
             val n = ChronoUnit.DAYS.between(ahora.toLocalDate(), dia)
             v.setTextViewText(R.id.cdias, when {
-                n > 1 -> "$n días"; n == 1L -> "Mañana"; n == 0L -> "¡Hoy!"
-                n == -1L -> "Fue ayer"; else -> "Hace ${-n} días"
+                n > 1 -> c.getString(R.string.wc_dias, n.toInt()); n == 1L -> c.getString(R.string.w_manana); n == 0L -> c.getString(R.string.wc_hoy)
+                n == -1L -> c.getString(R.string.wc_ayer); else -> c.getString(R.string.wc_hace, (-n).toInt())
             })
             // sin hora: solo los días (el cronómetro, parado y fuera de la vista)
             v.setChronometer(R.id.ccrono, SystemClock.elapsedRealtime(), null, false)
@@ -125,13 +125,13 @@ object Cuenta {
         } else {
             val falta = Duration.between(ahora, item.inicio)
             if (falta.isNegative || falta.isZero) {
-                v.setTextViewText(R.id.cdias, "¡Ya es la hora!")
+                v.setTextViewText(R.id.cdias, c.getString(R.string.wc_ya_hora))
                 v.setViewVisibility(R.id.ccrono, View.GONE)
                 proxima = ahora.toLocalDate().plusDays(1).atTime(0, 1)
             } else {
                 val d = falta.toDays()
                 val resto = falta.minusDays(d)   // lo que sobra de la última cuenta de 24 h: es lo que corre en directo
-                v.setTextViewText(R.id.cdias, if (d >= 1) (if (d == 1L) "1 día" else "$d días") else "")
+                v.setTextViewText(R.id.cdias, if (d >= 1) c.resources.getQuantityString(R.plurals.wc_n_dias, d.toInt(), d.toInt()) else "")
                 v.setViewVisibility(R.id.cdias, if (d >= 1) View.VISIBLE else View.GONE)
                 v.setViewVisibility(R.id.ccrono, View.VISIBLE)
                 v.setChronometerCountDown(R.id.ccrono, true)
@@ -174,16 +174,16 @@ class CuentaConfig : Activity() {
 
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(24), dp(16), dp(24)); setBackgroundColor(fondo) }
         col.addView(TextView(this).apply {
-            text = "¿Qué cuenta atrás quieres ver?"; textSize = 20f; typeface = Typeface.DEFAULT_BOLD; setTextColor(texto); setPadding(dp(4), 0, 0, dp(12))
+            text = getString(R.string.wc_cual); textSize = 20f; typeface = Typeface.DEFAULT_BOLD; setTextColor(texto); setPadding(dp(4), 0, 0, dp(12))
         })
         val cuentas = Cuenta.lista(this)
         if (cuentas.isEmpty()) {
             col.addView(TextView(this).apply {
-                text = "Todavía no hay ninguna. Abre la app, toca «Añadir», elige «Cuenta atrás» y vuelve a poner el widget."
+                text = getString(R.string.wc_ninguna)
                 textSize = 16f; setTextColor(suave); setPadding(dp(4), dp(8), dp(4), dp(16))
             })
             col.addView(Button(this).apply {
-                text = "Abrir la app"; isAllCaps = false
+                text = getString(R.string.wc_abrir); isAllCaps = false
                 setOnClickListener {
                     startActivity(Intent(this@CuentaConfig, MainActivity::class.java).putExtra(MainActivity.EXTRA_PESTANA, "cal")
                         .putExtra(MainActivity.EXTRA_ACCION, "nuevo"))
@@ -195,7 +195,7 @@ class CuentaConfig : Activity() {
         for (it in cuentas) {
             val n = ChronoUnit.DAYS.between(ahora.toLocalDate(), it.inicio.toLocalDate())
             val cuando = Nucleo.diaCorto(it.inicio, ahora) + (if (it.conHora) " · " + it.inicio.format(Nucleo.HM) else "") +
-                when { n > 1 -> " (faltan $n días)"; n < 0 -> " (ya pasó)"; else -> "" }
+                when { n > 1 -> getString(R.string.wc_faltan, n.toInt()); n < 0 -> getString(R.string.wc_paso); else -> "" }
             col.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 background = GradientDrawable().apply { setColor(tarjeta); cornerRadius = dp(14).toFloat(); setStroke(dp(1), Color.parseColor("#78858F")) }

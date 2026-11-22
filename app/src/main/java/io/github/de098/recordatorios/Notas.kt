@@ -56,7 +56,7 @@ object Notas {
      */
     fun guardar(cuerpo: String): String {
         val e = try { JSONObject(cuerpo) } catch (_: JSONException) {
-            return JSONObject().put("ok", false).put("aviso", "datos raros").toString()
+            return JSONObject().put("ok", false).put("aviso", N.s(R.string.nt_datos_raros)).toString()
         }
         val cand = e.optJSONObject("candado")
         val color = N.txt(e, "color").takeIf { it in COLORES } ?: ""
@@ -70,8 +70,8 @@ object Notas {
         val base = N.txt(e, "base")
         if (viejo != null && base.isNotEmpty() && N.txt(viejo, "editada") != base) {
             id = ""   // cambiada en otro sitio mientras tanto: la tuya como copia
-            if (cand == null) titulo = titulo.ifEmpty { "Nota" } + " (copia)"
-            aviso = "Esta nota se cambió en otro sitio a la vez: la tuya se ha guardado como copia"
+            if (cand == null) titulo = N.s(R.string.nt_copia, titulo.ifEmpty { N.s(R.string.nt_nota) })
+            aviso = N.s(R.string.nt_cambiada_otro_sitio)
         }
         if (!esId(id)) {
             id = UUID.randomUUID().toString().replace("-", "").take(12)
@@ -86,36 +86,36 @@ object Notas {
             put("editada", ahora())
         }
         val datos = nota.toString(1)
-        if (datos.toByteArray().size > MAX_NOTA) return JSONObject().put("ok", false).put("aviso", "Nota demasiado larga").toString()
+        if (datos.toByteArray().size > MAX_NOTA) return JSONObject().put("ok", false).put("aviso", N.s(R.string.nt_larga)).toString()
         N.escribir(File(carpeta, "$id.json"), datos)
         return JSONObject().put("ok", true).put("nota", nota).put("aviso", aviso).toString()
     }
 
     fun borrar(id0: String): String {
         val id = id0.trim()
-        if (!esId(id)) return "No borrada: id raro"
+        if (!esId(id)) return N.s(R.string.nt_err_id)
         val ruta = File(carpeta, "$id.json")
-        if (!ruta.exists()) return "No borrada: ya no está"
+        if (!ruta.exists()) return N.s(R.string.nt_err_yano)
         papelera.mkdirs()
         val destino = File(papelera, "$id.json")
         if (!ruta.renameTo(destino)) { destino.writeText(ruta.readText()); ruta.delete() }
         // la carpeta papelera está dentro de la app: la persona no puede entrar, así que no se le promete nada
-        return "Borrada"
+        return N.s(R.string.nt_borrada)
     }
 
     /** Crea la contraseña (sal, vueltas y una «prueba» cifrada para comprobarla). Solo si aún no hay. */
     fun ponerCandado(cuerpo: String): String {
-        if (leerCandado() != null) return "Ya hay contraseña"
+        if (leerCandado() != null) return N.s(R.string.nt_ya_pass)
         val c = try {
             val j = JSONObject(cuerpo)
             val p = j.getJSONObject("prueba")
             JSONObject().put("v", 1).put("sal", j.get("sal").toString()).put("vueltas", j.getInt("vueltas"))
                 .put("prueba", JSONObject().put("nonce", p.get("nonce").toString()).put("datos", p.get("datos").toString()))
         } catch (_: JSONException) {
-            return "Datos raros"
+            return N.s(R.string.nt_datos_raros2)
         }
         N.escribir(candado, c.toString(1))
-        return "Contraseña creada"
+        return N.s(R.string.nt_pass_creada)
     }
 
     /**
@@ -125,7 +125,7 @@ object Notas {
      */
     fun cambiarCandado(cuerpo: String): String {
         fun mal(t: String) = JSONObject().put("ok", false).put("aviso", t).toString()
-        val actual = leerCandado() ?: return mal("Aún no hay contraseña")
+        val actual = leerCandado() ?: return mal(N.s(R.string.nt_sin_pass))
         val nuevo: JSONObject
         val cambios = HashMap<String, Pair<String, JSONObject>>()
         val vieja: JSONObject?
@@ -142,14 +142,14 @@ object Notas {
                     JSONObject().put("nonce", cc.get("nonce").toString()).put("datos", cc.get("datos").toString())
             }
         } catch (_: JSONException) {
-            return mal("Datos raros")
+            return mal(N.s(R.string.nt_datos_raros2))
         }
         val pa = actual.optJSONObject("prueba")
         if (vieja == null || pa == null || N.txt(vieja, "nonce") != N.txt(pa, "nonce") || N.txt(vieja, "datos") != N.txt(pa, "datos"))
-            return mal("La contraseña se ha cambiado en otro sitio. Vuelve a abrir Notas y prueba otra vez.")
+            return mal(N.s(R.string.nt_pass_otro_sitio))
         val cerradas = leerNotas().filter { it.optJSONObject("candado") != null }.associateBy { N.txt(it, "id") }
         if (cerradas.keys != cambios.keys || cerradas.any { (i, n) -> N.txt(n, "editada") != cambios[i]!!.first })
-            return mal("Alguna nota con candado ha cambiado mientras tanto. No he tocado nada: prueba otra vez.")
+            return mal(N.s(R.string.nt_candado_cambio))
         for ((i, n) in cerradas) {
             n.put("candado", cambios[i]!!.second); n.put("editada", ahora())
             N.escribir(File(carpeta, "$i.json"), n.toString(1))
@@ -169,7 +169,7 @@ object Notas {
             try { if (f.name.endsWith(".json") && JSONObject(f.readText()).optJSONObject("candado") != null) f.delete() } catch (_: Exception) {}
         }
         candado.delete()
-        return if (n == 1) "Borrada 1 nota con candado y la contraseña" else "Borradas $n notas con candado y la contraseña"
+        return N.n(R.plurals.nt_borradas_cand, n)
     }
 
     /** Lo que piden /notas/datos, /notas/guardar, /notas/borrar y /notas/candado: (estado, tipo, cuerpo) o null si no es de notas. */

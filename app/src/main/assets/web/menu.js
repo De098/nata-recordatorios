@@ -210,11 +210,11 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
      Tema · tamaño de la letra · aviso de las citas nuevas · número de la semana · ver las tareas hechas
      · casillas marcadas al final (notas) · volver a ver la guía · acerca de (versión, licencia, código).
      Todo se guarda en este móvil (tema en «tema», lo demás en «ajustes») y se aplica al momento. */
-  const AV = [[null, "Sin aviso"], [0, "A la hora"], [30, "30 min antes"], [60, "1 hora antes"], [120, "2 horas antes"],
-    [180, "3 horas antes"], [360, "6 horas antes"], ["dia", "Al empezar el día"], [1440, "1 día antes"],
-    [2880, "2 días antes"], [10080, "1 semana antes"]];
+  const AV = [[null, tr("av_ninguno")], [0, tr("av_0")], [30, tr("av_30")], [60, tr("av_60")], [120, tr("av_120")],
+    [180, tr("av_180")], [360, tr("av_360")], ["dia", tr("av_dia")], [1440, tr("av_1440")],
+    [2880, tr("av_2880")], [10080, tr("av_10080")]];
   const HORAS = (a, b) => { const l = []; for (let h = a; h <= b; h++) for (const m of ["00", "30"]) l.push(String(h).padStart(2, "0") + ":" + m); return l; };
-  const LETRAS = [[0.9, "Pequeña", ".95rem"], [1, "Normal", "1.15rem"], [1.15, "Grande", "1.35rem"], [1.3, "Muy grande", "1.6rem"]];
+  const LETRAS = [[0.9, tr("l_peq"), ".95rem"], [1, tr("l_normal"), "1.15rem"], [1.15, tr("l_grande"), "1.35rem"], [1.3, tr("l_muygrande"), "1.6rem"]];
   // rueda dentada con el estilo de los logos (contorno gris, centro azul claro)
   const RUEDA = (() => {
     let d = "";
@@ -293,64 +293,66 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     if (f) return f;
     const st = document.createElement("style"); st.textContent = CSS_AJ; document.head.append(st);
     f = document.createElement("div"); f.id = "afondo"; f.hidden = true;
+    let carpDef = "Documents/Recordatorios";   // ruta de la carpeta por defecto, según la app
+    try { if (window.Recordatorios && window.Recordatorios.copiaAutoCarpetaDef) carpDef = window.Recordatorios.copiaAutoCarpetaDef(); } catch (e) {}
     f.innerHTML = `<div id="acaja" role="dialog" aria-modal="true" aria-labelledby="atit">
-      <h2 id="atit">Ajustes</h2>
-      <h3>Aspecto</h3>
+      <h2 id="atit">${tr("m_ajustes")}</h2>
+      <h3>${tr("a_aspecto")}</h3>
       <div class="agrupo">
-        <div class="acampo col"><span>Tema</span>
-          <div class="aseg" id="atema"><button type="button" data-v=""><i class="dos">${SOL}${LUNA}</i>Automático</button><button type="button" data-v="claro"><i>${SOL}</i>Claro</button><button type="button" data-v="oscuro"><i>${LUNA}</i>Oscuro</button></div>
-          <p class="anota">Automático: claro u oscuro según el móvil.</p></div>
-        <div class="acampo col"><span>Tamaño de la letra</span>
+        <div class="acampo col"><span>${tr("a_tema")}</span>
+          <div class="aseg" id="atema"><button type="button" data-v=""><i class="dos">${SOL}${LUNA}</i>${tr("a_auto")}</button><button type="button" data-v="claro"><i>${SOL}</i>${tr("a_claro")}</button><button type="button" data-v="oscuro"><i>${LUNA}</i>${tr("a_oscuro")}</button></div>
+          <p class="anota">${tr("a_tema_nota")}</p></div>
+        <div class="acampo col"><span>${tr("a_letra")}</span>
           <div class="aseg" id="aletra">${LETRAS.map(([v, n, t]) => `<button type="button" data-v="${v}"><b style="font-size:${t}">A</b><small>${n}</small></button>`).join("")}</div>
-          <p class="anota">Agranda toda la app a la vez, también los botones.</p></div>
+          <p class="anota">${tr("a_letra_nota")}</p></div>
       </div>
-      <h3 class="acal">Calendario</h3>
+      <h3 class="acal">${tr("a_calendario")}</h3>
       <div class="agrupo acal">
-        <label class="acampo"><span>Aviso de citas nuevas</span><select id="aaviso">${AV.map(([v, n]) => `<option value='${JSON.stringify(v)}'>${n}</option>`).join("")}</select></label>
-        <label class="acampo"><span>Número de la semana</span><input type="checkbox" class="aint" id="anumsemana"></label>
-        <label class="acampo"><span>Ver las tareas hechas</span><input type="checkbox" class="aint" id="averhechos"></label>
-        <label class="acampo aapp"><span>Hora de «Al empezar el día»</span><select id="ahoradia">${HORAS(5, 12).map(h => `<option>${h}</option>`).join("")}</select></label>
-        <label class="acampo aapp"><span>Resumen diario</span><select id="aresumen"><option value="no">No</option>${HORAS(6, 11).map(h => `<option>${h}</option>`).join("")}</select></label>
+        <label class="acampo"><span>${tr("a_aviso_nuevas")}</span><select id="aaviso">${AV.map(([v, n]) => `<option value='${JSON.stringify(v)}'>${n}</option>`).join("")}</select></label>
+        <label class="acampo"><span>${tr("a_numsemana")}</span><input type="checkbox" class="aint" id="anumsemana"></label>
+        <label class="acampo"><span>${tr("a_verhechos")}</span><input type="checkbox" class="aint" id="averhechos"></label>
+        <label class="acampo aapp"><span>${tr("a_horadia")}</span><select id="ahoradia">${HORAS(5, 12).map(h => `<option>${h}</option>`).join("")}</select></label>
+        <label class="acampo aapp"><span>${tr("a_resumen")}</span><select id="aresumen"><option value="no">${tr("a_no")}</option>${HORAS(6, 11).map(h => `<option>${h}</option>`).join("")}</select></label>
       </div>
-      <h3>Notas</h3>
+      <h3>${tr("a_notas")}</h3>
       <div class="agrupo">
-        <div class="acampo col"><label class="acampo afila"><span>Casillas marcadas al final</span><input type="checkbox" class="aint" id="aalfinal"></label>
-          <p class="anota">Al marcar una casilla baja al final de su lista; al desmarcarla vuelve con las que faltan.</p></div>
-        <button type="button" class="acampo aboton" id="acandcambiar"><span>Cambiar la contraseña de los candados</span><em></em></button>
-        <button type="button" class="acampo aboton" id="acandolvido"><span>He olvidado la contraseña</span><em></em></button>
-        <p class="anota">Si la has olvidado, se borran las notas con candado (sin ella no hay forma de abrirlas); las demás se quedan.</p>
+        <div class="acampo col"><label class="acampo afila"><span>${tr("a_alfinal")}</span><input type="checkbox" class="aint" id="aalfinal"></label>
+          <p class="anota">${tr("a_alfinal_nota")}</p></div>
+        <button type="button" class="acampo aboton" id="acandcambiar"><span>${tr("a_cand_cambiar")}</span><em></em></button>
+        <button type="button" class="acampo aboton" id="acandolvido"><span>${tr("a_cand_olvido")}</span><em></em></button>
+        <p class="anota">${tr("a_cand_nota")}</p>
       </div>
-      <p class="apie">Se guardan en este móvil.</p>
-      <h3 class="aapp" id="acopiah">Copia de seguridad</h3>
+      <p class="apie">${tr("a_pie")}</p>
+      <h3 class="aapp" id="acopiah">${tr("a_copia")}</h3>
       <div class="agrupo aapp" id="acopiag">
-        <div class="acampo col"><label class="acampo afila"><span>Copia automática cada semana</span><input type="checkbox" class="aint" id="acopia"></label>
-          <p class="anota">Guarda un archivo en Documentos/Recordatorios si ha cambiado algo, y conserva las 8 últimas. Se recupera con «Importar».</p></div>
-        <button type="button" class="acampo aboton" id="acopiaahora"><span>Hacer una copia ahora</span><em id="acopiault"></em></button>
-        <div class="acampo col"><button type="button" class="acampo aboton" id="acopiacarp"><span>Carpeta de las copias</span><em id="acopiacarpn"></em></button>
-          <p class="anota">Por defecto la app crea y usa Documentos/Recordatorios ella sola. Si quieres otra carpeta, elígela aquí: funciona igual (mismas copias, mismo orden) y, al darle permiso, también puede borrar las copias viejas aunque reinstales.</p>
-          <button type="button" class="acampo aboton" id="acopiadef"><span>Usar la carpeta por defecto</span><em></em></button></div>
+        <div class="acampo col"><label class="acampo afila"><span>${tr("a_copia_auto")}</span><input type="checkbox" class="aint" id="acopia"></label>
+          <p class="anota">${tr("a_copia_auto_nota", carpDef)}</p></div>
+        <button type="button" class="acampo aboton" id="acopiaahora"><span>${tr("a_copia_ahora")}</span><em id="acopiault"></em></button>
+        <div class="acampo col"><button type="button" class="acampo aboton" id="acopiacarp"><span>${tr("a_carpeta")}</span><em id="acopiacarpn"></em></button>
+          <p class="anota">${tr("a_carpeta_nota", carpDef)}</p>
+          <button type="button" class="acampo aboton" id="acopiadef"><span>${tr("a_carpeta_def")}</span><em></em></button></div>
       </div>
-      <h3>Ayuda</h3>
+      <h3>${tr("a_ayuda")}</h3>
       <div class="agrupo">
-        <button type="button" class="acampo aboton" id="aguia"><span>Volver a ver la guía</span><em></em></button>
+        <button type="button" class="acampo aboton" id="aguia"><span>${tr("a_guia")}</span><em></em></button>
       </div>
-      <h3>Acerca de</h3>
+      <h3>${tr("a_acerca")}</h3>
       <div class="agrupo aacerca">
-        <div class="acab"><img src="${R}/logo.svg" alt=""><div><b>Recordatorios</b><small id="aacver">Versión web</small></div></div>
-        <p class="anota">Calendario y notas privadas. Sin anuncios ni rastreo: tus datos se quedan en tu móvil.</p>
-        <button type="button" class="acampo aapp" id="aversiones"><span>Buscar actualizaciones</span><em id="aver"></em></button>
-        <div class="acampo"><span>Licencia</span><em>GPL-3.0</em></div>
-        <a class="acampo aboton" href="https://github.com/De098/recordatorios"><span>Código</span><em>GitHub</em></a>
-        <div class="acampo"><span>Letra</span><em>Nunito (OFL)</em></div>
+        <div class="acab"><img src="${R}/logo.svg" alt=""><div><b>Recordatorios</b><small id="aacver">${tr("a_ver_web")}</small></div></div>
+        <p class="anota">${tr("a_acerca_txt")}</p>
+        <button type="button" class="acampo aapp" id="aversiones"><span>${tr("a_buscar_act")}</span><em id="aver"></em></button>
+        <div class="acampo"><span>${tr("a_licencia")}</span><em>GPL-3.0</em></div>
+        <a class="acampo aboton" href="https://github.com/De098/recordatorios"><span>${tr("a_codigo")}</span><em>GitHub</em></a>
+        <div class="acampo"><span>${tr("a_letra_f")}</span><em>Nunito (OFL)</em></div>
       </div>
-      <p class="anota aapp" style="margin: 6px 8px 0">«Buscar actualizaciones» abre en el navegador la página de versiones (GitHub). La app no usa internet.</p></div>`;
+      <p class="anota aapp" style="margin: 6px 8px 0">${tr("a_act_nota")}</p></div>`;
     document.body.append(f);
     for (const e of f.querySelectorAll(".acal")) e.hidden = !hayCal;
     // buscar actualizaciones: solo abre la página de versiones; se compara a ojo con la versión que se ve aquí
     const app = window.Recordatorios, hayVer = !!(app && app.abrirVersiones);
     for (const e of f.querySelectorAll(".aapp")) e.hidden = !hayVer;
     if (hayVer) {
-      try { const v = app.version && app.version(); if (v) f.querySelector("#aver").textContent = "Tienes la " + v; } catch (e) {}
+      try { const v = app.version && app.version(); if (v) f.querySelector("#aver").textContent = tr("a_tienes", v); } catch (e) {}
       f.querySelector("#aversiones").onclick = () => app.abrirVersiones();
     }
     // horas de los avisos (solo en la app: las usa el móvil para programar las alarmas)
@@ -365,22 +367,22 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     const hayCopia = !!(app && app.copiaAutoActiva);
     f.querySelector("#acopiah").hidden = f.querySelector("#acopiag").hidden = !hayCopia;
     if (hayCopia) {
-      const pintaUlt = () => { try { const u = app.copiaAutoUltima(); f.querySelector("#acopiault").textContent = u ? "Última: " + u : "Aún ninguna"; } catch (e) {} };
+      const pintaUlt = () => { try { const u = app.copiaAutoUltima(); f.querySelector("#acopiault").textContent = u ? tr("ultima", u) : tr("ninguna"); } catch (e) {} };
       try { f.querySelector("#acopia").checked = !!app.copiaAutoActiva(); } catch (e) {}
-      const pintaCarp = () => { try { const n = app.copiaAutoCarpeta ? app.copiaAutoCarpeta() : ""; f.querySelector("#acopiacarpn").textContent = n || "Documentos/Recordatorios"; f.querySelector("#acopiadef").hidden = !n; } catch (e) {} };
+      const pintaCarp = () => { try { const n = app.copiaAutoCarpeta ? app.copiaAutoCarpeta() : ""; f.querySelector("#acopiacarpn").textContent = n || tr("carpeta_def", carpDef); f.querySelector("#acopiadef").hidden = !n; } catch (e) {} };
       pintaUlt(); pintaCarp();
       f.querySelector("#acopiacarp").hidden = !app.copiaAutoElegir;
       f.querySelector("#acopiacarp").onclick = () => { try { app.copiaAutoElegir(); } catch (e) {} };
       window.addEventListener("copiacarpeta", () => { pintaUlt(); pintaCarp(); });
       f.querySelector("#acopiadef").onclick = () => {
-        const em = f.querySelector("#acopiault"); em.textContent = "Guardando…";
+        const em = f.querySelector("#acopiault"); em.textContent = tr("guardando");
         setTimeout(() => { try { app.copiaAutoDefecto(); } catch (e) {} window.dispatchEvent(new Event("copiacarpeta")); }, 30);
       };
       f.querySelector("#acopia").onchange = ev => { try { app.copiaAutoPoner(ev.target.checked); } catch (e) {} };
       f.querySelector("#acopiaahora").onclick = () => {
         const em = f.querySelector("#acopiault");
-        em.textContent = "Guardando…";
-        setTimeout(() => { let m = ""; try { m = app.copiaAutoAhora(); } catch (e) { m = "No se ha podido"; } em.textContent = m.startsWith("Copia guardada") ? "Guardada ✔" : m; setTimeout(pintaUlt, 2500); }, 30);
+        em.textContent = tr("guardando");
+        setTimeout(() => { let m = ""; try { m = app.copiaAutoAhora(); } catch (e) { m = tr("err_generico"); } em.textContent = tr("copia_ok").test(m) ? tr("guardada_ok") : m; setTimeout(pintaUlt, 2500); }, 30);
       };
     }
     f.addEventListener("click", ev => { if (ev.target === f) aCerrar(); });
@@ -410,7 +412,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     };
     try {
       const app = window.Recordatorios, v = app && app.version && app.version();
-      if (v) f.querySelector("#aacver").textContent = "Versión " + v;
+      if (v) f.querySelector("#aacver").textContent = tr("a_ver", v);
     } catch (e) {}
     return f;
   }
@@ -485,12 +487,12 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     try { sessionStorage.setItem("guia", "1"); } catch (e) {}
     const st = document.createElement("style"); st.textContent = CSS_GUIA; document.head.append(st);
     const f = document.createElement("div"); f.id = "gfondo";
-    f.innerHTML = `<div id="gfoco" role="button" aria-label="Abrir el menú"></div>
+    f.innerHTML = `<div id="gfoco" role="button" aria-label="${tr("g_abrir")}"></div>
       <div id="gcaja" role="dialog" aria-modal="true" aria-labelledby="gtit">
-        <h2 id="gtit">El menú de la app</h2>
-        <p>Toca el <b>calendario de arriba</b> para pasar a las notas o entrar en los ajustes.</p>
-        <div class="gdos"><div><img src="${R}/logo-notas.svg" alt="">Notas</div><div>${RUEDA}Ajustes</div></div>
-        <div class="gpie"><label><input type="checkbox" id="gnomas">No volver a mostrar</label><button type="button" id="gvale">Entendido</button></div>
+        <h2 id="gtit">${tr("g_titulo")}</h2>
+        <p>${tr("g_texto")}</p>
+        <div class="gdos"><div><img src="${R}/logo-notas.svg" alt="">${tr("m_notas")}</div><div>${RUEDA}${tr("m_ajustes")}</div></div>
+        <div class="gpie"><label><input type="checkbox" id="gnomas">${tr("g_nomas")}</label><button type="button" id="gvale">${tr("g_vale")}</button></div>
       </div>`;
     document.body.append(f);
     // con la letra grande (zoom en <html>) las medidas del logo llegan ya agrandadas: se deshace para colocar
@@ -518,17 +520,17 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
   function montar() {
     const st = document.createElement("style"); st.textContent = CSS; document.head.append(st);
     const f = document.createElement("div"); f.id = "mfondo"; f.hidden = true;
-    f.innerHTML = `<div id="mcaja" role="dialog" aria-label="Menú">
+    f.innerHTML = `<div id="mcaja" role="dialog" aria-label="${tr("m_menu")}">
       <img class="mlogo" src="${R}/${pagina === "notas" ? "logo-notas" : "logo"}.svg" alt="">
       <div class="mbotones">
-        <button id="mcal" data-ir="/cal"><img src="${R}/logo.svg" alt=""><span>Calendario</span></button>
-        <button id="mnotas" data-ir="/notas"><img src="${R}/logo-notas.svg" alt=""><span>Notas</span></button>
-        <button id="majustes"><i>${RUEDA}</i><span>Ajustes</span></button>
+        <button id="mcal" data-ir="/cal"><img src="${R}/logo.svg" alt=""><span>${tr("m_cal")}</span></button>
+        <button id="mnotas" data-ir="/notas"><img src="${R}/logo-notas.svg" alt=""><span>${tr("m_notas")}</span></button>
+        <button id="majustes"><i>${RUEDA}</i><span>${tr("m_ajustes")}</span></button>
         <!-- aquí irá «Donar» -->
       </div>
       <div class="mbotones mfila" id="mcopia" hidden>
-        <button id="mexp"><i>${CAJA(true)}</i><span>Exportar</span></button>
-        <button id="mimp"><i>${CAJA(false)}</i><span>Importar</span></button>
+        <button id="mexp"><i>${CAJA(true)}</i><span>${tr("m_exportar")}</span></button>
+        <button id="mimp"><i>${CAJA(false)}</i><span>${tr("m_importar")}</span></button>
       </div>
       <p class="mver" hidden></p></div>`;
     document.body.append(f);
@@ -580,7 +582,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
       aAbrir();
     };
     for (const l of document.querySelectorAll("img.logo")) {
-      l.setAttribute("role", "button"); l.setAttribute("aria-label", "Menú"); l.tabIndex = 0;
+      l.setAttribute("role", "button"); l.setAttribute("aria-label", tr("m_menu")); l.tabIndex = 0;
       l.addEventListener("click", ev => { ev.stopPropagation(); abrir(); });
       l.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrir(); } });
     }
@@ -621,7 +623,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     if (ev.key === "Escape" && bResolver) { ev.stopImmediatePropagation(); ev.preventDefault(); bCerrar(false); }
   }, true);
 
-  const diaLargo = d => { try { return new Date(d + "T12:00:00").toLocaleDateString("es", {weekday: "long", day: "numeric", month: "long"}); } catch (e) { return d; } };
+  const diaLargo = d => { try { return tr("dia_largo", new Date(d + "T12:00:00")); } catch (e) { return d; } };
   function bCaja() {
     let f = document.getElementById("bfondo");
     if (!f) {
@@ -630,7 +632,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
         ${window.ICO.borrar()}
         <h2 id="btit"></h2>
         <p class="bque"></p><p class="bque2"></p>
-        <div class="bbotones"><button id="bno" type="button">Cancelar</button><button id="bsi" type="button">Eliminar</button><button id="bsi2" type="button" hidden></button></div></div>`;
+        <div class="bbotones"><button id="bno" type="button">${tr("cancelar")}</button><button id="bsi" type="button">${tr("b_eliminar")}</button><button id="bsi2" type="button" hidden></button></div></div>`;
       document.body.append(f);
       f.addEventListener("click", ev => { if (ev.target === f) bCerrar(false); });
       f.querySelector("#bno").onclick = () => bCerrar(false);
@@ -648,13 +650,13 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
   window.confirmarBorrar = function (nombre, que) {
     if (bResolver) return Promise.resolve(false);
     const f = bCaja();
-    f.querySelector("#btit").textContent = "¿Seguro que quieres eliminarlo?";
-    f.querySelector(".bque2").textContent = "No se puede deshacer.";
+    f.querySelector("#btit").textContent = tr("b_titulo");
+    f.querySelector(".bque2").textContent = tr("b_nodeshacer");
     f.querySelector(".bbotones").classList.remove("serie");
-    const si = f.querySelector("#bsi"); si.textContent = "Eliminar"; si.onclick = () => bCerrar(true);
+    const si = f.querySelector("#bsi"); si.textContent = tr("b_eliminar"); si.onclick = () => bCerrar(true);
     f.querySelector("#bsi2").hidden = true;
     const n = (nombre || "").trim();
-    f.querySelector(".bque").textContent = n ? `${que || "Se eliminará"}: «${n.length > 80 ? n.slice(0, 80) + "…" : n}»` : (que || "");
+    f.querySelector(".bque").textContent = n ? `${que || tr("b_se_eliminara")}: ${tr("comillas", n.length > 80 ? n.slice(0, 80) + "…" : n)}` : (que || "");
     f.querySelector(".bque").hidden = !n && !que;
     return bAbrir(f);
   };
@@ -662,14 +664,14 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
   window.confirmarBorrarVez = function (nombre, dia) {
     if (bResolver) return Promise.resolve(false);
     const f = bCaja();
-    f.querySelector("#btit").textContent = "¿Qué quieres borrar?";
+    f.querySelector("#btit").textContent = tr("b_que_borrar");
     const n = (nombre || "").trim();
-    f.querySelector(".bque").textContent = n ? `«${n.length > 80 ? n.slice(0, 80) + "…" : n}»` : "";
+    f.querySelector(".bque").textContent = n ? tr("comillas", n.length > 80 ? n.slice(0, 80) + "…" : n) : "";
     f.querySelector(".bque").hidden = !n;
-    f.querySelector(".bque2").textContent = "Se repite. Esta vez es el " + diaLargo(dia) + ".";
+    f.querySelector(".bque2").textContent = tr("b_se_repite", diaLargo(dia));
     f.querySelector(".bbotones").classList.add("serie");
-    const a = f.querySelector("#bsi"); a.textContent = "Solo esta"; a.onclick = () => bCerrar("esta");
-    const b = f.querySelector("#bsi2"); b.hidden = false; b.textContent = "Esta y las siguientes"; b.onclick = () => bCerrar("siguientes");
+    const a = f.querySelector("#bsi"); a.textContent = tr("b_solo_esta"); a.onclick = () => bCerrar("esta");
+    const b = f.querySelector("#bsi2"); b.hidden = false; b.textContent = tr("b_esta_sig"); b.onclick = () => bCerrar("siguientes");
     return bAbrir(f);
   };
   // 10-nov (D): casilla «Importante» junto al título (calendario y notas). Por dentro lo importante sigue siendo

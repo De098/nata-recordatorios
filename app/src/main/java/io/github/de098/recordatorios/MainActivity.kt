@@ -68,7 +68,7 @@ class MainActivity : Activity() {
         fun exportar() = runOnUiThread {
             val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("application/json").putExtra(Intent.EXTRA_TITLE, Copia.nombreArchivo())
-            try { startActivityForResult(i, PEDIR_EXPORTAR) } catch (_: Exception) { aviso("No se puede guardar en este móvil") }
+            try { startActivityForResult(i, PEDIR_EXPORTAR) } catch (_: Exception) { aviso(getString(R.string.err_guardar_movil)) }
         }
 
         /** Menú del logo: recuperar una copia (añade, no borra nada). */
@@ -76,7 +76,7 @@ class MainActivity : Activity() {
         fun importar() = runOnUiThread {
             val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "application/octet-stream", "text/plain"))
-            try { startActivityForResult(i, PEDIR_IMPORTAR) } catch (_: Exception) { aviso("No se puede abrir archivos en este móvil") }
+            try { startActivityForResult(i, PEDIR_IMPORTAR) } catch (_: Exception) { aviso(getString(R.string.err_abrir_archivos)) }
         }
 
         /** Ajustes → horas de los avisos (hora del «todo el día», resumen diario). Valor «HH:MM»; resumen = «si» | «no». */
@@ -93,6 +93,7 @@ class MainActivity : Activity() {
         @JavascriptInterface fun copiaAutoUltima(): String = CopiaAuto.ultima(this@MainActivity)
         @JavascriptInterface fun copiaAutoAhora(): String = CopiaAuto.ahora(this@MainActivity)
         @JavascriptInterface fun copiaAutoCarpeta(): String = CopiaAuto.nombreCarpeta(this@MainActivity)
+        @JavascriptInterface fun copiaAutoCarpetaDef(): String = CopiaAuto.rutaDefecto(this@MainActivity)
         @JavascriptInterface fun copiaAutoDefecto(): String = CopiaAuto.usarPorDefecto(this@MainActivity)
 
         /** Ajustes → «Carpeta de las copias»: el sistema deja elegir una carpeta y da permiso sobre todo lo que tiene
@@ -100,10 +101,10 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun copiaAutoElegir() = runOnUiThread {
             val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-                .putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, CopiaAuto.carpetaInicial())
+                .putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, CopiaAuto.carpetaInicial(this@MainActivity))
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
                     Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
-            try { startActivityForResult(i, PEDIR_CARPETA) } catch (_: Exception) { aviso("No se pueden elegir carpetas en este móvil") }
+            try { startActivityForResult(i, PEDIR_CARPETA) } catch (_: Exception) { aviso(getString(R.string.err_carpetas)) }
         }
 
         /** Menú del logo: versión de la app, la que pone el build (versionName); cambia sola al compilar. */
@@ -116,7 +117,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun abrirVersiones() = runOnUiThread {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/De098/recordatorios/releases"))) }
-            catch (_: Exception) { aviso("No hay navegador para abrir la página") }
+            catch (_: Exception) { aviso(getString(R.string.err_navegador)) }
         }
 
         /** Tamaño de letra de Android (1 = normal); menu.js agranda toda la página en proporción. */
@@ -347,7 +348,7 @@ class MainActivity : Activity() {
         if (resultado != RESULT_OK || uri == null) return
         if (pedido == PEDIR_CARPETA) {
             thread(name = "copia") {
-                val msj = try { CopiaAuto.elegirCarpeta(this, uri) } catch (_: Exception) { "No se ha podido usar esa carpeta" }
+                val msj = try { CopiaAuto.elegirCarpeta(this, uri) } catch (_: Exception) { getString(R.string.err_carpeta) }
                 runOnUiThread {
                     aviso(msj)
                     // Ajustes abierto: que repinte la carpeta y la fecha de la última copia
@@ -362,7 +363,7 @@ class MainActivity : Activity() {
                     PEDIR_EXPORTAR -> {
                         val texto = Copia.exportar()
                         contentResolver.openOutputStream(uri, "wt")!!.use { it.write(texto.toByteArray()) }
-                        "Copia guardada"
+                        getString(R.string.copia_guardada)
                     }
                     PEDIR_IMPORTAR -> {
                         val texto = contentResolver.openInputStream(uri)!!.use { s ->
@@ -385,7 +386,7 @@ class MainActivity : Activity() {
                     else -> return@thread
                 }
             } catch (_: Exception) {
-                if (pedido == PEDIR_EXPORTAR) "No se ha podido guardar la copia" else "No se ha podido leer ese archivo"
+                getString(if (pedido == PEDIR_EXPORTAR) R.string.err_copia_guardar else R.string.err_copia_leer)
             }
             runOnUiThread { aviso(msj) }
         }

@@ -1,0 +1,22 @@
+O Lembretes é um calendário com tarefas, compromissos, avisos e notas privadas que funciona inteiramente no telemóvel: sem conta, sem servidor e sem permissão de acesso à internet. Os seus dados nunca saem do dispositivo.
+
+<b>Calendário</b>
+• Tarefas que continuam a lembrar até as marcar como «Feito».
+• Compromissos com avisos antecipados (à hora certa, 1 hora antes, na véspera…).
+• Repetições: todos os dias, semanas, meses ou anos, e dias alternados (3 sim, 2 não).
+• Cores, notas e aniversários com a idade. O que é importante, escrito em MAIÚSCULAS, avisa mais cedo.
+• Pesquisa.
+
+<b>Avisos</b>
+Alarmes exatos no próprio telemóvel, com botão «Feito» na notificação. Voltam a ser programados automaticamente quando o telemóvel reinicia.
+
+<b>Notas com cadeado</b>
+Notas de texto com cores e fixação no topo. As notas com cadeado são cifradas no telemóvel com a sua palavra-passe (PBKDF2 + NaCl secretbox); se a esquecer, não é possível recuperá-las.
+
+<b>Widgets</b>
+Próximos (com «Feito»), Mês com pontos coloridos, Mês com o apontado escrito em cada dia e os botões Adicionar / Nova nota.
+
+<b>Cópia de segurança</b>
+Exporte tudo para um ficheiro e recupere-o noutro telemóvel (as notas com cadeado continuam cifradas).
+
+Tema claro e escuro. Software livre (GPL-3.0).

@@ -1,0 +1,22 @@
+Recordatoris és un calendari amb tasques, cites, avisos i notes privades que funciona del tot al mòbil: sense comptes, sense servidor i sense permís d'internet. Les dades no surten mai del dispositiu.
+
+<b>Calendari</b>
+• Tasques que t'insisteixen fins que les marques com a «Fet».
+• Cites amb avisos previs (a l'hora, 1 hora abans, el dia abans…).
+• Repeticions: cada dia, setmana, mes o any, i dies alterns (3 sí, 2 no).
+• Colors, notes i aniversaris amb l'edat. El que és important, escrit en MAJÚSCULES, avisa abans.
+• Cercador.
+
+<b>Avisos</b>
+Alarmes exactes al mateix mòbil, amb botó «Fet» a la notificació. Es tornen a programar soles quan el mòbil es reinicia.
+
+<b>Notes amb cadenat</b>
+Notes de text amb colors i fixació. Les notes amb cadenat es xifren al mòbil amb la teva contrasenya (PBKDF2 + NaCl secretbox); si l'oblides, no es poden recuperar.
+
+<b>Widgets</b>
+Propers (amb «Fet»), Mes amb punts de colors, Mes amb el que hi ha escrit a cada dia, i botons Afegeix / Nota nova.
+
+<b>Còpia de seguretat</b>
+Exporta-ho tot a un fitxer i recupera-ho en un altre mòbil (les notes amb cadenat continuen xifrades).
+
+Tema clar i fosc. Programari lliure (GPL-3.0).
