@@ -104,6 +104,13 @@ object Avisos {
         return i.getStringExtra("tipo") == "tarea" && CLAVE_TAREA.matches(clave) && yaEsLaHora(clave)
     }
 
+    /** 27-nov (D): «Posponer» solo cuando ya ha llegado la hora de la tarea o cita. No en los avisos de antes
+     *  (cita dentro de una semana, cuenta atrás…) ni en los avisos sueltos sin id. */
+    fun sePuedePosponer(i: Intent): Boolean {
+        val clave = i.getStringExtra("id")?.substringBefore("@") ?: return false
+        return i.getStringExtra("tipo")?.lowercase() in setOf("tarea", "cita") && CLAVE_TAREA.matches(clave) && yaEsLaHora(clave)
+    }
+
     /** hecha = true: la tarea ya está marcada → «✔ Hecha» con el botón «Deshacer» (se quita sola al minuto). */
     fun mostrar(c: Context, i: Intent, hecha: Boolean = false) {
         crearCanales(c)
@@ -162,7 +169,7 @@ object Avisos {
             .setCategory(if (tipo == "cita") Notification.CATEGORY_EVENT else Notification.CATEGORY_REMINDER)
         if (hecha) b.setTimeoutAfter(60_000)
         // 11-nov: posponer desde el aviso (tareas, citas y cuentas atrás; no cumpleaños ni resumen)
-        if (!hecha && (tipo == "tarea" || tipo == "cita")) {
+        if (!hecha && sePuedePosponer(i)) {
             val icono = android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_aviso)
             for ((n, min) in listOf(c.getString(R.string.posp_10) to 10, c.getString(R.string.posp_60) to 60, c.getString(R.string.w_manana) to -1)) {
                 val q = datos(i, Intent(c, PosponerReceiver::class.java).setAction(ACCION_POSPONER)).putExtra("min", min)

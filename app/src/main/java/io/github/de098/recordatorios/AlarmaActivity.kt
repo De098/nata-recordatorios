@@ -61,9 +61,11 @@ class AlarmaActivity : Activity() {
         if (Avisos.sePuedeHecho(i)) col.addView(boton(getString(R.string.hecho_btn), Color.parseColor("#26A269"), Color.WHITE) {
             Avisos.hecho(this, Intent(i).putExtra("k", i.getStringExtra("id")?.substringBefore("@")), true)
         })
-        col.addView(boton(getString(R.string.al_posp10), Color.parseColor("#29b6f6"), Color.WHITE) { Avisos.posponer(this, i, 10) })
-        col.addView(boton(getString(R.string.al_posp60), Color.parseColor("#29b6f6"), Color.WHITE) { Avisos.posponer(this, i, 60) })
-        col.addView(boton(getString(R.string.al_pospman), Color.parseColor("#29b6f6"), Color.WHITE) { Avisos.posponer(this, i, -1) })
+        if (Avisos.sePuedePosponer(i)) {   // 27-nov: no en avisos de antes de la hora
+            col.addView(boton(getString(R.string.al_posp10), Color.parseColor("#29b6f6"), Color.WHITE) { Avisos.posponer(this, i, 10) })
+            col.addView(boton(getString(R.string.al_posp60), Color.parseColor("#29b6f6"), Color.WHITE) { Avisos.posponer(this, i, 60) })
+            col.addView(boton(getString(R.string.al_pospman), Color.parseColor("#29b6f6"), Color.WHITE) { Avisos.posponer(this, i, -1) })
+        }
         col.addView(boton(getString(R.string.parar), Color.parseColor("#e4e0da"), Color.parseColor("#2b2b2b")) { Avisos.quitar(this, i) })
         setContentView(ScrollView(this).apply { setBackgroundColor(Color.parseColor("#FFF8F0")); addView(col) })
     }
