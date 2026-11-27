@@ -1,0 +1,7 @@
+Posponer desde el aviso (10 min, 1 hora o mañana), solo cuando ya es la hora.
+Alarmas que suenan y salen a pantalla completa.
+Cuenta atrás, con hora opcional, y su widget.
+Copia de seguridad automática cada semana en Documentos o en la carpeta que elijas.
+Ajustes: hora de «Al empezar el día» y resumen diario.
+Notas: candado bien colocado en las notas fijadas.
+Idiomas nuevos: inglés, francés, catalán, alemán, italiano y portugués.
