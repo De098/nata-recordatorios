@@ -314,7 +314,12 @@ html.estrecho #bvista > span:first-of-type { display: none; }
   border: 1px solid var(--linea); border-radius: 18px; padding: 6px 10px; font-size: .9rem !important; }
 .chips input { flex: none !important; width: auto !important; min-height: 0 !important; margin: 0; accent-color: var(--acento); }
 .chips label:has(input:checked) { border-color: var(--acento); background: var(--sel); }
-#bnuevo { width: 100%; min-height: 48px; background: var(--acento); color: var(--hoy-texto); font-weight: 600; }
+/* 30-nov (D): «Añadir» como en Cartera: pastilla flotante fija abajo a la derecha; lo demás pasa por debajo */
+#bnuevo { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 5; min-height: 56px; padding: 0 24px;
+  background: var(--acento); color: var(--hoy-texto); border-color: var(--acento); font-size: 1.1rem; font-weight: 600;
+  border-radius: 28px; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+html.estrecho #bnuevo { padding: 0 18px; right: 10px; }
+main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }   /* hueco para poder subir lo último por encima del botón */
 .dia { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .pista { color: var(--suave); font-size: .8rem; text-align: center; margin: 6px 0 0; }
 </style>
@@ -350,7 +355,7 @@ html.estrecho #bvista > span:first-of-type { display: none; }
   <section class="tarjeta" id="lista"></section>
   <section class="tarjeta" id="agenda" hidden></section>
   <section class="tarjeta">
-    <button id="bnuevo" data-t="anadir_mas">+ Añadir</button>
+    <button id="bnuevo" data-t="anadir_mas">＋ Añadir</button>
     <p class="pista" data-t="pista">o mantén pulsado un día del calendario</p>
     <p id="msj"></p>
   </section>
