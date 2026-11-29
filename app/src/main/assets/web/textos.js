@@ -61,6 +61,8 @@ const TEXTOS = {
     a_letra: "Tamaño de la letra", a_letra_nota: "Agranda toda la app a la vez, también los botones.",
     l_peq: "Pequeña", l_normal: "Normal", l_grande: "Grande", l_muygrande: "Muy grande",
     a_calendario: "Calendario", a_aviso_nuevas: "Aviso de citas nuevas", a_numsemana: "Número de la semana",
+    a_festivos: "Festivos", a_fest_region: "Región", a_fest_nac: "Solo los nacionales", a_avanzados: "Ajustes avanzados", a_fest_pais: "País de los festivos", a_fest_auto: "Automático ({0})",
+    a_fest_nota: "Sin internet, de 2020 a 2045. Las fiestas de cada pueblo no salen y algún traslado al lunes puede no coincidir.", a_fest_datos: "Festivos",   // 29-nov (D): festivos
     a_verhechos: "Ver las tareas hechas", a_horadia: "Hora de «Al empezar el día»", a_resumen: "Resumen diario", a_no: "No",
     a_notas: "Notas", a_alfinal: "Casillas marcadas al final",
     a_alfinal_nota: "Al marcar una casilla baja al final de su lista; al desmarcarla vuelve con las que faltan.",
@@ -182,6 +184,8 @@ const TEXTOS = {
     a_letra: "Text size", a_letra_nota: "Scales the whole app at once, buttons included.",
     l_peq: "Small", l_normal: "Normal", l_grande: "Large", l_muygrande: "Extra large",
     a_calendario: "Calendar", a_aviso_nuevas: "Default reminder for new events", a_numsemana: "Week numbers",
+    a_festivos: "Public holidays", a_fest_region: "Region", a_fest_nac: "National only", a_avanzados: "Advanced settings", a_fest_pais: "Holiday country", a_fest_auto: "Automatic ({0})",
+    a_fest_nota: "Offline, from 2020 to 2045. Local town holidays aren’t included and a moved holiday may occasionally differ.", a_fest_datos: "Holidays",   // 29-nov (D): festivos
     a_verhechos: "Show completed tasks", a_horadia: "Time for “At the start of the day”", a_resumen: "Daily summary", a_no: "Off",
     a_notas: "Notes", a_alfinal: "Move ticked items to the bottom",
     a_alfinal_nota: "Ticking an item moves it to the bottom of its list; unticking it puts it back with the unticked ones.",
@@ -299,6 +303,8 @@ const TEXTOS = {
     a_letra: "Taille du texte", a_letra_nota: "Agrandit toute l’appli d’un coup, boutons compris.",
     l_peq: "Petite", l_normal: "Normale", l_grande: "Grande", l_muygrande: "Très grande",
     a_calendario: "Calendrier", a_aviso_nuevas: "Rappel par défaut des nouveaux rendez-vous", a_numsemana: "Numéros de semaine",
+    a_festivos: "Jours fériés", a_fest_region: "Région", a_fest_nac: "Nationaux seulement", a_avanzados: "Réglages avancés", a_fest_pais: "Pays des jours fériés", a_fest_auto: "Automatique ({0})",
+    a_fest_nota: "Sans internet, de 2020 à 2045. Les fêtes locales n’y sont pas et un jour reporté peut parfois différer.", a_fest_datos: "Jours fériés",   // 29-nov (D): festivos
     a_verhechos: "Afficher les tâches faites", a_horadia: "Heure de « En début de journée »", a_resumen: "Résumé du jour", a_no: "Non",
     a_notas: "Notes", a_alfinal: "Envoyer les éléments cochés en bas",
     a_alfinal_nota: "Cocher un élément l’envoie en bas de sa liste ; le décocher le remet avec les éléments non cochés.",
@@ -417,6 +423,8 @@ const TEXTOS = {
     a_letra: "Mida de la lletra", a_letra_nota: "Fa més gran o més petita tota l’app alhora, botons inclosos.",
     l_peq: "Petita", l_normal: "Normal", l_grande: "Gran", l_muygrande: "Molt gran",
     a_calendario: "Calendari", a_aviso_nuevas: "Avís per defecte de les cites noves", a_numsemana: "Números de setmana",
+    a_festivos: "Festius", a_fest_region: "Regió", a_fest_nac: "Només els nacionals", a_avanzados: "Ajustos avançats", a_fest_pais: "País dels festius", a_fest_auto: "Automàtic ({0})",
+    a_fest_nota: "Sense internet, del 2020 al 2045. Les festes de cada poble no hi surten i algun trasllat al dilluns pot no coincidir.", a_fest_datos: "Festius",   // 29-nov (D): festivos
     a_verhechos: "Mostra les tasques fetes", a_horadia: "Hora de «A primera hora del dia»", a_resumen: "Resum del dia", a_no: "No",
     a_notas: "Notes", a_alfinal: "Envia els elements marcats al final",
     a_alfinal_nota: "En marcar un element, baixa al final de la llista; en desmarcar-lo, torna amb els no marcats.",
@@ -535,6 +543,8 @@ const TEXTOS = {
     a_letra: "Schriftgröße", a_letra_nota: "Vergrößert die ganze App auf einmal, Schaltflächen inklusive.",
     l_peq: "Klein", l_normal: "Normal", l_grande: "Groß", l_muygrande: "Sehr groß",
     a_calendario: "Kalender", a_aviso_nuevas: "Standard-Erinnerung für neue Termine", a_numsemana: "Kalenderwochen",
+    a_festivos: "Feiertage", a_fest_region: "Region", a_fest_nac: "Nur bundesweite", a_avanzados: "Erweiterte Einstellungen", a_fest_pais: "Land der Feiertage", a_fest_auto: "Automatisch ({0})",
+    a_fest_nota: "Offline, von 2020 bis 2045. Örtliche Feiertage fehlen, und ein verschobener Feiertag kann abweichen.", a_fest_datos: "Feiertage",   // 29-nov (D): festivos
     a_verhechos: "Erledigte Aufgaben anzeigen", a_horadia: "Uhrzeit für „Am Morgen des Tages“", a_resumen: "Tagesübersicht", a_no: "Aus",
     a_notas: "Notizen", a_alfinal: "Abgehakte nach unten",
     a_alfinal_nota: "Wenn du einen Punkt abhakst, rutscht er ans Ende seiner Liste; entfernst du den Haken, kommt er zurück zu den offenen.",
@@ -653,6 +663,8 @@ const TEXTOS = {
     a_letra: "Dimensione del testo", a_letra_nota: "Ingrandisce tutta l’app insieme, pulsanti compresi.",
     l_peq: "Piccolo", l_normal: "Normale", l_grande: "Grande", l_muygrande: "Molto grande",
     a_calendario: "Calendario", a_aviso_nuevas: "Avviso predefinito per i nuovi appuntamenti", a_numsemana: "Numeri delle settimane",
+    a_festivos: "Festività", a_fest_region: "Regione", a_fest_nac: "Solo nazionali", a_avanzados: "Impostazioni avanzate", a_fest_pais: "Paese delle festività", a_fest_auto: "Automatico ({0})",
+    a_fest_nota: "Senza internet, dal 2020 al 2045. Le feste patronali non ci sono e qualche spostamento può non coincidere.", a_fest_datos: "Festività",   // 29-nov (D): festivos
     a_verhechos: "Mostra le attività fatte", a_horadia: "Ora di «A inizio giornata»", a_resumen: "Riepilogo del giorno", a_no: "No",
     a_notas: "Note", a_alfinal: "Sposta in fondo le voci spuntate",
     a_alfinal_nota: "Spuntando una voce, finisce in fondo alla sua lista; togliendo la spunta, torna con quelle da fare.",
@@ -771,6 +783,8 @@ const TEXTOS = {
     a_letra: "Tamanho do texto", a_letra_nota: "Aumenta ou reduz toda a app de uma vez, botões incluídos.",
     l_peq: "Pequeno", l_normal: "Normal", l_grande: "Grande", l_muygrande: "Muito grande",
     a_calendario: "Calendário", a_aviso_nuevas: "Aviso predefinido dos novos compromissos", a_numsemana: "Números das semanas",
+    a_festivos: "Feriados", a_fest_region: "Região", a_fest_nac: "Só os nacionais", a_avanzados: "Definições avançadas", a_fest_pais: "País dos feriados", a_fest_auto: "Automático ({0})",
+    a_fest_nota: "Sem internet, de 2020 a 2045. Os feriados municipais não aparecem e alguma mudança de dia pode não coincidir.", a_fest_datos: "Feriados",   // 29-nov (D): festivos
     a_verhechos: "Mostrar tarefas feitas", a_horadia: "Hora de «No início do dia»", a_resumen: "Resumo do dia", a_no: "Não",
     a_notas: "Notas", a_alfinal: "Passar os itens marcados para o fim",
     a_alfinal_nota: "Ao marcar um item, ele desce para o fim da lista; ao desmarcá-lo, volta para junto dos não marcados.",

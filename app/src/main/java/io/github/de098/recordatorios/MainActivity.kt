@@ -300,15 +300,16 @@ class MainActivity : Activity() {
         val nombre = when {
             p == "/cal" -> "cal.html"
             p == "/notas" -> "notas.html"
+            p.startsWith("/cal/festivos/") -> "festivos/" + p.substringAfterLast('/')   // 29-nov: festivos por país
             p.startsWith("/cal/") || p.startsWith("/notas/") -> p.substringAfterLast('/')
             else -> ""
         }
         if (nombre.isNotEmpty() && ".." !in nombre) try {
             val mime = when (nombre.substringAfterLast('.', "")) {
                 "html" -> "text/html"; "js" -> "text/javascript"; "svg" -> "image/svg+xml"
-                "png" -> "image/png"; "woff2" -> "font/woff2"; "txt" -> "text/plain"; else -> "application/octet-stream"
+                "png" -> "image/png"; "woff2" -> "font/woff2"; "txt" -> "text/plain"; "json" -> "application/json"; else -> "application/octet-stream"
             }
-            val texto = mime.startsWith("text/") || mime == "image/svg+xml"
+            val texto = mime.startsWith("text/") || mime == "image/svg+xml" || mime == "application/json"
             return WebResourceResponse(mime, if (texto) "utf-8" else null, assets.open("web/$nombre"))
         } catch (_: Exception) {}
         return WebResourceResponse("text/plain", "utf-8", 404, "No encontrado", emptyMap(), ByteArrayInputStream(ByteArray(0)))

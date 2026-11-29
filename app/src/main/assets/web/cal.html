@@ -8,6 +8,7 @@
 <script src="/cal/local.js"></script>
 <script src="/cal/textos.js"></script>   <!-- textos en castellano e inglés (antes de menu.js) -->
 <script src="/cal/menu.js"></script>   <!-- menú del logo y tema claro/oscuro -->
+<script src="/cal/festivos.js"></script>   <!-- 29-nov: festivos sin internet -->
 <link rel="preload" href="/cal/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* fuente Nunito (SIL Open Font License 1.1, ver web/nunito-LICENCIA.txt), guardada aquí: sin internet ni Google */
@@ -105,6 +106,10 @@ h2.aviso { color: var(--rojo); }
 /* 10-nov (D): «Deshacer» junto a una tarea hecha, con borde para que no parezca otro «Hecho» */
 .deshacer { background: transparent; border: 1.5px solid var(--verde); color: var(--verde); font-size: .85rem; font-weight: 600; flex: none; padding: 0 10px; min-height: 36px; }
 .vacio { color: var(--suave); padding: 6px 4px; }
+/* 29-nov (D): festivos: número en rojo en el calendario y el nombre en la lista del día y en la agenda */
+.dia.fest .n { color: var(--rojo); font-weight: 800; }
+.dia.fest.fuera .n { opacity: .6; }
+.festivo { color: var(--rojo); font-weight: 700; padding: 6px 4px; }
 form { display: flex; gap: 8px; }
 input { flex: 1; min-width: 0; font: inherit; color: var(--texto); background: var(--fondo);
   border: 1px solid var(--linea); border-radius: 10px; padding: 0 12px; min-height: 44px; }
@@ -455,6 +460,8 @@ function semanaISO(d) {
   return Math.ceil(((x - Date.UTC(x.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
 }
 window.addEventListener("ajustes", () => pintar());
+window.addEventListener("festivos", () => pintar());   // 29-nov: el archivo del país llega un poco después
+const festivo = k => (window.festivos ? window.festivos.de(k) : "");
 function lunesDe(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
 let lunesRef = lunesDe(new Date());
 function rango() {
@@ -503,12 +510,13 @@ function pintarAgenda(porDia) {
   const [ini, fin] = rango();
   let alguno = false;
   for (const d = new Date(ini); d < fin; d.setDate(d.getDate() + 1)) {
-    const k = iso(d), cosas = (porDia[k] || []).filter(c => verHechos() || !c.hecho);
-    if (modo === "mes" && !cosas.length) continue;   // en el mes, solo los días con algo
-    alguno = alguno || cosas.length > 0;
+    const k = iso(d), cosas = (porDia[k] || []).filter(c => verHechos() || !c.hecho), fe = festivo(k);
+    if (modo === "mes" && !cosas.length && !fe) continue;   // en el mes, solo los días con algo (o festivos)
+    alguno = alguno || cosas.length > 0 || !!fe;
     const h = el("h3", k === datos.hoy ? "hoy" : "", tr("agenda_dia", d, modo === "mes") + (k === datos.hoy ? tr("hoy_suf") : ""));
     ag.append(h);
-    if (!cosas.length) ag.append(el("div", "vacio", "—"));
+    if (fe) ag.append(el("div", "festivo", "🎉 " + fe));
+    if (!cosas.length && !fe) ag.append(el("div", "vacio", "—"));
     for (const c of cosas) { const f = fila(c, null); if (k < datos.hoy) f.classList.add("pasado"); ag.append(f); }
   }
   if (!alguno && modo === "mes") ag.append(el("div", "vacio", tr("nada_mes")));
@@ -547,6 +555,7 @@ function pintar() {
     if (d.getMonth() !== vista.getMonth()) b.classList.add("fuera");
     if (k === datos.hoy) b.classList.add("hoy");
     if (k === sel) b.classList.add("sel");
+    { const fe = festivo(k); if (fe) { b.classList.add("fest"); b.title = fe; } }
     b.append(el("span", "n", d.getDate()));
     if (num && i % 7 === 0) { const ns = el("span", "nsem", semanaISO(d)); ns.setAttribute("aria-label", tr("sem_n", semanaISO(d))); b.append(ns); }   // número de la semana en la esquina del lunes
     const p = el("span", "puntos");
@@ -581,6 +590,7 @@ function pintarDia(porDia) {
   const ds = deIso(sel);
   const fecha = tr("fecha_larga", ds);
   lista.append(el("h2", "", sel === datos.hoy ? tr("hoy_coma", fecha) : fecha[0].toUpperCase() + fecha.slice(1)));
+  { const fe = festivo(sel); if (fe) lista.append(el("div", "festivo", "🎉 " + fe)); }
   const todo = porDia[sel] || [], del = verHechos() ? todo : todo.filter(c => !c.hecho);
   if (!del.length) lista.append(el("div", "vacio", todo.length ? tr("todo_hecho") : tr("nada_dia")));
   for (const c of del) lista.append(fila(c, null));

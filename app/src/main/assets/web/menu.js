@@ -12,7 +12,7 @@
   // 10-nov (D): con la letra de Android más grande, agrandar TODO a la vez (como una lupa) en vez de solo la letra,
   // así no se descuadra. Tope 1,3 para que en móviles con letra enorme no quede la pantalla demasiado estrecha.
   // Ajustes guardados en este móvil (ver AJUSTES más abajo). Uso en las páginas: ajustes.leer("aviso"); al cambiar llega el evento «ajustes».
-  const AJ_DEF = {letra: 1, aviso: 1440, numsemana: false, verhechos: true, alfinal: true};
+  const AJ_DEF = {letra: 1, aviso: 1440, numsemana: false, verhechos: true, alfinal: true, festivos: true, festPais: "", festRegion: ""};
   const ajLeer = () => { try { return Object.assign({}, AJ_DEF, JSON.parse(localStorage.getItem("ajustes") || "{}")); } catch (e) { return Object.assign({}, AJ_DEF); } };
   const ajAvisar = k => { if (!k || k === "letra") ponerZoom(); window.dispatchEvent(new CustomEvent("ajustes", {detail: k})); };
   window.ajustes = {
@@ -265,6 +265,12 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
   background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s; }
 #acaja input.aint:checked { background: var(--acento); }
 #acaja input.aint:checked::before { transform: translateX(20px); }
+/* 29-nov (D): «Ajustes avanzados» plegado (país de los festivos) */
+#acaja details.aavanz > summary { list-style: none; cursor: pointer; margin: 16px 8px 6px; font-size: .78rem; font-weight: 800;
+  color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+#acaja details.aavanz > summary::-webkit-details-marker { display: none; }
+#acaja details.aavanz > summary::after { content: " ▸"; }
+#acaja details.aavanz[open] > summary::after { content: " ▾"; }
 #acaja button.acampo { width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; }
 #acaja .acampo em { font-style: normal; color: var(--suave); font-size: .9rem; padding-right: 18px;
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
@@ -310,6 +316,8 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
         <label class="acampo"><span>${tr("a_aviso_nuevas")}</span><select id="aaviso">${AV.map(([v, n]) => `<option value='${JSON.stringify(v)}'>${n}</option>`).join("")}</select></label>
         <label class="acampo"><span>${tr("a_numsemana")}</span><input type="checkbox" class="aint" id="anumsemana"></label>
         <label class="acampo"><span>${tr("a_verhechos")}</span><input type="checkbox" class="aint" id="averhechos"></label>
+        <label class="acampo"><span>${tr("a_festivos")}</span><input type="checkbox" class="aint" id="afest"></label>
+        <label class="acampo" id="afestregl"><span>${tr("a_fest_region")}</span><select id="afestreg"></select></label>
         <label class="acampo aapp"><span>${tr("a_horadia")}</span><select id="ahoradia">${HORAS(5, 12).map(h => `<option>${h}</option>`).join("")}</select></label>
         <label class="acampo aapp"><span>${tr("a_resumen")}</span><select id="aresumen"><option value="no">${tr("a_no")}</option>${HORAS(6, 11).map(h => `<option>${h}</option>`).join("")}</select></label>
       </div>
@@ -331,6 +339,11 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
           <p class="anota">${tr("a_carpeta_nota", carpDef)}</p>
           <button type="button" class="acampo aboton" id="acopiadef"><span>${tr("a_carpeta_def")}</span><em></em></button></div>
       </div>
+      <details class="aavanz acal"><summary>${tr("a_avanzados")}</summary>
+        <div class="agrupo">
+          <label class="acampo"><span>${tr("a_fest_pais")}</span><select id="afestpais"></select></label>
+          <p class="anota">${tr("a_fest_nota")}</p>
+        </div></details>
       <h3>${tr("a_ayuda")}</h3>
       <div class="agrupo">
         <button type="button" class="acampo aboton" id="aguia"><span>${tr("a_guia")}</span><em></em></button>
@@ -343,6 +356,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
         <div class="acampo"><span>${tr("a_licencia")}</span><em>GPL-3.0</em></div>
         <a class="acampo aboton" href="https://github.com/De098/nata-recordatorios"><span>${tr("a_codigo")}</span><em>GitHub</em></a>
         <div class="acampo"><span>${tr("a_letra_f")}</span><em>Nunito (OFL)</em></div>
+        <div class="acampo"><span>${tr("a_fest_datos")}</span><em>date-holidays (CC BY-SA 4.0)</em></div>
       </div>
       <p class="anota aapp" style="margin: 6px 8px 0">${tr("a_act_nota")}</p></div>`;
     document.body.append(f);
@@ -393,6 +407,11 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     f.querySelector("#aaviso").onchange = ev => window.ajustes.poner("aviso", JSON.parse(ev.target.value));
     f.querySelector("#anumsemana").onchange = ev => window.ajustes.poner("numsemana", ev.target.checked);
     f.querySelector("#averhechos").onchange = ev => window.ajustes.poner("verhechos", ev.target.checked);
+    // 29-nov (D): festivos. Cambiar de país vuelve a la región automática de ese país
+    f.querySelector("#afest").onchange = ev => { window.ajustes.poner("festivos", ev.target.checked); aPintar(); };
+    f.querySelector("#afestreg").onchange = ev => window.ajustes.poner("festRegion", ev.target.value);
+    f.querySelector("#afestpais").onchange = ev => { window.ajustes.poner("festRegion", ""); window.ajustes.poner("festPais", ev.target.value); aPintar(); };
+    window.addEventListener("festivos", aPintar);   // la lista de países llega un poco después
     f.querySelector("#aalfinal").onchange = ev => window.ajustes.poner("alfinal", ev.target.checked);
     // 11-nov (D): contraseña de los candados (la hace la página de Notas). Desde el calendario se pasa a Notas con un
     // aviso en localStorage (en la app son dos vistas ya cargadas: Notas lo recoge con el evento «storage», como la guía)
@@ -425,11 +444,31 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     f.querySelector("#anumsemana").checked = !!a.numsemana;
     f.querySelector("#averhechos").checked = a.verhechos !== false;
     f.querySelector("#aalfinal").checked = a.alfinal !== false;
+    pintarFestivos(f, a);
     const app = window.Recordatorios;
     if (app && app.ajusteNat) try {
       f.querySelector("#ahoradia").value = app.ajusteNat("horaDia") || "07:00";
       f.querySelector("#aresumen").value = app.ajusteNat("resumen") === "no" ? "no" : (app.ajusteNat("horaResumen") || "08:00");
     } catch (e) {}
+  }
+  // 29-nov (D): región a la vista; país en «Ajustes avanzados». Las opciones salen de festivos.js
+  function pintarFestivos(f, a) {
+    const F = window.festivos, opc = (sel, pares, v) => {
+      sel.replaceChildren(...pares.map(([c, n]) => { const o = document.createElement("option"); o.value = c; o.textContent = n; return o; }));
+      sel.value = v;
+    };
+    f.querySelector("#afest").checked = a.festivos !== false;
+    const regl = f.querySelector("#afestregl");
+    if (!F || !F.listo()) { regl.hidden = true; return; }
+    const auto = F.paisAuto(), p = F.pais();
+    opc(f.querySelector("#afestpais"), [["", tr("a_fest_auto", F.nombrePais(auto))], ...F.paises()], a.festPais && a.festPais !== "" ? p : "");
+    const regs = F.regiones(p), ra = F.regionAuto(p);
+    regl.hidden = a.festivos === false || !regs.length;
+    if (regs.length) {
+      const nomRa = (regs.find(x => x[0] === ra) || [, tr("a_fest_nac")])[1];
+      opc(f.querySelector("#afestreg"), [["", tr("a_fest_auto", nomRa)], ["-", tr("a_fest_nac")], ...regs],
+        regs.some(x => x[0] === a.festRegion) || a.festRegion === "-" ? a.festRegion : "");
+    }
   }
   let verGuia = null;   // la pone montar(): enseña la guía aunque se marcara «No volver a mostrar»
   const aAbierto = () => { const f = document.getElementById("afondo"); return !!f && !f.hidden; };
