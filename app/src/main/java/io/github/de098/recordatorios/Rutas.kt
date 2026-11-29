@@ -41,6 +41,11 @@ object Rutas {
                 metodo == "POST" && path == "/cal/anadir" -> { texto = Calendario.guardar(cuerpo, nuevo = true); tipo = TEXTO; cambia = true }
                 metodo == "POST" && path == "/cal/editar" -> { texto = Calendario.guardar(cuerpo); tipo = TEXTO; cambia = true }
                 metodo == "POST" && path == "/cal/borrar" -> { texto = Calendario.borrar(cuerpo); tipo = TEXTO; cambia = true }
+                // 29-nov (D): papelera (Ajustes)
+                metodo == "GET" && path == "/cal/papelera" -> texto = Nucleo.papeleraLista().toString()
+                metodo == "POST" && path == "/cal/restaurar" -> { texto = Calendario.restaurar(cuerpo); tipo = TEXTO; cambia = true }
+                metodo == "POST" && path == "/cal/eliminar" -> { texto = Calendario.eliminar(cuerpo); tipo = TEXTO }
+                metodo == "POST" && path == "/cal/vaciar" -> { texto = Calendario.vaciar(); tipo = TEXTO }
                 else -> { estado = 404; tipo = TEXTO; texto = "no" }
             }
         } catch (e: Exception) {

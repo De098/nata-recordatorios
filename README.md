@@ -11,6 +11,8 @@ se instala y se actualiza sola: pulsa el segundo botón desde el móvil o añade
 
 - **Calendario**: tareas que avisan hasta «Hecho», citas con avisos previos, repeticiones, días salteados, colores,
   cumpleaños, buscador, importantes en MAYÚSCULAS.
+- **Racha** en las tareas diarias («🔥 N días seguidos»), **Enviar** una tarea o cita como `.ics` y **papelera** de 30 días
+  (Ajustes).
 - **Avisos**: alarmas exactas locales, con botón «✔ Hecho»; se reprograman al encender el móvil.
 - **Notas** con colores, fijadas y candado (cifrado en el móvil: PBKDF2-HMAC-SHA512 + TweetNaCl secretbox).
 - **Widgets**: Próximos, Mes, Mes con lo apuntado y Apuntar/Nota.

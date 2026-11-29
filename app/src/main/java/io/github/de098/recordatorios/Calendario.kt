@@ -184,9 +184,14 @@ object Calendario {
             if (!N.quitarVez(item, dia, modo)) return N.s(R.string.cal_borrado, item.texto)
             return N.s(if (modo == "esta") R.string.cal_borrada_vez else R.string.cal_borradas_sig, item.texto)
         }
-        N.borrarItem(item)
-        return N.s(R.string.cal_borrado, item.texto)
+        N.aPapelera(item)   // 29-nov (D): 30 días en la papelera (Ajustes) antes de irse del todo
+        return N.s(R.string.cal_a_papelera, item.texto)
     }
+
+    /** 29-nov (D): Ajustes → Papelera. */
+    fun restaurar(id: String): String = N.restaurar(id.trim())?.let { N.s(R.string.cal_recuperado, it) } ?: N.s(R.string.cal_err_yano)
+    fun eliminar(id: String): String { N.eliminarDePapelera(id.trim()); return "ok" }
+    fun vaciar(): String { N.vaciarPapelera(); return "ok" }
 
     /** Marca como hecha la tarea «id__AAAAMMDDTHHMM». */
     fun marcar(clave: String): String {

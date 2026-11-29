@@ -314,4 +314,7 @@
     <!-- 29-nov (D): «Enviar» una tarea o cita -->
     <string name="enviar_titulo">Senden an …</string>
     <string name="err_enviar">Konnte nicht gesendet werden</string>
+    <!-- 29-nov (D): papelera -->
+    <string name="cal_a_papelera">🗑 In den Papierkorb: %1$s</string>
+    <string name="cal_recuperado">↩ Wiederhergestellt: %1$s</string>
 </resources>

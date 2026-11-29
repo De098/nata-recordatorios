@@ -869,7 +869,7 @@ $("eborrar").onclick = async () => {
     mandar("/cal/borrar", JSON.stringify({id: c.id, modo, fecha: c.d}));
     return;
   }
-  if (!(await confirmarBorrar(c.t, que))) return;   // ventana en el centro (menu.js)
+  if (!(await confirmarBorrar(c.t, que, window.Recordatorios ? tr("b_papelera") : ""))) return;   // ventana en el centro (menu.js); 29-nov: va a la papelera
   if (editando !== c) return;   // se cerró el formulario mientras tanto
   mandar("/cal/borrar", c.id);
 };

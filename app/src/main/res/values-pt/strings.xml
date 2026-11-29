@@ -322,4 +322,7 @@
     <!-- 29-nov (D): «Enviar» una tarea o cita -->
     <string name="enviar_titulo">Enviar para…</string>
     <string name="err_enviar">Não foi possível enviar</string>
+    <!-- 29-nov (D): papelera -->
+    <string name="cal_a_papelera">🗑 Para o lixo: %1$s</string>
+    <string name="cal_recuperado">↩ Recuperado: %1$s</string>
 </resources>

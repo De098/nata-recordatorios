@@ -77,6 +77,8 @@ const TEXTOS = {
     a_carpeta_nota: "Por defecto la app crea y usa {0} ella sola. Si quieres otra carpeta, elígela aquí: funciona igual (mismas copias, mismo orden) y, al darle permiso, también puede borrar las copias viejas aunque reinstales.",
     a_carpeta_def: "Usar la carpeta por defecto", carpeta_def: "{0}",
     a_ayuda: "Ayuda", a_guia: "Volver a ver la guía",
+    a_papelera: "Papelera", a_pap_nota: "Lo que borras entero se guarda aquí 30 días; después se va solo.", pap_vacia: "No hay nada.", pap_quedan: n => n === 1 ? "Se borra mañana" : `Se borra en ${n} días`,   // 29-nov (D): papelera
+    pap_recuperar: "Recuperar", pap_eliminar: "Borrar para siempre", pap_vaciar: "Vaciar papelera", pap_vaciar_que: "Todo lo de la papelera", b_papelera: "Irá a la papelera: puedes recuperarlo durante 30 días desde Ajustes.",
     a_acerca: "Acerca de", a_ver_web: "Versión web", a_ver: "Versión {0}",
     a_acerca_txt: "Calendario y notas privadas. Sin anuncios ni rastreo: tus datos se quedan en tu móvil.",
     a_buscar_act: "Buscar actualizaciones", a_tienes: "Tienes la {0}", a_licencia: "Licencia", a_codigo: "Código", a_letra_f: "Letra",
@@ -202,6 +204,8 @@ const TEXTOS = {
     a_carpeta_nota: "By default the app creates and uses {0} on its own. If you'd rather use another folder, pick it here: it works the same way (same backups, same order) and, once you grant access, it can also delete old backups, even after a reinstall.",
     a_carpeta_def: "Use the default folder", carpeta_def: "{0}",
     a_ayuda: "Help", a_guia: "Show the guide again",
+    a_papelera: "Bin", a_pap_nota: "Whatever you delete entirely stays here for 30 days, then goes by itself.", pap_vacia: "Nothing here.", pap_quedan: n => n === 1 ? "Deleted tomorrow" : `Deleted in ${n} days`,   // 29-nov (D): papelera
+    pap_recuperar: "Restore", pap_eliminar: "Delete forever", pap_vaciar: "Empty bin", pap_vaciar_que: "Everything in the bin", b_papelera: "It goes to the bin: you can restore it for 30 days from Settings.",
     a_acerca: "About", a_ver_web: "Web version", a_ver: "Version {0}",
     a_acerca_txt: "Calendar and private notes. No ads, no tracking: your data stays on your phone.",
     a_buscar_act: "Check for updates", a_tienes: "You have {0}", a_licencia: "Licence", a_codigo: "Source code", a_letra_f: "Font",
@@ -323,6 +327,8 @@ const TEXTOS = {
     a_carpeta_nota: "Par défaut, l’appli crée et utilise {0} toute seule. Si vous préférez un autre dossier, choisissez-le ici : cela fonctionne pareil (mêmes sauvegardes, même ordre) et, une fois l’accès accordé, l’appli peut aussi supprimer les anciennes sauvegardes, même après une réinstallation.",
     a_carpeta_def: "Utiliser le dossier par défaut", carpeta_def: "{0}",
     a_ayuda: "Aide", a_guia: "Revoir le guide",
+    a_papelera: "Corbeille", a_pap_nota: "Ce que vous supprimez entièrement reste ici 30 jours, puis s’en va tout seul.", pap_vacia: "Rien ici.", pap_quedan: n => n === 1 ? "Supprimé demain" : `Supprimé dans ${n} jours`,   // 29-nov (D): papelera
+    pap_recuperar: "Restaurer", pap_eliminar: "Supprimer définitivement", pap_vaciar: "Vider la corbeille", pap_vaciar_que: "Tout le contenu de la corbeille", b_papelera: "Va à la corbeille : vous pourrez le restaurer pendant 30 jours depuis Réglages.",
     a_acerca: "À propos", a_ver_web: "Version web", a_ver: "Version {0}",
     a_acerca_txt: "Calendrier et notes privées. Sans pub, sans pistage : vos données restent sur votre téléphone.",
     a_buscar_act: "Rechercher des mises à jour", a_tienes: "Vous avez la {0}", a_licencia: "Licence", a_codigo: "Code source", a_letra_f: "Police",
@@ -445,6 +451,8 @@ const TEXTOS = {
     a_carpeta_nota: "Per defecte, l’app crea i fa servir {0} pel seu compte. Si prefereixes una altra carpeta, tria-la aquí: funciona igual (mateixes còpies, mateix ordre) i, un cop li donis accés, també pot esborrar les còpies antigues, fins i tot després de reinstal·lar.",
     a_carpeta_def: "Fes servir la carpeta per defecte", carpeta_def: "{0}",
     a_ayuda: "Ajuda", a_guia: "Torna a mostrar la guia",
+    a_papelera: "Paperera", a_pap_nota: "El que esborres del tot es guarda aquí 30 dies; després se’n va sol.", pap_vacia: "No hi ha res.", pap_quedan: n => n === 1 ? "S’esborra demà" : `S’esborra d’aquí a ${n} dies`,   // 29-nov (D): papelera
+    pap_recuperar: "Recupera", pap_eliminar: "Esborra per sempre", pap_vaciar: "Buida la paperera", pap_vaciar_que: "Tot el que hi ha a la paperera", b_papelera: "Anirà a la paperera: el pots recuperar durant 30 dies des de Configuració.",
     a_acerca: "Quant a", a_ver_web: "Versió web", a_ver: "Versió {0}",
     a_acerca_txt: "Calendari i notes privades. Sense anuncis ni seguiment: les dades es queden al mòbil.",
     a_buscar_act: "Cerca actualitzacions", a_tienes: "Tens la {0}", a_licencia: "Llicència", a_codigo: "Codi font", a_letra_f: "Lletra",
@@ -567,6 +575,8 @@ const TEXTOS = {
     a_carpeta_nota: "Standardmäßig legt die App {0} selbst an und nutzt ihn. Wenn du einen anderen Ordner möchtest, wähle ihn hier: Es funktioniert genauso (gleiche Sicherungen, gleiche Reihenfolge) und mit deiner Erlaubnis kann die App alte Sicherungen auch löschen – selbst nach einer Neuinstallation.",
     a_carpeta_def: "Standardordner verwenden", carpeta_def: "{0}",
     a_ayuda: "Hilfe", a_guia: "Anleitung erneut zeigen",
+    a_papelera: "Papierkorb", a_pap_nota: "Was du ganz löschst, bleibt hier 30 Tage und verschwindet dann von selbst.", pap_vacia: "Hier ist nichts.", pap_quedan: n => n === 1 ? "Wird morgen gelöscht" : `Wird in ${n} Tagen gelöscht`,   // 29-nov (D): papelera
+    pap_recuperar: "Wiederherstellen", pap_eliminar: "Endgültig löschen", pap_vaciar: "Papierkorb leeren", pap_vaciar_que: "Alles im Papierkorb", b_papelera: "Kommt in den Papierkorb: 30 Tage lang in den Einstellungen wiederherstellbar.",
     a_acerca: "Über die App", a_ver_web: "Web-Version", a_ver: "Version {0}",
     a_acerca_txt: "Kalender und private Notizen. Keine Werbung, kein Tracking: Deine Daten bleiben auf deinem Handy.",
     a_buscar_act: "Nach Updates suchen", a_tienes: "Du hast {0}", a_licencia: "Lizenz", a_codigo: "Quellcode", a_letra_f: "Schrift",
@@ -689,6 +699,8 @@ const TEXTOS = {
     a_carpeta_nota: "Di base l’app crea e usa {0} da sola. Se preferisci un’altra cartella, sceglila qui: funziona allo stesso modo (stessi backup, stesso ordine) e, una volta dato l’accesso, può anche eliminare i backup vecchi, perfino dopo una reinstallazione.",
     a_carpeta_def: "Usa la cartella predefinita", carpeta_def: "{0}",
     a_ayuda: "Aiuto", a_guia: "Rivedi la guida",
+    a_papelera: "Cestino", a_pap_nota: "Quello che elimini del tutto resta qui 30 giorni, poi se ne va da solo.", pap_vacia: "Non c’è niente.", pap_quedan: n => n === 1 ? "Si elimina domani" : `Si elimina tra ${n} giorni`,   // 29-nov (D): papelera
+    pap_recuperar: "Ripristina", pap_eliminar: "Elimina per sempre", pap_vaciar: "Svuota il cestino", pap_vaciar_que: "Tutto il contenuto del cestino", b_papelera: "Va nel cestino: puoi ripristinarlo per 30 giorni da Impostazioni.",
     a_acerca: "Informazioni", a_ver_web: "Versione web", a_ver: "Versione {0}",
     a_acerca_txt: "Calendario e note private. Niente pubblicità né tracciamento: i tuoi dati restano sul telefono.",
     a_buscar_act: "Cerca aggiornamenti", a_tienes: "Hai la {0}", a_licencia: "Licenza", a_codigo: "Codice sorgente", a_letra_f: "Carattere",
@@ -811,6 +823,8 @@ const TEXTOS = {
     a_carpeta_nota: "Por omissão, a app cria e usa {0} sozinha. Se preferir outra pasta, escolha-a aqui: funciona da mesma forma (mesmas cópias, mesma ordem) e, depois de dar acesso, também pode apagar cópias antigas, mesmo depois de reinstalar.",
     a_carpeta_def: "Usar a pasta predefinida", carpeta_def: "{0}",
     a_ayuda: "Ajuda", a_guia: "Ver o guia outra vez",
+    a_papelera: "Lixo", a_pap_nota: "O que eliminas por completo fica aqui 30 dias; depois desaparece sozinho.", pap_vacia: "Não há nada.", pap_quedan: n => n === 1 ? "É eliminado amanhã" : `É eliminado daqui a ${n} dias`,   // 29-nov (D): papelera
+    pap_recuperar: "Recuperar", pap_eliminar: "Eliminar para sempre", pap_vaciar: "Esvaziar o lixo", pap_vaciar_que: "Tudo o que está no lixo", b_papelera: "Vai para o lixo: podes recuperá-lo durante 30 dias nas Definições.",
     a_acerca: "Sobre", a_ver_web: "Versão web", a_ver: "Versão {0}",
     a_acerca_txt: "Calendário e notas privadas. Sem anúncios nem rastreio: os seus dados ficam no telemóvel.",
     a_buscar_act: "Procurar atualizações", a_tienes: "Tem a {0}", a_licencia: "Licença", a_codigo: "Código-fonte", a_letra_f: "Tipo de letra",

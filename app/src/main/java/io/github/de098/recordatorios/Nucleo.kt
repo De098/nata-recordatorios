@@ -286,6 +286,73 @@ object Nucleo {
         hechos.listFiles()?.forEach { f -> if (f.name.startsWith(it.id + "__")) f.delete() }
     }
 
+    // ---------------------------------------------------------------- papelera (29-nov, D)
+    // Lo que se borra entero va a papelera/ (el mismo .json con «borrado») y se quita solo a los 30 días.
+    // Sus «hechos» se dejan donde estaban: al recuperarlo vuelve con su historial (y su racha).
+
+    const val DIAS_PAPELERA = 30L
+    private val papelera get() = File(base, "papelera")
+
+    fun aPapelera(it: Item) {
+        val f = File(items, "${it.id}.json")
+        try {
+            val j = JSONObject(f.readText()).put("borrado", LocalDateTime.now().format(ISO_MIN))
+            papelera.mkdirs()
+            escribir(File(papelera, "${it.id}.json"), j.toString(1))
+            f.delete()
+        } catch (_: Exception) { borrarItem(it) }
+        limpiarPapelera()
+    }
+
+    private fun borradoEl(j: JSONObject): LocalDateTime =
+        try { LocalDateTime.parse(j.getString("borrado")) } catch (_: Exception) { LocalDateTime.now() }
+
+    /** Quita del todo lo que lleva más de 30 días en la papelera. */
+    fun limpiarPapelera() {
+        val tope = LocalDateTime.now().minusDays(DIAS_PAPELERA)
+        for (f in papelera.listFiles() ?: return) {
+            if (!f.name.endsWith(".json")) continue
+            val j = try { JSONObject(f.readText()) } catch (_: Exception) { null }
+            if (j == null || borradoEl(j) < tope) eliminarDePapelera(f.name.removeSuffix(".json"))
+        }
+    }
+
+    /** Lo que hay en la papelera, lo último borrado arriba: [{id, t, tipo, cumple, quedan (días), rep}]. */
+    fun papeleraLista(): JSONArray {
+        limpiarPapelera()
+        val ahora = LocalDateTime.now()
+        val l = mutableListOf<Pair<LocalDateTime, JSONObject>>()
+        for (f in papelera.listFiles() ?: emptyArray()) {
+            if (!f.name.endsWith(".json")) continue
+            val j = try { JSONObject(f.readText()) } catch (_: Exception) { continue }
+            val b = borradoEl(j)
+            val quedan = maxOf(1L, DIAS_PAPELERA - Duration.between(b, ahora).toDays())
+            val cumple = j.optBoolean("cumple")
+            l += b to JSONObject().put("id", j.optString("id")).put("t", txt(j, "texto")).put("tipo", if (cumple) "cumple" else j.optString("tipo", "tarea"))
+                .put("quedan", quedan).put("rep", j.optString("repetir", "no") != "no")
+        }
+        return JSONArray(l.sortedByDescending { it.first }.map { it.second })
+    }
+
+    /** Vuelve a items/ tal como estaba. Devuelve su texto, o null si ya no está. */
+    fun restaurar(id: String): String? {
+        if (!Regex("[0-9a-f]{6,32}").matches(id)) return null
+        val f = File(papelera, "$id.json")
+        val j = try { JSONObject(f.readText()) } catch (_: Exception) { return null }
+        j.remove("borrado")
+        escribir(File(items, "$id.json"), j.toString(1))
+        f.delete()
+        return txt(j, "texto")
+    }
+
+    fun eliminarDePapelera(id: String) {
+        if (!Regex("[0-9a-f]{6,32}").matches(id)) return
+        File(papelera, "$id.json").delete()
+        if (!existe(id)) hechos.listFiles()?.forEach { f -> if (f.name.startsWith(id + "__")) f.delete() }
+    }
+
+    fun vaciarPapelera() { for (f in papelera.listFiles() ?: emptyArray()) eliminarDePapelera(f.name.removeSuffix(".json")) }
+
     /**
      * Algo que se repite: quita solo la vez del día `dia` (modo "esta") o esa y todas las siguientes ("siguientes").
      * Si "siguientes" empieza en la primera vez, se borra todo. Devuelve false si no queda nada.
@@ -294,7 +361,7 @@ object Nucleo {
         val f = File(items, "${it.id}.json")
         val j = JSONObject(f.readText())
         if (modo == "siguientes") {
-            if (!dia.isAfter(it.inicio.toLocalDate())) { borrarItem(it); return false }
+            if (!dia.isAfter(it.inicio.toLocalDate())) { aPapelera(it); return false }   // 29-nov: a la papelera
             val hasta = dia.minusDays(1).toString()
             j.put("hasta", hasta)
             val nuevos = JSONArray()

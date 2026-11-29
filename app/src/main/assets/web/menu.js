@@ -294,6 +294,18 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
 #acaja div.acampo em { background: none; padding-right: 0; }
 #acaja .aacerca > .acampo { border-radius: 0; }
 #acaja .apie { margin: 14px 8px 0; text-align: center; font-size: .78rem; color: var(--suave); }
+/* 29-nov (D): papelera */
+#acaja .apapnota { padding: 12px 0 4px; }
+#acaja .apapvacia { padding: 4px 0 12px; }
+#acaja .apap { cursor: default; gap: 8px; padding: 6px 0; }
+#acaja .apaptxt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#acaja .apaptxt b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#acaja .apaptxt small { color: var(--suave); font-size: .8rem; }
+#acaja .apaprec { flex: none; min-height: 40px; padding: 0 12px; border: 2px solid var(--acento); border-radius: 10px;
+  background: none; color: var(--acento); font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer; }
+#acaja .apapdel { flex: none; width: 40px; height: 40px; padding: 8px; border: 0; background: none; color: var(--rojo); cursor: pointer; }
+#acaja .apapdel svg { width: 100%; height: 100%; }
+#acaja #apaplista + .acampo { border-top: 1px solid var(--linea); }
 @media (prefers-reduced-motion: reduce) { #afondo, #acaja, #acaja input.aint, #acaja input.aint::before { transition: none; } }`;
 
   function aCaja() {
@@ -349,6 +361,12 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
         <div class="acampo col" id="acumplesc"><button type="button" class="acampo aboton" id="acumples"><span>${tr("a_cc")}</span><em></em></button>
           <p class="anota">${tr("a_cc_nota")}</p></div>
       </div>
+      <h3 class="acal" id="apaph">${tr("a_papelera")}</h3>
+      <div class="agrupo acal" id="apapg">
+        <p class="anota apapnota">${tr("a_pap_nota")}</p>
+        <div id="apaplista"></div>
+        <button type="button" class="acampo aboton" id="apapvaciar"><span>${tr("pap_vaciar")}</span><em></em></button>
+      </div>
       <details class="aavanz acal"><summary>${tr("a_avanzados")}</summary>
         <div class="agrupo">
           <label class="acampo"><span>${tr("a_fest_pais")}</span><select id="afestpais"></select></label>
@@ -395,6 +413,13 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     // 29-nov: traer los cumpleaños de los contactos (solo en la app; pide el permiso al pulsar)
     f.querySelector("#acumplesc").hidden = !(app && app.cumplesContactos);
     f.querySelector("#acumples").onclick = () => { try { app.cumplesContactos(); } catch (e) {} };
+    // 29-nov (D): papelera (solo en la app)
+    f.querySelector("#apaph").hidden = f.querySelector("#apapg").hidden = !hayCal || !(app && app.pedir);
+    f.querySelector("#apapvaciar").onclick = async () => {
+      if (!(await window.confirmarBorrar("", tr("pap_vaciar_que")))) return;
+      try { await fetch("/cal/vaciar", {method: "POST", body: ""}); } catch (e) {}
+      pintarPapelera();
+    };
     if (hayCopia) {
       const pintaUlt = () => { try { const u = app.copiaAutoUltima(); f.querySelector("#acopiault").textContent = u ? tr("ultima", u) : tr("ninguna"); } catch (e) {} };
       try { f.querySelector("#acopia").checked = !!app.copiaAutoActiva(); } catch (e) {}
@@ -488,14 +513,45 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
   }
   let verGuia = null;   // la pone montar(): enseña la guía aunque se marcara «No volver a mostrar»
   const aAbierto = () => { const f = document.getElementById("afondo"); return !!f && !f.hidden; };
+  // 29-nov (D): lo que hay en la papelera, con «Recuperar» y «Borrar para siempre» en cada cosa
+  async function pintarPapelera() {
+    const f = document.getElementById("afondo"), caja = f && f.querySelector("#apaplista");
+    if (!caja || f.querySelector("#apapg").hidden) return;
+    let l = [];
+    try { l = await (await fetch("/cal/papelera")).json(); } catch (e) {}
+    caja.textContent = "";
+    f.querySelector("#apapvaciar").hidden = !l.length;
+    if (!l.length) { const v = document.createElement("p"); v.className = "anota apapvacia"; v.textContent = tr("pap_vacia"); caja.append(v); return; }
+    for (const c of l) {
+      const fila = document.createElement("div"); fila.className = "acampo apap";
+      const txt = document.createElement("div"); txt.className = "apaptxt";
+      const t = document.createElement("b"); t.textContent = c.t; txt.append(t);
+      const q = document.createElement("small"); q.textContent = tr("pap_quedan", c.quedan); txt.append(q);
+      const rec = document.createElement("button"); rec.type = "button"; rec.className = "apaprec"; rec.textContent = tr("pap_recuperar");
+      rec.onclick = async () => {
+        rec.disabled = true;
+        try { await fetch("/cal/restaurar", {method: "POST", body: c.id}); } catch (e) {}
+        if (typeof window.cargar === "function") window.cargar();   // el calendario, al día
+        pintarPapelera();
+      };
+      const del = document.createElement("button"); del.type = "button"; del.className = "apapdel";
+      del.innerHTML = window.ICO ? window.ICO.borrar() : "🗑"; del.title = tr("pap_eliminar"); del.setAttribute("aria-label", tr("pap_eliminar"));
+      del.onclick = async () => {
+        if (!(await window.confirmarBorrar(c.t, tr("pap_eliminar")))) return;
+        try { await fetch("/cal/eliminar", {method: "POST", body: c.id}); } catch (e) {}
+        pintarPapelera();
+      };
+      fila.append(txt, rec, del); caja.append(fila);
+    }
+  }
   function aAbrir() {
-    const f = aCaja(); aPintar();
+    const f = aCaja(); aPintar(); pintarPapelera();
     f.hidden = false; requestAnimationFrame(() => f.classList.add("si"));
   }
   function aQuitar() { const f = document.getElementById("afondo"); if (f) { f.classList.remove("si"); f.hidden = true; } }
   function aCerrar() { if (history.state && history.state.ajustes) history.back(); else aQuitar(); }
   // el gesto de atrás solo cierra Ajustes (se registra antes que los oyentes de las páginas y corta el aviso)
-  window.addEventListener("popstate", ev => { if (aAbierto()) { ev.stopImmediatePropagation(); aQuitar(); } });
+  window.addEventListener("popstate", ev => { if (aAbierto() && !bResolver && !bTragar) { ev.stopImmediatePropagation(); aQuitar(); } });   // 29-nov: con una ventana de confirmar encima, esa se cierra sola
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && aAbierto()) { ev.stopImmediatePropagation(); ev.preventDefault(); aCerrar(); } }, true);
   window.addEventListener("ajustes", aPintar);
 
@@ -702,11 +758,11 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
       f.querySelector("#bno").focus();
     });
   }
-  window.confirmarBorrar = function (nombre, que) {
+  window.confirmarBorrar = function (nombre, que, nota) {   // 29-nov: `nota` cambia «No se puede deshacer» (papelera)
     if (bResolver) return Promise.resolve(false);
     const f = bCaja();
     f.querySelector("#btit").textContent = tr("b_titulo");
-    f.querySelector(".bque2").textContent = tr("b_nodeshacer");
+    f.querySelector(".bque2").textContent = nota || tr("b_nodeshacer");
     f.querySelector(".bbotones").classList.remove("serie");
     const si = f.querySelector("#bsi"); si.textContent = tr("b_eliminar"); si.onclick = () => bCerrar(true);
     f.querySelector("#bsi2").hidden = true;
