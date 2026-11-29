@@ -157,7 +157,7 @@ img.logo { cursor: pointer; }
    para que se distinga del fondo, y detrás el mismo oscurecido con desenfoque que el menú del logo */
 :root[data-tema="oscuro"] :is(#acaja, #gcaja, #bcaja, #editar .caja, #selmes .caja, #selsem .caja, #dlg form, #menuv) {
   --fondo: #303038; --tarjeta: #3e3e48; --linea: #50505b; --sel: #3b4b62; }
-:root[data-tema="oscuro"] :is(#acaja, #editar .caja, #selmes .caja, #selsem .caja) { border: 2px solid var(--borde); border-bottom: 0;
+:root[data-tema="oscuro"] :is(#editar .caja, #selmes .caja, #selsem .caja) { border: 2px solid var(--borde); border-bottom: 0;
   box-shadow: 0 -10px 40px rgba(0,0,0,.5); }
 :root[data-tema="oscuro"] #menuv { border: 2px solid var(--borde); box-shadow: 0 10px 30px rgba(0,0,0,.55); }
 :root[data-tema="oscuro"] :is(#afondo, #editar, #selmes, #selsem, #dlg) {
@@ -228,16 +228,18 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
       + `<circle cx="24" cy="24" r="6" fill="none" stroke="${C}" stroke-width="3.2"/></svg>`;
   })();
   const CSS_AJ = `
-#afondo { position: fixed; inset: 0; z-index: 55; display: flex; align-items: flex-end; justify-content: center;
+#afondo { position: fixed; inset: 0; z-index: 55; display: flex; align-items: center; justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom)); box-sizing: border-box;
   background: rgba(0,0,0,.45); opacity: 0; transition: opacity .18s ease; }
 #afondo[hidden] { display: none; }
 #afondo.si { opacity: 1; }
-#acaja { background: var(--fondo); color: var(--texto); width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; box-sizing: border-box;
-  border-radius: 16px 16px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
-  transform: translateY(24px); transition: transform .18s ease; }
+#acaja { background: var(--fondo); color: var(--texto); width: 100%; max-width: 560px; max-height: 100%; box-sizing: border-box;
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.35);
+  transform: scale(.96); transition: transform .18s ease; }
 #afondo.si #acaja { transform: none; }
 #acaja [hidden] { display: none !important; }
-#acaja h2 { position: sticky; top: -16px; z-index: 1; background: var(--fondo); box-shadow: -20px 0 var(--fondo), 20px 0 var(--fondo); margin: -16px 4px 6px; padding: 16px 0 4px 10%; font-size: 1.15rem; font-weight: 800; border-bottom: 1px solid var(--borde); }
+#acaja h2 { flex: none; margin: 0; padding: 16px 20px 10px; font-size: 1.3rem; font-weight: 800; border-bottom: 1px solid var(--linea); }
+#acuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; }
 #acaja h3 { margin: 16px 8px 6px; font-size: .78rem; font-weight: 800; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
 #acaja .agrupo { background: var(--tarjeta); border-radius: 14px; padding: 0 14px; }
 #acaja .acampo + .acampo { border-top: 1px solid var(--linea); }
@@ -306,6 +308,13 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
 #acaja .apapdel { flex: none; width: 40px; height: 40px; padding: 8px; border: 0; background: none; color: var(--rojo); cursor: pointer; }
 #acaja .apapdel svg { width: 100%; height: 100%; }
 #acaja #apaplista + .acampo { border-top: 1px solid var(--linea); }
+/* 30-nov (D): ventana centrada: título fijo arriba, secciones con icono, botón Aceptar abajo a la derecha */
+#acaja h3, #acaja details.aavanz > summary { display: flex; align-items: center; gap: 8px; }
+#acaja .aico { width: 20px; height: 20px; flex: none; color: var(--acento); }
+#acaja .apiebtn { flex: none; display: flex; justify-content: flex-end; padding: 10px 16px 14px; border-top: 1px solid var(--linea); }
+#acaja .apiebtn button { min-height: 44px; padding: 0 26px; border: 0; border-radius: 22px; background: var(--acento); color: var(--hoy-texto);
+  font: inherit; font-weight: 700; cursor: pointer; }
+:root[data-tema="oscuro"] #acaja { border: 2px solid var(--borde); box-shadow: 0 10px 40px rgba(0,0,0,.5); }
 @media (prefers-reduced-motion: reduce) { #afondo, #acaja, #acaja input.aint, #acaja input.aint::before { transition: none; } }`;
 
   function aCaja() {
@@ -387,6 +396,37 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
         <div class="acampo"><span>${tr("a_fest_datos")}</span><em>date-holidays (CC BY-SA 4.0)</em></div>
       </div>
       <p class="anota aapp" style="margin: 6px 8px 0">${tr("a_act_nota")}</p></div>`;
+    // 30-nov (D): título fijo, cuerpo con scroll y botón Aceptar abajo a la derecha
+    { const caja = f.firstElementChild, h2 = caja.querySelector("#atit"), cuerpo = document.createElement("div"); cuerpo.id = "acuerpo";
+      while (h2.nextSibling) cuerpo.append(h2.nextSibling);
+      const pie = document.createElement("div"); pie.className = "apiebtn";
+      const ok = document.createElement("button"); ok.type = "button"; ok.id = "aacepto"; ok.textContent = tr("n_aceptar"); pie.append(ok);
+      caja.append(cuerpo, pie);
+      const T = c => `<svg class="aico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c}</svg>`;
+      const IC = {
+        aspecto: T('<path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3A9 9 0 0012 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="11" r="1"/>'),
+        cal: T('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'),
+        notas: T('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>'),
+        copia: T('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
+        ics: T('<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>'),
+        papelera: T('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
+        voz: T('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'),
+        ayuda: T('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>'),
+        acerca: T('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),
+        avanz: T('<path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/>')};
+      const cual = (t, sig) => {
+        const q = s => !!(sig && (sig.matches(s) || sig.querySelector(s)));
+        if (t.classList.contains("avoz") || q("#avoztxt, .avozres")) return IC.voz;
+        if (q("#atema")) return IC.aspecto; if (q("#aaviso")) return IC.cal; if (q("#aalfinal")) return IC.notas;
+        if (q("#acopiag, #acopia")) return IC.copia; if (q("#aicsexp")) return IC.ics; if (q("#apaplista")) return IC.papelera;
+        if (q("#aguia")) return IC.ayuda; if (q(".acab")) return IC.acerca; return IC.ayuda; };
+      for (const h of cuerpo.querySelectorAll("h3")) h.insertAdjacentHTML("afterbegin", cual(h, h.nextElementSibling));
+      for (const s of cuerpo.querySelectorAll("details.aavanz > summary")) s.insertAdjacentHTML("afterbegin", IC.avanz);
+      for (const c of cuerpo.querySelectorAll("input[type=checkbox]")) c.setAttribute("role", "switch");
+      ok.onclick = () => aCerrar();
+      let dentro = false;   // tocar fuera de la tarjeta cierra (si el gesto empezó fuera)
+      f.addEventListener("pointerdown", ev => { dentro = ev.target !== f; });
+      f.addEventListener("click", ev => { if (ev.target === f && !dentro) aCerrar(); }); }
     document.body.append(f);
     for (const e of f.querySelectorAll(".acal")) e.hidden = !hayCal;
     // buscar actualizaciones: solo abre la página de versiones; se compara a ojo con la versión que se ve aquí
@@ -578,9 +618,12 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
 #gcaja .gpie { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 #gcaja label { display: inline-flex; align-items: center; gap: 8px; font-size: .92rem; color: var(--suave); cursor: pointer;
   -webkit-user-select: none; user-select: none; }
-#gcaja input[type=checkbox] { -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; min-width: 0; min-height: 0;
-  margin: 0; padding: 0; border: 2.5px solid var(--borde); border-radius: 7px; background: var(--tarjeta); cursor: pointer; }
-#gcaja input[type=checkbox]:checked { border-color: var(--acento); background: var(--acento) ${MARCA_G} center / 85% no-repeat; }
+#gcaja input[type=checkbox] { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 46px; height: 26px; min-width: 0; min-height: 0;
+  margin: 0; padding: 0; border: 0; border-radius: 13px; background: color-mix(in srgb, var(--suave) 45%, var(--tarjeta)); cursor: pointer; transition: background .18s; }
+#gcaja input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .18s; }
+#gcaja input[type=checkbox]:checked { background: var(--acento); }
+#gcaja input[type=checkbox]:checked::after { transform: translateX(20px); }
 #gcaja label:has(input:checked) { color: var(--texto); }
 #gcaja #gvale { flex: none; min-height: 46px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--acento); color: var(--hoy-texto);
   font: inherit; font-weight: 800; cursor: pointer; }
@@ -602,7 +645,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
         <h2 id="gtit">${tr("g_titulo")}</h2>
         <p>${tr("g_texto")}</p>
         <div class="gdos"><div><img src="${R}/logo-notas.svg" alt="">${tr("m_notas")}</div><div>${RUEDA}${tr("m_ajustes")}</div></div>
-        <div class="gpie"><label><input type="checkbox" id="gnomas">${tr("g_nomas")}</label><button type="button" id="gvale">${tr("g_vale")}</button></div>
+        <div class="gpie"><label><input type="checkbox" id="gnomas" role="switch">${tr("g_nomas")}</label><button type="button" id="gvale">${tr("g_vale")}</button></div>
       </div>`;
     document.body.append(f);
     // con la letra grande (zoom en <html>) las medidas del logo llegan ya agrandadas: se deshace para colocar
@@ -826,9 +869,12 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
 label.cimp:has(> #eimp) { display: inline-flex; align-items: center; gap: 9px; align-self: flex-start; justify-self: start; width: auto;
   padding: 6px 4px; font-size: .95rem; font-weight: 700; color: var(--suave); cursor: pointer;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-label.cimp > #eimp { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; min-height: 0; padding: 0; margin: 0;
-  flex: none; border: 2.5px solid var(--rojo); border-radius: 7px; background: var(--tarjeta); cursor: pointer; }
-label.cimp > #eimp:checked { background: var(--rojo) ${MARCA} center / 85% no-repeat; }
+label.cimp > #eimp { -webkit-appearance: none; appearance: none; position: relative; width: 46px; height: 26px; min-height: 0; padding: 0; margin: 0;
+  flex: none; border: 0; border-radius: 13px; background: color-mix(in srgb, var(--suave) 45%, var(--tarjeta)); cursor: pointer; transition: background .18s; }
+label.cimp > #eimp::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .18s; }
+label.cimp > #eimp:checked { background: var(--rojo); }
+label.cimp > #eimp:checked::after { transform: translateX(20px); }
 label.cimp:has(> #eimp:checked) { color: var(--rojo); }`;
   let cssImpPuesto = false;
   window.casillaImportante = function (inp, cb, alCambiar) {

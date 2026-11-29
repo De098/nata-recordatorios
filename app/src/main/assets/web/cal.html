@@ -161,9 +161,12 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
   padding: 6px 4px; margin: -2px 0; font-size: .95rem; font-weight: 700; color: var(--suave); cursor: pointer;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 #editar label.calarma[hidden] { display: none; }
-#editar label.calarma > input { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; min-height: 0; padding: 0; margin: 0;
-  flex: none; border: 2.5px solid var(--acento); border-radius: 7px; background: var(--tarjeta); cursor: pointer; }
-#editar label.calarma > input:checked { background: var(--acento) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat; }
+#editar label.calarma > input { -webkit-appearance: none; appearance: none; position: relative; width: 46px; height: 26px; min-height: 0; padding: 0; margin: 0;
+  flex: none; border: 0; border-radius: 13px; background: color-mix(in srgb, var(--suave) 45%, var(--tarjeta)); cursor: pointer; transition: background .18s; }
+#editar label.calarma > input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .18s; }
+#editar label.calarma > input:checked { background: var(--acento); }
+#editar label.calarma > input:checked::after { transform: translateX(20px); }
 #editar label.calarma:has(> input:checked) { color: var(--acento); }
 #editar .grupo { background: var(--tarjeta); border-radius: 14px; padding: 0 14px; }
 #editar .grupo:not(:has(> :not([hidden]))) { display: none; }
@@ -390,8 +393,8 @@ html.estrecho #bvista > span:first-of-type { display: none; }
     <select id="etipo" hidden><option value="tarea" data-t="t_tarea">Tarea</option><option value="cita" data-t="t_cita">Cita</option><option value="cumple" data-t="t_cumple">Cumpleaños</option><option value="cuenta" data-t="t_cuenta">Cuenta atrás</option></select>
     <input id="etexto" autocomplete="off" data-t-placeholder="que_apuntar" placeholder="¿Qué quieres apuntar?">
     <div class="filacasillas">
-    <label class="cimp"><input type="checkbox" id="eimp"><span data-t="importante">Importante</span></label>   <!-- 10-nov (D): menu.js casillaImportante -->
-    <label class="calarma" id="ealarma-g" hidden><input type="checkbox" id="ealarma"><i class="calarma-ico"></i><span data-t="alarma">Que suene alarma</span></label>
+    <label class="cimp"><input type="checkbox" role="switch" id="eimp"><span data-t="importante">Importante</span></label>   <!-- 10-nov (D): menu.js casillaImportante -->
+    <label class="calarma" id="ealarma-g" hidden><input type="checkbox" role="switch" id="ealarma"><i class="calarma-ico"></i><span data-t="alarma">Que suene alarma</span></label>
     </div>
     <input id="enotas" autocomplete="off" data-t-placeholder="notas_op" placeholder="Notas (opcional)">
     <div class="grupo">
@@ -399,7 +402,7 @@ html.estrecho #bvista > span:first-of-type { display: none; }
       <label class="campo" id="ehora-et"><span data-t="hora">Hora</span><input id="ehora" type="time"></label>
       <label class="campo" id="enacido-et" hidden><span data-t="anio_nac">Año en que nació</span><input id="enacido" type="number" min="1900" max="2100" inputmode="numeric" data-t-placeholder="opcional" placeholder="Opcional"></label>
     </div>
-    <label class="calarma" id="econhora-g" hidden><input type="checkbox" id="econhora"><i class="calarma-ico"></i><span data-t="poner_hora">Poner hora</span></label>
+    <label class="calarma" id="econhora-g" hidden><input type="checkbox" role="switch" id="econhora"><i class="calarma-ico"></i><span data-t="poner_hora">Poner hora</span></label>
     <div class="grupo">
       <label class="campo" id="erepetir-et"><span data-t="repetir">Repetir</span><select id="erepetir"></select></label>
       <label class="campo" id="eciclo-si"><span data-t="dias_si">Días que sí</span><input id="esi" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
