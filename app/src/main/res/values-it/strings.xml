@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nombre">Promemoria</string>
+    <string name="nombre">Nata Promemoria</string>
+    <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
+    <string name="nombre_corto">Promemoria</string>
     <string name="w_desc_proximos">In arrivo: ciò che è in ritardo e ciò che viene, con ✔ Fatto</string>
     <string name="w_desc_mes">Il mese con i pallini colorati</string>
     <string name="w_desc_botones">Aggiungi e Nuova nota</string>

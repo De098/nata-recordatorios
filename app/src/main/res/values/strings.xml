@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nombre">Daybook</string>
+    <string name="nombre">Nata Reminders</string>
+    <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
+    <string name="nombre_corto">Reminders</string>
     <string name="w_desc_proximos">Upcoming: what\'s overdue and what\'s next, with ✔ Done</string>
     <string name="w_desc_mes">Month with coloured dots</string>
     <string name="w_desc_botones">Add and New note</string>

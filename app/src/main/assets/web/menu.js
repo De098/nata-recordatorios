@@ -87,8 +87,7 @@
       + `<rect x="10" y="21" width="28" height="20" rx="5" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/>`
       + `<circle cx="24" cy="29.5" r="2.6" fill="${abierto ? C : AC}"/><line x1="24" y1="31" x2="24" y2="35" stroke="${abierto ? C : AC}" stroke-width="2.6" stroke-linecap="round"/>`),
     // editor de notas
-    volver: () => ico(`<path d="M27,12 L15,24 L27,36" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`
-      + l(17, 24, 36, C, 3.4)),
+    volver: () => ico(`<path d="M37,24 H12 M23,13 L12,24 L23,35" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`),
     editar: () => ico(`<g transform="rotate(45 24 24)"><rect x="19" y="6" width="10" height="27" rx="2" fill="${AC}" stroke="${G}" stroke-width="3"/>`
       + `<path d="M19,33 L24,43 L29,33 Z" fill="#FFFFFF" stroke="${G}" stroke-width="3" stroke-linejoin="round"/>`
       + `<line x1="19" y1="12" x2="29" y2="12" stroke="${G}" stroke-width="3"/></g>`),
@@ -342,7 +341,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
         <p class="anota">${tr("a_acerca_txt")}</p>
         <button type="button" class="acampo aapp" id="aversiones"><span>${tr("a_buscar_act")}</span><em id="aver"></em></button>
         <div class="acampo"><span>${tr("a_licencia")}</span><em>GPL-3.0</em></div>
-        <a class="acampo aboton" href="https://github.com/De098/recordatorios"><span>${tr("a_codigo")}</span><em>GitHub</em></a>
+        <a class="acampo aboton" href="https://github.com/De098/nata-recordatorios"><span>${tr("a_codigo")}</span><em>GitHub</em></a>
         <div class="acampo"><span>${tr("a_letra_f")}</span><em>Nunito (OFL)</em></div>
       </div>
       <p class="anota aapp" style="margin: 6px 8px 0">${tr("a_act_nota")}</p></div>`;

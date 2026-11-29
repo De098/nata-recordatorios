@@ -116,7 +116,7 @@ class MainActivity : Activity() {
          *  La app no se conecta a nada (sigue sin permiso de internet): la persona mira allí si hay una nueva. */
         @JavascriptInterface
         fun abrirVersiones() = runOnUiThread {
-            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/De098/recordatorios/releases"))) }
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/De098/nata-recordatorios/releases"))) }
             catch (_: Exception) { aviso(getString(R.string.err_navegador)) }
         }
 

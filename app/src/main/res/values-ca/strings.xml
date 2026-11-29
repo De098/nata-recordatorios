@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nombre">Recordatoris</string>
+    <string name="nombre">Nata Recordatoris</string>
+    <!-- nombre bajo el icono del cajón de apps (corto para que no se corte) -->
+    <string name="nombre_corto">Recordatoris</string>
     <string name="w_desc_proximos">Propers: el que és pendent i el que ve, amb ✔ Fet</string>
     <string name="w_desc_mes">El mes amb punts de colors</string>
     <string name="w_desc_botones">Afegeix i Nota nova</string>
