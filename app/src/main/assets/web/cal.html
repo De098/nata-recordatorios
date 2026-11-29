@@ -181,6 +181,11 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
 #editar .botones:not(:has(> :not([hidden]))) { display: none; }
 #editar #eborrar { flex: 1; min-height: 54px; margin-top: 6px; font-size: 1.05rem; font-weight: 800;
   background: var(--tarjeta); color: var(--rojo); border: 2px solid var(--rojo); border-radius: 14px; }
+/* 29-nov (D): «Duplicar» justo debajo de «Borrar», cada uno en su línea */
+#editar .botones { flex-direction: column; }
+#editar #eduplicar { flex: 1; min-height: 54px; font-size: 1.05rem; font-weight: 800;
+  background: var(--tarjeta); color: var(--acento); border: 2px solid var(--acento); border-radius: 14px; }
+#editar.duplicando #efecha { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 8px; }
 #eavlista .campo { font-weight: 600; }
 #eavlista .campo.sin { color: var(--suave); font-weight: 400; }
 #eavlista .campo button { flex: none; width: 40px; height: 40px; min-height: 0; padding: 0; border: 0; background: none;
@@ -408,6 +413,7 @@ html.estrecho #bvista > span:first-of-type { display: none; }
     <p class="nota" id="enota"></p>
     <div class="botones">
       <button id="eborrar" data-t="borrar">Borrar</button>
+      <button id="eduplicar" data-t="duplicar" hidden>Duplicar</button>
       <button id="ecancelar" data-t="cancelar" hidden>Cancelar</button>
     </div>
   </div>
@@ -784,7 +790,7 @@ function abrirNuevo(dia) {
   $("ecada").value = String((datos.opciones || OP).cada_def);
   $("ecolor").value = ""; $("ealarma").checked = false; $("econhora").checked = false;
   $("enota").textContent = "";
-  $("eborrar").hidden = true;
+  $("eborrar").hidden = true; $("eduplicar").hidden = true; $("editar").classList.remove("duplicando");
   $("eguardar").textContent = tr("guardar");   // 29-nov (D): «Guardar» también al añadir
   verCampos();
   $("editar").hidden = false;
@@ -807,11 +813,12 @@ function abrirEditar(c) {
   $("ecolor").value = c.col || "";
   $("enota").textContent = c.rep ? tr("se_repite", c.rep) : "";
   $("eborrar").hidden = false; $("eborrar").textContent = tr("borrar");
+  $("eduplicar").hidden = !!c.cumple || c.tipo === "cumple"; $("editar").classList.remove("duplicando");   // un cumple no se duplica
   $("eguardar").textContent = tr("guardar");
   verCampos();
   $("editar").hidden = false;
 }
-function cerrarEditar() { $("editar").hidden = true; editando = null; nuevo = false; }
+function cerrarEditar() { $("editar").hidden = true; $("editar").classList.remove("duplicando"); editando = null; nuevo = false; }
 async function mandar(ruta, cuerpo) {
   try {
     const r = await fetch(conK(ruta), {method: "POST", body: cuerpo});
@@ -850,6 +857,19 @@ $("eborrar").onclick = async () => {
   if (!(await confirmarBorrar(c.t, que))) return;   // ventana en el centro (menu.js)
   if (editando !== c) return;   // se cerró el formulario mientras tanto
   mandar("/cal/borrar", c.id);
+};
+// 29-nov (D): «Duplicar» = el mismo formulario pasa a ser uno nuevo con todo igual; se elige el día de la copia
+// (se abre el selector de fecha) y «Guardar» la crea. La original no se toca.
+$("eduplicar").onclick = () => {
+  if (!editando) return;
+  editando = null; nuevo = true;
+  $("etitulo").textContent = tr("duplicar");
+  $("eborrar").hidden = true; $("eduplicar").hidden = true;
+  $("enota").textContent = tr("dup_elige");
+  $("editar").classList.add("duplicando");
+  const f = $("efecha");
+  f.scrollIntoView({block: "center"});
+  try { f.focus(); f.showPicker(); } catch (_) {}
 };
 // con otro día marcado en el calendario, «Añadir» abre ese día (como mantenerlo pulsado)
 $("bnuevo").onclick = () => abrirNuevo(modo === "cal" && sel && sel !== datos.hoy ? sel : null);
