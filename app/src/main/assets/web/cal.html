@@ -171,6 +171,16 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
 #editar .campo select { -webkit-appearance: none; appearance: none; padding-right: 18px;
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
 #editar #eavmas { color: var(--acento); font-weight: 700; }
+/* 29-nov (D): cabecera fija arriba con el título y «Guardar»; «Borrar» abajo, grande y a todo lo ancho */
+#editar .ecabecera { position: sticky; top: -16px; z-index: 2; display: flex; align-items: center; gap: 10px;
+  margin: -16px -16px 0; padding: 12px 16px 8px; background: var(--fondo); border-bottom: 1px solid var(--borde); }
+#editar .ecabecera h2 { flex: 1; min-width: 0; margin: 0; padding: 0 0 0 10%; border-bottom: 0; }
+#editar .ecabecera #eguardar { flex: none; min-height: 42px; padding: 0 22px; border-radius: 12px; font-weight: 800;
+  margin-right: max(0px, calc(10% - 22px)); }   /* 29-nov (D): la palabra «Guardar» a la misma distancia del borde que «Añadir»/«Cambiar» (10 %) */
+#editar .caja { scrollbar-gutter: stable both-edges; }   /* 29-nov: en el PC la barra de desplazamiento no descuadra «Guardar» respecto al título */
+#editar .botones:not(:has(> :not([hidden]))) { display: none; }
+#editar #eborrar { flex: 1; min-height: 54px; margin-top: 6px; font-size: 1.05rem; font-weight: 800;
+  background: var(--tarjeta); color: var(--rojo); border: 2px solid var(--rojo); border-radius: 14px; }
 #eavlista .campo { font-weight: 600; }
 #eavlista .campo.sin { color: var(--suave); font-weight: 400; }
 #eavlista .campo button { flex: none; width: 40px; height: 40px; min-height: 0; padding: 0; border: 0; background: none;
@@ -357,7 +367,8 @@ html.estrecho #bvista > span:first-of-type { display: none; }
 </div>
 <div id="editar" hidden>
   <div class="caja">
-    <h2 id="etitulo" data-t="cambiar">Cambiar</h2>
+    <!-- 29-nov (D): «Guardar» arriba junto al título; «Borrar» abajo del todo, grande -->
+    <div class="ecabecera"><h2 id="etitulo" data-t="cambiar">Cambiar</h2><button id="eguardar" data-t="guardar">Guardar</button></div>
     <!-- 9-nov (D): formulario al estilo del calendario de Xiaomi -->
     <div class="tipos" id="etipos">
       <button type="button" data-tipo="tarea"><i></i><span data-t="t_tarea">Tarea</span></button>
@@ -398,7 +409,6 @@ html.estrecho #bvista > span:first-of-type { display: none; }
     <div class="botones">
       <button id="eborrar" data-t="borrar">Borrar</button>
       <button id="ecancelar" data-t="cancelar" hidden>Cancelar</button>
-      <button id="eguardar" data-t="guardar">Guardar</button>
     </div>
   </div>
 </div>
@@ -775,7 +785,7 @@ function abrirNuevo(dia) {
   $("ecolor").value = ""; $("ealarma").checked = false; $("econhora").checked = false;
   $("enota").textContent = "";
   $("eborrar").hidden = true;
-  $("eguardar").textContent = tr("anadir");
+  $("eguardar").textContent = tr("guardar");   // 29-nov (D): «Guardar» también al añadir
   verCampos();
   $("editar").hidden = false;
   setTimeout(() => $("etexto").focus(), 50);
@@ -934,6 +944,12 @@ $("blupa").onclick = () => {
   if ($("buscar").hidden) { $("buscar").hidden = false; $("bq").focus(); }
   else { $("buscar").hidden = true; $("bq").value = ""; $("bq").blur(); $("bresultados").replaceChildren(); }
 };
+// 29-nov (D): tocar fuera del buscador lo cierra si la caja está vacía (con algo escrito se queda)
+document.addEventListener("click", ev => {
+  if ($("buscar").hidden || $("bq").value.trim()) return;
+  if (ev.target.closest("#buscar, #blupa")) return;
+  $("buscar").hidden = true; $("bq").blur(); $("bresultados").replaceChildren();
+});
 // deslizar el dedo: calendario y agendas (mes/semana siguiente o anterior). Ver deslizar() más abajo.
 deslizar($("mes"), [$("mes")], paso => mover(paso));
 deslizar($("agenda"), [$("agenda")], paso => mover(paso));

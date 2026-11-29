@@ -24,7 +24,7 @@ import java.time.format.DateTimeFormatter
  */
 object CopiaAuto {
     private const val PREFS = "copiaauto"
-    /** Nombre histórico de la carpeta (instalaciones antiguas y migración desde Descargas). */
+    /** Nombre histórico de la carpeta (instalaciones antiguas). */
     private const val CARPETA_HISTORICA = "Recordatorios"
     /** Documents/Recordatorios: los archivos que no son foto, música ni vídeo van por la colección general de MediaStore. */
     private val ARCHIVOS: Uri get() = MediaStore.Files.getContentUri("external")
@@ -102,7 +102,6 @@ object CopiaAuto {
     @Synchronized
     fun preparar(c: Context) {
         val ctx = c.applicationContext
-        try { migrarDeDescargas(ctx) } catch (_: Exception) {}
         if (!activa(ctx) || carpeta(ctx) != null) return
         val p = prefs(ctx)
         val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOCUMENTS), carpetaDefecto(ctx))
@@ -123,45 +122,6 @@ object CopiaAuto {
             }
         } catch (_: Exception) { return }
         p.edit().putBoolean("carpetaCreada", true).apply()
-    }
-
-    /**
-     * Las primeras versiones guardaban en Descargas/Recordatorios: se pasan a Documentos/Recordatorios (una sola vez) y se
-     * quita la carpeta vieja. Android solo deja mover los archivos que creó esta instalación; si hay otros (de una
-     * instalación anterior) la carpeta vieja se queda.
-     */
-    private fun migrarDeDescargas(ctx: Context) {
-        val p = prefs(ctx)
-        if (p.getBoolean("migradoDocumentos", false)) return
-        val r = ctx.contentResolver
-        val viejos = mutableListOf<Pair<Long, String>>()
-        r.query(ARCHIVOS, arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME),
-            "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("Download/$CARPETA_HISTORICA/%"), null)?.use { q ->
-            while (q.moveToNext()) viejos += q.getLong(0) to (q.getString(1) ?: "")
-        }
-        for ((id, nombre) in viejos) {
-            val uri = android.content.ContentUris.withAppendedId(ARCHIVOS, id)
-            try {   // mover de verdad (no copiar): se cambia la carpeta del archivo
-                r.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.RELATIVE_PATH, "Documents/${carpetaDefecto(ctx)}") }, null, null)
-                continue
-            } catch (_: Exception) {}
-            try {   // si no se deja mover: copiar a Documentos y borrar el de Descargas
-                val v = ContentValues().apply {
-                    put(MediaStore.MediaColumns.DISPLAY_NAME, nombre)
-                    put(MediaStore.MediaColumns.MIME_TYPE, if (nombre.endsWith(".txt")) "text/plain" else "application/json")
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, "Documents/${carpetaDefecto(ctx)}")
-                }
-                val nuevo = r.insert(ARCHIVOS, v) ?: continue
-                r.openInputStream(uri)!!.use { entrada -> r.openOutputStream(nuevo, "wt")!!.use { salida -> entrada.copyTo(salida) } }
-                r.delete(uri, null, null)
-            } catch (_: Exception) {}
-        }
-        // la carpeta vieja, si ya está vacía
-        try {
-            val dir = java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), CARPETA_HISTORICA)
-            if (dir.isDirectory && dir.list()?.isEmpty() == true) dir.delete()
-        } catch (_: Exception) {}
-        p.edit().putBoolean("migradoDocumentos", true).apply()
     }
 
     /** Vuelve a la carpeta por defecto (Documentos/Recordatorios, automática) y hace una copia ya. */
