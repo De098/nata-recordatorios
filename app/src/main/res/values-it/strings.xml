@@ -288,4 +288,16 @@
         <item></item>
         <item></item>
     </string-array>
+    <string name="ics_guardado">Calendario salvato (.ics)</string>
+    <string name="err_ics_guardar">Impossibile salvare il calendario</string>
+    <string name="ics_nada">Quel calendario non aveva niente da importare</string>
+    <string name="ics_traido">Importato dal calendario: %1$s</string>
+    <plurals name="ics_saltadas">
+        <item quantity="one">. %1$d elemento passato non è stato importato</item>
+        <item quantity="other">. %1$d elementi passati non sono stati importati</item>
+    </plurals>
+    <plurals name="ics_raras">
+        <item quantity="one">. %1$d si ripeteva in un modo che l\'app non ha: importato una volta sola</item>
+        <item quantity="other">. %1$d si ripetevano in un modo che l\'app non ha: importati una volta sola</item>
+    </plurals>
 </resources>

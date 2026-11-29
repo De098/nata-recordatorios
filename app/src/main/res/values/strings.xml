@@ -280,4 +280,16 @@
         <item>rd</item>
         <item>th</item>
     </string-array>
+    <string name="ics_guardado">Calendar saved (.ics)</string>
+    <string name="err_ics_guardar">Couldn\'t save the calendar</string>
+    <string name="ics_nada">That calendar had nothing to bring in</string>
+    <string name="ics_traido">Brought in from the calendar: %1$s</string>
+    <plurals name="ics_saltadas">
+        <item quantity="one">. %1$d past entry was left out</item>
+        <item quantity="other">. %1$d past entries were left out</item>
+    </plurals>
+    <plurals name="ics_raras">
+        <item quantity="one">. %1$d repeated in a way the app doesn\'t have: brought in just once</item>
+        <item quantity="other">. %1$d repeated in a way the app doesn\'t have: brought in just once</item>
+    </plurals>
 </resources>

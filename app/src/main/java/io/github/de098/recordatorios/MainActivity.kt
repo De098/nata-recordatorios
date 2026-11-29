@@ -41,6 +41,7 @@ class MainActivity : Activity() {
         private const val PEDIR_EXPORTAR = 41
         private const val PEDIR_IMPORTAR = 42
         private const val PEDIR_CARPETA = 43
+        private const val PEDIR_EXPORTAR_ICS = 44
         private const val MAX_COPIA = 50 * 1024 * 1024   // 50 MB
     }
 
@@ -55,6 +56,7 @@ class MainActivity : Activity() {
     private var actual = pestanas[0]
     private var diaPendiente: String? = null
     private lateinit var raiz: LinearLayout
+    private var icsPendiente: Ics.Lectura? = null   // .ics leído que espera la respuesta de «¿traer las pasadas?»
 
     /** Lo que las páginas pueden pedirle a la app. */
     private inner class Puente {
@@ -75,8 +77,24 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun importar() = runOnUiThread {
             val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "application/octet-stream", "text/plain"))
+                .setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "application/octet-stream", "text/plain", "text/calendar"))
             try { startActivityForResult(i, PEDIR_IMPORTAR) } catch (_: Exception) { aviso(getString(R.string.err_abrir_archivos)) }
+        }
+
+        /** Ajustes → «Exportar al calendario (.ics)»: para abrirlo en Google Calendar, Outlook… */
+        @JavascriptInterface
+        fun exportarIcs() = runOnUiThread {
+            val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("text/calendar").putExtra(Intent.EXTRA_TITLE, Ics.nombreArchivo())
+            try { startActivityForResult(i, PEDIR_EXPORTAR_ICS) } catch (_: Exception) { aviso(getString(R.string.err_guardar_movil)) }
+        }
+
+        /** Respuesta de la ventana «¿traer también las pasadas?»: «futuras» | «todas» | otra cosa = cancelar. */
+        @JavascriptInterface
+        fun icsSeguir(modo: String) {
+            val l = icsPendiente ?: return
+            icsPendiente = null
+            if (modo == "futuras" || modo == "todas") guardarIcs(l, modo == "todas")
         }
 
         /** Ajustes → horas de los avisos (hora del «todo el día», resumen diario). Valor «HH:MM»; resumen = «si» | «no». */
@@ -340,6 +358,16 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun guardarIcs(l: Ics.Lectura, pasadas: Boolean) = thread(name = "copia") {
+        val msj = try {
+            Ics.guardar(l, pasadas).also {
+                Programador.ahora(this)
+                runOnUiThread { for (p in pestanas) if (p.cargada) p.web.reload() }
+            }
+        } catch (_: Exception) { getString(R.string.err_copia_leer) }
+        runOnUiThread { aviso(msj) }
+    }
+
     private fun aviso(t: String) = android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show()
 
     @Deprecated("Activity sin AndroidX: es la forma de recibir el archivo elegido")
@@ -366,6 +394,11 @@ class MainActivity : Activity() {
                         contentResolver.openOutputStream(uri, "wt")!!.use { it.write(texto.toByteArray()) }
                         getString(R.string.copia_guardada)
                     }
+                    PEDIR_EXPORTAR_ICS -> {
+                        val texto = Ics.exportar()
+                        contentResolver.openOutputStream(uri, "wt")!!.use { it.write(texto.toByteArray()) }
+                        getString(R.string.ics_guardado)
+                    }
                     PEDIR_IMPORTAR -> {
                         val texto = contentResolver.openInputStream(uri)!!.use { s ->
                             // leer a trozos (readNBytes solo existe desde Android 13), como mucho MAX_COPIA
@@ -379,7 +412,22 @@ class MainActivity : Activity() {
                             }
                             String(b.toByteArray())
                         }
-                        Copia.importar(texto).also {
+                        if (Ics.es(texto)) {
+                            val l = Ics.leer(texto) ?: return@thread
+                            if (l.nuevos.isEmpty()) getString(R.string.ics_nada)
+                            else if (l.pasadas == 0) { guardarIcs(l, false); return@thread }
+                            else {
+                                // hay cosas ya pasadas: que elija en la ventana del centro (menu.js); si la página
+                                // no la tiene, solo las de hoy en adelante
+                                icsPendiente = l
+                                runOnUiThread {
+                                    actual.web.evaluateJavascript(
+                                        "window.preguntarPasadas ? (window.preguntarPasadas(${l.pasadas}).then(m => Recordatorios.icsSeguir(m || '')), 1) : 0"
+                                    ) { r -> if (r != "1") icsPendiente?.let { icsPendiente = null; guardarIcs(it, false) } }
+                                }
+                                return@thread
+                            }
+                        } else Copia.importar(texto).also {
                             Programador.ahora(this)
                             runOnUiThread { for (p in pestanas) if (p.cargada) p.web.reload() }
                         }
@@ -387,7 +435,7 @@ class MainActivity : Activity() {
                     else -> return@thread
                 }
             } catch (_: Exception) {
-                getString(if (pedido == PEDIR_EXPORTAR) R.string.err_copia_guardar else R.string.err_copia_leer)
+                getString(when (pedido) { PEDIR_EXPORTAR -> R.string.err_copia_guardar; PEDIR_EXPORTAR_ICS -> R.string.err_ics_guardar; else -> R.string.err_copia_leer })
             }
             runOnUiThread { aviso(msj) }
         }

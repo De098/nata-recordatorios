@@ -280,4 +280,16 @@
         <item></item>
         <item></item>
     </string-array>
+    <string name="ics_guardado">Kalender gespeichert (.ics)</string>
+    <string name="err_ics_guardar">Der Kalender konnte nicht gespeichert werden</string>
+    <string name="ics_nada">In diesem Kalender war nichts zu übernehmen</string>
+    <string name="ics_traido">Aus dem Kalender übernommen: %1$s</string>
+    <plurals name="ics_saltadas">
+        <item quantity="one">. %1$d vergangener Eintrag wurde ausgelassen</item>
+        <item quantity="other">. %1$d vergangene Einträge wurden ausgelassen</item>
+    </plurals>
+    <plurals name="ics_raras">
+        <item quantity="one">. %1$d wiederholte sich auf eine Art, die die App nicht kennt: nur einmal übernommen</item>
+        <item quantity="other">. %1$d wiederholten sich auf eine Art, die die App nicht kennt: nur einmal übernommen</item>
+    </plurals>
 </resources>

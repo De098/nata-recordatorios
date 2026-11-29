@@ -288,4 +288,16 @@
         <item></item>
         <item></item>
     </string-array>
+    <string name="ics_guardado">Calendari desat (.ics)</string>
+    <string name="err_ics_guardar">No s\'ha pogut desar el calendari</string>
+    <string name="ics_nada">Aquest calendari no tenia res per portar</string>
+    <string name="ics_traido">Portat del calendari: %1$s</string>
+    <plurals name="ics_saltadas">
+        <item quantity="one">. %1$d ja passada no s\'ha portat</item>
+        <item quantity="other">. %1$d ja passades no s\'han portat</item>
+    </plurals>
+    <plurals name="ics_raras">
+        <item quantity="one">. %1$d es repetia d\'una manera que l\'app no té: s\'ha portat una sola vegada</item>
+        <item quantity="other">. %1$d es repetien d\'una manera que l\'app no té: s\'han portat una sola vegada</item>
+    </plurals>
 </resources>

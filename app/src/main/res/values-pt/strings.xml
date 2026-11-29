@@ -288,4 +288,16 @@
         <item></item>
         <item></item>
     </string-array>
+    <string name="ics_guardado">Calendário guardado (.ics)</string>
+    <string name="err_ics_guardar">Não foi possível guardar o calendário</string>
+    <string name="ics_nada">Esse calendário não tinha nada para trazer</string>
+    <string name="ics_traido">Trazido do calendário: %1$s</string>
+    <plurals name="ics_saltadas">
+        <item quantity="one">. %1$d já passada não foi trazida</item>
+        <item quantity="other">. %1$d já passadas não foram trazidas</item>
+    </plurals>
+    <plurals name="ics_raras">
+        <item quantity="one">. %1$d repetia-se de uma forma que a app não tem: trazida só uma vez</item>
+        <item quantity="other">. %1$d repetiam-se de uma forma que a app não tem: trazidas só uma vez</item>
+    </plurals>
 </resources>

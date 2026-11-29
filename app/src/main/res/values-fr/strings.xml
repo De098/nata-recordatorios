@@ -293,4 +293,16 @@
         <item></item>
         <item></item>
     </string-array>
+    <string name="ics_guardado">Agenda enregistré (.ics)</string>
+    <string name="err_ics_guardar">Impossible d\'enregistrer l\'agenda</string>
+    <string name="ics_nada">Cet agenda n\'avait rien à importer</string>
+    <string name="ics_traido">Importé de l\'agenda : %1$s</string>
+    <plurals name="ics_saltadas">
+        <item quantity="one">. %1$d élément passé n\'a pas été importé</item>
+        <item quantity="other">. %1$d éléments passés n\'ont pas été importés</item>
+    </plurals>
+    <plurals name="ics_raras">
+        <item quantity="one">. %1$d se répétait d\'une façon que l\'appli ne connaît pas : importé une seule fois</item>
+        <item quantity="other">. %1$d se répétaient d\'une façon que l\'appli ne connaît pas : importés une seule fois</item>
+    </plurals>
 </resources>

@@ -192,6 +192,9 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
 #bcaja .bbotones #bsi2 { background: #c01c28; color: #ffffff; border-color: #a51d2d; }
 #bcaja .bbotones #bsi2[hidden] { display: none; }
 #bcaja .bbotones button:active { transform: scale(.96); }
+#bcaja.neutro .ico { display: none; }
+#bcaja.neutro .bbotones #bsi { background: var(--acento); border-color: var(--acento); }
+#bcaja.neutro .bbotones #bsi2 { background: var(--tarjeta); color: var(--texto); border-color: var(--borde); }
 @media (prefers-reduced-motion: reduce) { #mfondo, #mcaja, #bfondo, #bcaja { transition: none; } }`;
 
   // copia de seguridad (solo en la app): bandeja con flecha hacia fuera (exportar) o hacia dentro (importar)
@@ -339,6 +342,11 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
           <p class="anota">${tr("a_carpeta_nota", carpDef)}</p>
           <button type="button" class="acampo aboton" id="acopiadef"><span>${tr("a_carpeta_def")}</span><em></em></button></div>
       </div>
+      <h3 class="aapp" id="aicsh">${tr("a_ics")}</h3>
+      <div class="agrupo aapp" id="aicsg">
+        <div class="acampo col"><button type="button" class="acampo aboton" id="aicsexp"><span>${tr("a_ics_exp")}</span><em></em></button>
+          <p class="anota">${tr("a_ics_nota")}</p></div>
+      </div>
       <details class="aavanz acal"><summary>${tr("a_avanzados")}</summary>
         <div class="agrupo">
           <label class="acampo"><span>${tr("a_fest_pais")}</span><select id="afestpais"></select></label>
@@ -379,6 +387,9 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     // copia de seguridad automática (solo en la app: el puente tiene copiaAutoActiva)
     const hayCopia = !!(app && app.copiaAutoActiva);
     f.querySelector("#acopiah").hidden = f.querySelector("#acopiag").hidden = !hayCopia;
+    // 29-nov: exportar a .ics (solo en la app); importar uno va por «Importar» del menú
+    f.querySelector("#aicsh").hidden = f.querySelector("#aicsg").hidden = !(app && app.exportarIcs);
+    f.querySelector("#aicsexp").onclick = () => { try { app.exportarIcs(); } catch (e) {} };
     if (hayCopia) {
       const pintaUlt = () => { try { const u = app.copiaAutoUltima(); f.querySelector("#acopiault").textContent = u ? tr("ultima", u) : tr("ninguna"); } catch (e) {} };
       try { f.querySelector("#acopia").checked = !!app.copiaAutoActiva(); } catch (e) {}
@@ -675,6 +686,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
       f.addEventListener("click", ev => { if (ev.target === f) bCerrar(false); });
       f.querySelector("#bno").onclick = () => bCerrar(false);
     }
+    f.querySelector("#bcaja").classList.remove("neutro");
     return f;
   }
   function bAbrir(f) {
@@ -710,6 +722,19 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     f.querySelector(".bbotones").classList.add("serie");
     const a = f.querySelector("#bsi"); a.textContent = tr("b_solo_esta"); a.onclick = () => bCerrar("esta");
     const b = f.querySelector("#bsi2"); b.hidden = false; b.textContent = tr("b_esta_sig"); b.onclick = () => bCerrar("siguientes");
+    return bAbrir(f);
+  };
+  // 29-nov: al importar un .ics con cosas ya pasadas: «futuras» (recomendado) | «todas» | false (cancelar)
+  window.preguntarPasadas = function (n) {
+    if (bResolver) return Promise.resolve(false);
+    const f = bCaja();
+    f.querySelector("#bcaja").classList.add("neutro");
+    f.querySelector("#btit").textContent = tr("p_titulo");
+    f.querySelector(".bque").textContent = tr("p_cuantas", n); f.querySelector(".bque").hidden = false;
+    f.querySelector(".bque2").textContent = tr("p_nota");
+    f.querySelector(".bbotones").classList.add("serie");
+    const a = f.querySelector("#bsi"); a.textContent = tr("p_futuras"); a.onclick = () => bCerrar("futuras");
+    const b = f.querySelector("#bsi2"); b.hidden = false; b.textContent = tr("p_todas"); b.onclick = () => bCerrar("todas");
     return bAbrir(f);
   };
   // 10-nov (D): casilla «Importante» junto al título (calendario y notas). Por dentro lo importante sigue siendo
