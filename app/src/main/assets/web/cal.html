@@ -100,6 +100,7 @@ h2.aviso { color: var(--rojo); }
 .info .t { overflow-wrap: anywhere; }
 .info .s { color: var(--suave); font-size: .85rem; }
 .fila.hecha .t { text-decoration: line-through; color: var(--suave); }
+.fila .s.racha { color: var(--naranja, #e66100); font-weight: 700; }
 .ok { background: var(--verde); color: #fff; font-weight: 600; flex: none; }
 :root[data-tema="oscuro"] .ok { color: #10131a; }
 .estado { color: var(--verde); font-size: .85rem; flex: none; }
@@ -615,6 +616,8 @@ function fila(c, cuando) {
   if (c.cuenta && c.conhora && c.d && c.h) { const x = el("div", "s cdown"); x.dataset.fin = c.d + "T" + c.h; x.textContent = textoCuenta(x.dataset.fin); info.append(x); }
   if (c.notas) info.append(el("div", "s", "📝 " + c.notas));
   info.append(el("div", "s", [cuando || c.h, c.rep].filter(Boolean).join(" · ")));
+  // 29-nov (D): racha de las tareas diarias, solo en la de hoy (o la que está pendiente)
+  if (c.racha && (cuando || c.d === datos.hoy)) info.append(el("div", "s racha", c.racha));
   f.append(info);
   info.onclick = () => abrirEditar(c);
   if (c.tipo === "tarea") {

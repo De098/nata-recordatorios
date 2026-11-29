@@ -314,4 +314,9 @@
         <item quantity="one">. %1$d c\'era già</item>
         <item quantity="other">. %1$d c\'erano già</item>
     </plurals>
+    <!-- 29-nov (D): racha de las tareas diarias -->
+    <plurals name="racha">
+        <item quantity="one">🔥 %d giorno di fila</item>
+        <item quantity="other">🔥 %d giorni di fila</item>
+    </plurals>
 </resources>

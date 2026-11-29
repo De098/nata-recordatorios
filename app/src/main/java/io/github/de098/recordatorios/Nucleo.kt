@@ -406,6 +406,24 @@ object Nucleo {
         return salida
     }
 
+    /**
+     * 29-nov (D): racha de una tarea DIARIA (medicinas…): días seguidos hechos hasta hoy. Si la de hoy aún no está
+     * hecha cuenta desde ayer; si ayer se quedó sin hacer, 0. Los días quitados («borrar solo esta») no la cortan.
+     * Solo las diarias: las de cada N días u otras repeticiones no llevan racha.
+     */
+    fun racha(it: Item, ahora: LocalDateTime): Int {
+        if (it.tipo != "tarea" || it.repetir != "diario") return 0
+        var o = ultima(it, ahora) ?: return 0
+        if (!estaHecho(it, o)) {
+            if (o.toLocalDate() != ahora.toLocalDate()) return 0
+            o = ultima(it, o.minusMinutes(1)) ?: return 0
+        }
+        var n = 0
+        var x: LocalDateTime? = o
+        while (x != null && n < 999 && estaHecho(it, x)) { n++; x = ultima(it, x.minusMinutes(1)) }
+        return n
+    }
+
     /** Tareas: la vez que está sin hacer, o null. */
     fun pendiente(it: Item, ahora: LocalDateTime): LocalDateTime? {
         if (it.tipo != "tarea") return null

@@ -306,4 +306,9 @@
         <item quantity="one">. %1$d war schon da</item>
         <item quantity="other">. %1$d waren schon da</item>
     </plurals>
+    <!-- 29-nov (D): racha de las tareas diarias -->
+    <plurals name="racha">
+        <item quantity="one">🔥 %d Tag in Folge</item>
+        <item quantity="other">🔥 %d Tage in Folge</item>
+    </plurals>
 </resources>

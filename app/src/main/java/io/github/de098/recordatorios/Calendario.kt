@@ -37,6 +37,7 @@ object Calendario {
         val atrasadas = mutableListOf<JSONObject>()
         for (it in N.leerItems()) {
             val b = base(it)
+            N.racha(it, ahora).takeIf { r -> r >= 2 }?.let { r -> b.put("racha", N.n(R.plurals.racha, r)) }   // 29-nov (D)
             for (o in N.ocurrencias(it, d0, d1)) {
                 val e = copia(b)
                 e.put("d", o.format(D)); e.put("h", if (it.todoElDia) "" else o.format(N.HM)); e.put("tt", N.titulo(it, o))
@@ -192,7 +193,8 @@ object Calendario {
         val m = Regex("""([0-9a-f]{6,32})__(\d{8}T\d{4})""").matchEntire(clave.trim()) ?: return N.s(R.string.cal_err_marcar)
         val it = N.leerItems().firstOrNull { it.id == m.groupValues[1] } ?: return N.s(R.string.cal_no_existe)
         N.marcarHecho(it, LocalDateTime.parse(m.groupValues[2], java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmm")))
-        return N.s(R.string.cal_hecho, it.texto)
+        val r = N.racha(it, LocalDateTime.now())   // 29-nov (D): tareas diarias, para animar
+        return N.s(R.string.cal_hecho, it.texto) + (if (r >= 2) " · " + N.n(R.plurals.racha, r) else "")
     }
 
     /** Deshace «✔ Hecho» (botón «Deshacer» del aviso, por si se pulsó sin querer). */

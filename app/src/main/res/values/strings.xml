@@ -306,4 +306,9 @@
         <item quantity="one">. %1$d was already there</item>
         <item quantity="other">. %1$d were already there</item>
     </plurals>
+    <!-- 29-nov (D): racha de las tareas diarias -->
+    <plurals name="racha">
+        <item quantity="one">🔥 %d day in a row</item>
+        <item quantity="other">🔥 %d days in a row</item>
+    </plurals>
 </resources>
