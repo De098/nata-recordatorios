@@ -346,6 +346,8 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
       <div class="agrupo aapp" id="aicsg">
         <div class="acampo col"><button type="button" class="acampo aboton" id="aicsexp"><span>${tr("a_ics_exp")}</span><em></em></button>
           <p class="anota">${tr("a_ics_nota")}</p></div>
+        <div class="acampo col" id="acumplesc"><button type="button" class="acampo aboton" id="acumples"><span>${tr("a_cc")}</span><em></em></button>
+          <p class="anota">${tr("a_cc_nota")}</p></div>
       </div>
       <details class="aavanz acal"><summary>${tr("a_avanzados")}</summary>
         <div class="agrupo">
@@ -390,6 +392,9 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     // 29-nov: exportar a .ics (solo en la app); importar uno va por «Importar» del menú
     f.querySelector("#aicsh").hidden = f.querySelector("#aicsg").hidden = !(app && app.exportarIcs);
     f.querySelector("#aicsexp").onclick = () => { try { app.exportarIcs(); } catch (e) {} };
+    // 29-nov: traer los cumpleaños de los contactos (solo en la app; pide el permiso al pulsar)
+    f.querySelector("#acumplesc").hidden = !(app && app.cumplesContactos);
+    f.querySelector("#acumples").onclick = () => { try { app.cumplesContactos(); } catch (e) {} };
     if (hayCopia) {
       const pintaUlt = () => { try { const u = app.copiaAutoUltima(); f.querySelector("#acopiault").textContent = u ? tr("ultima", u) : tr("ninguna"); } catch (e) {} };
       try { f.querySelector("#acopia").checked = !!app.copiaAutoActiva(); } catch (e) {}
@@ -722,6 +727,20 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
     f.querySelector(".bbotones").classList.add("serie");
     const a = f.querySelector("#bsi"); a.textContent = tr("b_solo_esta"); a.onclick = () => bCerrar("esta");
     const b = f.querySelector("#bsi2"); b.hidden = false; b.textContent = tr("b_esta_sig"); b.onclick = () => bCerrar("siguientes");
+    return bAbrir(f);
+  };
+  // 29-nov: cumpleaños de los contactos: true = traerlos | false (cancelar). `nombres` = los primeros, de muestra
+  window.preguntarCumples = function (n, ya, nombres) {
+    if (bResolver) return Promise.resolve(false);
+    const f = bCaja();
+    f.querySelector("#bcaja").classList.add("neutro");
+    f.querySelector("#btit").textContent = tr("cc_titulo", n);
+    const muestra = (nombres || []).join(", ") + (n > (nombres || []).length ? "…" : "");
+    f.querySelector(".bque").textContent = muestra; f.querySelector(".bque").hidden = !muestra;
+    f.querySelector(".bque2").textContent = tr("cc_nota") + (ya > 0 ? " " + tr("cc_ya", ya) : "");
+    f.querySelector(".bbotones").classList.remove("serie");
+    const si = f.querySelector("#bsi"); si.textContent = tr("cc_traer"); si.onclick = () => bCerrar(true);
+    f.querySelector("#bsi2").hidden = true;
     return bAbrir(f);
   };
   // 29-nov: al importar un .ics con cosas ya pasadas: «futuras» (recomendado) | «todas» | false (cancelar)

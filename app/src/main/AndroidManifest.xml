@@ -3,6 +3,8 @@
 
     <!-- Sin permiso de internet: todo se queda en el móvil -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- solo para «Traer cumpleaños de los contactos» (Ajustes); se pide al pulsar el botón -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- avisos programados en el móvil: alarmas exactas y volver a ponerlas al encender -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Android 12: el permiso de alarmas exactas era este (en 10 y 11 no hace falta ninguno) -->

@@ -300,4 +300,18 @@
         <item quantity="one">. %1$d es repetia d\'una manera que l\'app no té: s\'ha portat una sola vegada</item>
         <item quantity="other">. %1$d es repetien d\'una manera que l\'app no té: s\'han portat una sola vegada</item>
     </plurals>
+    <!-- cumpleaños de los contactos (Ajustes) -->
+    <string name="cc_sin_permiso">Sense permís de contactes no es poden llegir els aniversaris</string>
+    <string name="cc_error">No s\'han pogut llegir els contactes</string>
+    <string name="cc_ninguno">Cap contacte té l\'aniversari apuntat</string>
+    <string name="cc_nada_nuevo">Els aniversaris dels contactes ja eren a l\'app</string>
+    <string name="cc_traidos">Portats dels contactes: %1$s</string>
+    <plurals name="cc_cumples">
+        <item quantity="one">%1$d aniversari</item>
+        <item quantity="other">%1$d aniversaris</item>
+    </plurals>
+    <plurals name="cc_ya">
+        <item quantity="one">. %1$d ja hi era</item>
+        <item quantity="other">. %1$d ja hi eren</item>
+    </plurals>
 </resources>

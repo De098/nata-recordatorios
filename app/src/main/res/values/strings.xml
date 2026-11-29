@@ -292,4 +292,18 @@
         <item quantity="one">. %1$d repeated in a way the app doesn\'t have: brought in just once</item>
         <item quantity="other">. %1$d repeated in a way the app doesn\'t have: brought in just once</item>
     </plurals>
+    <!-- cumpleaños de los contactos (Ajustes) -->
+    <string name="cc_sin_permiso">Contacts permission not given: the birthdays can't be read</string>
+    <string name="cc_error">Couldn't read the contacts</string>
+    <string name="cc_ninguno">None of the contacts has a birthday saved</string>
+    <string name="cc_nada_nuevo">The contacts' birthdays were already in the app</string>
+    <string name="cc_traidos">Brought in from the contacts: %1$s</string>
+    <plurals name="cc_cumples">
+        <item quantity="one">%1$d birthday</item>
+        <item quantity="other">%1$d birthdays</item>
+    </plurals>
+    <plurals name="cc_ya">
+        <item quantity="one">. %1$d was already there</item>
+        <item quantity="other">. %1$d were already there</item>
+    </plurals>
 </resources>

@@ -292,4 +292,18 @@
         <item quantity="one">. %1$d se repetía de una forma que la app no tiene: se ha traído una sola vez</item>
         <item quantity="other">. %1$d se repetían de una forma que la app no tiene: se han traído una sola vez</item>
     </plurals>
+    <!-- cumpleaños de los contactos (Ajustes) -->
+    <string name="cc_sin_permiso">Sin permiso de contactos no se pueden leer los cumpleaños</string>
+    <string name="cc_error">No se han podido leer los contactos</string>
+    <string name="cc_ninguno">Ningún contacto tiene apuntado el cumpleaños</string>
+    <string name="cc_nada_nuevo">Los cumpleaños de los contactos ya estaban en la app</string>
+    <string name="cc_traidos">Traídos de los contactos: %1$s</string>
+    <plurals name="cc_cumples">
+        <item quantity="one">%1$d cumpleaños</item>
+        <item quantity="other">%1$d cumpleaños</item>
+    </plurals>
+    <plurals name="cc_ya">
+        <item quantity="one">. %1$d ya estaba</item>
+        <item quantity="other">. %1$d ya estaban</item>
+    </plurals>
 </resources>

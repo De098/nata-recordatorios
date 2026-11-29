@@ -305,4 +305,18 @@
         <item quantity="one">. %1$d se répétait d\'une façon que l\'appli ne connaît pas : importé une seule fois</item>
         <item quantity="other">. %1$d se répétaient d\'une façon que l\'appli ne connaît pas : importés une seule fois</item>
     </plurals>
+    <!-- cumpleaños de los contactos (Ajustes) -->
+    <string name="cc_sin_permiso">Sans l\'autorisation des contacts, impossible de lire les anniversaires</string>
+    <string name="cc_error">Impossible de lire les contacts</string>
+    <string name="cc_ninguno">Aucun contact n\'a d\'anniversaire enregistré</string>
+    <string name="cc_nada_nuevo">Les anniversaires des contacts étaient déjà dans l\'appli</string>
+    <string name="cc_traidos">Importés des contacts : %1$s</string>
+    <plurals name="cc_cumples">
+        <item quantity="one">%1$d anniversaire</item>
+        <item quantity="other">%1$d anniversaires</item>
+    </plurals>
+    <plurals name="cc_ya">
+        <item quantity="one">. %1$d y était déjà</item>
+        <item quantity="other">. %1$d y étaient déjà</item>
+    </plurals>
 </resources>

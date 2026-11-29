@@ -292,4 +292,18 @@
         <item quantity="one">. %1$d wiederholte sich auf eine Art, die die App nicht kennt: nur einmal übernommen</item>
         <item quantity="other">. %1$d wiederholten sich auf eine Art, die die App nicht kennt: nur einmal übernommen</item>
     </plurals>
+    <!-- cumpleaños de los contactos (Ajustes) -->
+    <string name="cc_sin_permiso">Ohne Kontakte-Berechtigung können die Geburtstage nicht gelesen werden</string>
+    <string name="cc_error">Die Kontakte konnten nicht gelesen werden</string>
+    <string name="cc_ninguno">Bei keinem Kontakt ist ein Geburtstag eingetragen</string>
+    <string name="cc_nada_nuevo">Die Geburtstage der Kontakte waren schon in der App</string>
+    <string name="cc_traidos">Aus den Kontakten übernommen: %1$s</string>
+    <plurals name="cc_cumples">
+        <item quantity="one">%1$d Geburtstag</item>
+        <item quantity="other">%1$d Geburtstage</item>
+    </plurals>
+    <plurals name="cc_ya">
+        <item quantity="one">. %1$d war schon da</item>
+        <item quantity="other">. %1$d waren schon da</item>
+    </plurals>
 </resources>

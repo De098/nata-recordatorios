@@ -42,6 +42,7 @@ class MainActivity : Activity() {
         private const val PEDIR_IMPORTAR = 42
         private const val PEDIR_CARPETA = 43
         private const val PEDIR_EXPORTAR_ICS = 44
+        private const val PERMISO_CONTACTOS = 45
         private const val MAX_COPIA = 50 * 1024 * 1024   // 50 MB
     }
 
@@ -57,6 +58,7 @@ class MainActivity : Activity() {
     private var diaPendiente: String? = null
     private lateinit var raiz: LinearLayout
     private var icsPendiente: Ics.Lectura? = null   // .ics leído que espera la respuesta de «¿traer las pasadas?»
+    private var cumplesPendientes: Contactos.Lectura? = null   // cumpleaños de los contactos que esperan el «Traer»
 
     /** Lo que las páginas pueden pedirle a la app. */
     private inner class Puente {
@@ -95,6 +97,21 @@ class MainActivity : Activity() {
             val l = icsPendiente ?: return
             icsPendiente = null
             if (modo == "futuras" || modo == "todas") guardarIcs(l, modo == "todas")
+        }
+
+        /** Ajustes → «Traer cumpleaños de los contactos»: pide el permiso de contactos solo al pulsarlo. */
+        @JavascriptInterface
+        fun cumplesContactos() = runOnUiThread {
+            if (checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) leerCumples()
+            else requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), PERMISO_CONTACTOS)
+        }
+
+        /** Respuesta de la ventana «¿traer N cumpleaños?»: true = traerlos. */
+        @JavascriptInterface
+        fun cumplesSeguir(si: Boolean) {
+            val l = cumplesPendientes ?: return
+            cumplesPendientes = null
+            if (si) guardarCumples(l)
         }
 
         /** Ajustes → horas de los avisos (hora del «todo el día», resumen diario). Valor «HH:MM»; resumen = «si» | «no». */
@@ -365,6 +382,41 @@ class MainActivity : Activity() {
                 runOnUiThread { for (p in pestanas) if (p.cargada) p.web.reload() }
             }
         } catch (_: Exception) { getString(R.string.err_copia_leer) }
+        runOnUiThread { aviso(msj) }
+    }
+
+    override fun onRequestPermissionsResult(pedido: Int, permisos: Array<out String>, resultados: IntArray) {
+        super.onRequestPermissionsResult(pedido, permisos, resultados)
+        if (pedido != PERMISO_CONTACTOS) return
+        if (resultados.firstOrNull() == PackageManager.PERMISSION_GRANTED) leerCumples()
+        else aviso(getString(R.string.cc_sin_permiso))
+    }
+
+    /** Lee los cumpleaños de los contactos y pregunta en la ventana del centro (menu.js) si traerlos. */
+    private fun leerCumples() = thread(name = "copia") {
+        val l = try { Nucleo.iniciar(this); Contactos.leer(this) } catch (_: Exception) {
+            runOnUiThread { aviso(getString(R.string.cc_error)) }; return@thread
+        }
+        if (l.nuevos.isEmpty()) {
+            runOnUiThread { aviso(getString(if (l.yaEstaban > 0) R.string.cc_nada_nuevo else R.string.cc_ninguno)) }
+            return@thread
+        }
+        cumplesPendientes = l
+        val nombres = org.json.JSONArray(l.nuevos.take(6).map { it.nombre }).toString()
+        runOnUiThread {
+            actual.web.evaluateJavascript(
+                "window.preguntarCumples ? (window.preguntarCumples(${l.nuevos.size}, ${l.yaEstaban}, $nombres).then(m => Recordatorios.cumplesSeguir(m === true)), 1) : 0"
+            ) { r -> if (r != "1") cumplesPendientes?.let { cumplesPendientes = null; guardarCumples(it) } }
+        }
+    }
+
+    private fun guardarCumples(l: Contactos.Lectura) = thread(name = "copia") {
+        val msj = try {
+            Contactos.guardar(l).also {
+                Programador.ahora(this)
+                runOnUiThread { for (p in pestanas) if (p.cargada) p.web.reload() }
+            }
+        } catch (_: Exception) { getString(R.string.cc_error) }
         runOnUiThread { aviso(msj) }
     }
 
