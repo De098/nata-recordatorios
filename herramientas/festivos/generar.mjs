@@ -8,7 +8,7 @@ const PAISES = "ES AD MX CO AR PE CL VE EC GT CU BO DO HN PY SV NI CR PA UY PR U
 const IDIOMAS = ["es", "en", "fr", "ca", "de", "it", "pt", "eu", "gl"];
 const A0 = 2020, A1 = 2045;
 // nombres de festivo mal escritos en date-holidays
-const ARREGLO_NOMBRE = {"La inmaculada concepción": "Inmaculada Concepción"};
+const ARREGLO_NOMBRE = {"La inmaculada concepción": "Inmaculada Concepción", "Dia de Cataluña": "Día de Cataluña"};
 // nombres de región que date-holidays deja en inglés
 const ARREGLOS = {ES: {CM: {es: "Castilla-La Mancha", gl: "Castilla-La Mancha", eu: "Gaztela-Mantxa", ca: "Castella-La Manxa", fr: "Castille-La Manche", it: "Castiglia-La Mancia", pt: "Castela-Mancha", de: "Kastilien-La Mancha"},
   MC: {es: "Región de Murcia", gl: "Rexión de Murcia", eu: "Murtziako Erregioa", ca: "Regió de Múrcia"}}};
@@ -26,7 +26,8 @@ for (const p of PAISES) {
         for (const x of hd.getHolidays(a, l)) if (x.type === "public") {
           const k = x.date.slice(5, 10).replace("-", "");
           const n = ARREGLO_NOMBRE[x.name] || x.name, o = (h[k] ||= {});
-          o[l] = o[l] && o[l] !== n ? o[l] + " · " + n : n;   // dos festivos el mismo día: los dos
+          // dos festivos el mismo día: los dos (salvo «X» y «X (día sustituto)»: se queda «X»)
+          o[l] = !o[l] ? n : o[l].startsWith(n) ? n : n.startsWith(o[l]) ? o[l] : o[l] + " · " + n;
         }
       }
       out[a] = Object.entries(h).map(([k, n]) => {
