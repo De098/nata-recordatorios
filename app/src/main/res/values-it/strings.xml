@@ -319,4 +319,7 @@
         <item quantity="one">🔥 %d giorno di fila</item>
         <item quantity="other">🔥 %d giorni di fila</item>
     </plurals>
+    <!-- 29-nov (D): «Enviar» una tarea o cita -->
+    <string name="enviar_titulo">Invia a…</string>
+    <string name="err_enviar">Impossibile inviarlo</string>
 </resources>

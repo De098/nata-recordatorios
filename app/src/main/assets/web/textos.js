@@ -40,6 +40,7 @@ const TEXTOS = {
     repetir: "Repetir", dias_si: "Días que sí", dias_no: "Días que no", avisar: "Avisar", recordar_cada: "Recordar cada",
     color: "Color", borrar: "Borrar", cancelar: "Cancelar", guardar: "Guardar",
     duplicar: "Duplicar", dup_elige: "Copia: elige el día y pulsa «Guardar».",   // 29-nov (D): duplicar eligiendo el día
+    enviar: "Enviar",   // 29-nov (D): mandar una tarea o cita como .ics
     quitar_aviso: "Quitar este aviso", sin_aviso: "Sin aviso", mas_aviso: "＋ Añadir",
     se_repite: "Se repite: {0}. Cambiar día u hora mueve toda la serie (el día es el de inicio).",
     // calendario: dinámicos
@@ -166,6 +167,7 @@ const TEXTOS = {
     repetir: "Repeat", dias_si: "Days on", dias_no: "Days off", avisar: "Remind me", recordar_cada: "Remind every",
     color: "Colour", borrar: "Delete", cancelar: "Cancel", guardar: "Save",
     duplicar: "Duplicate", dup_elige: "Copy: pick the day and tap “Save”.",   // 29-nov (D): duplicar eligiendo el día
+    enviar: "Send",   // 29-nov (D): mandar una tarea o cita como .ics
     quitar_aviso: "Remove this reminder", sin_aviso: "No reminder", mas_aviso: "＋ Add",
     se_repite: "Repeats: {0}. Changing the date or time moves the whole series (the date is the start date).",
     v_cal: "Calendar", v_semana: "Week agenda", v_mes: "Month agenda",
@@ -286,6 +288,7 @@ const TEXTOS = {
     repetir: "Répéter", dias_si: "Jours oui", dias_no: "Jours non", avisar: "Me rappeler", recordar_cada: "Répéter le rappel",
     color: "Couleur", borrar: "Supprimer", cancelar: "Annuler", guardar: "Enregistrer",
     duplicar: "Dupliquer", dup_elige: "Copie : choisissez le jour et touchez « Enregistrer ».",   // 29-nov (D): duplicar eligiendo el día
+    enviar: "Envoyer",   // 29-nov (D): mandar una tarea o cita como .ics
     quitar_aviso: "Retirer ce rappel", sin_aviso: "Aucun rappel", mas_aviso: "＋ Ajouter",
     se_repite: "Se répète : {0}. Changer la date ou l’heure déplace toute la série (la date est celle du début).",
     v_cal: "Calendrier", v_semana: "Agenda de la semaine", v_mes: "Agenda du mois",
@@ -407,6 +410,7 @@ const TEXTOS = {
     repetir: "Repeteix", dias_si: "Dies sí", dias_no: "Dies no", avisar: "Avisa’m", recordar_cada: "Torna a avisar",
     color: "Color", borrar: "Esborra", cancelar: "Cancel·la", guardar: "Desa",
     duplicar: "Duplica", dup_elige: "Còpia: tria el dia i toca «Desa».",   // 29-nov (D): duplicar eligiendo el día
+    enviar: "Envia",   // 29-nov (D): mandar una tarea o cita como .ics
     quitar_aviso: "Treu aquest avís", sin_aviso: "Sense avís", mas_aviso: "＋ Afegeix",
     se_repite: "Es repeteix: {0}. Si canvies el dia o l’hora, es mou tota la sèrie (el dia és el d’inici).",
     v_cal: "Calendari", v_semana: "Agenda de la setmana", v_mes: "Agenda del mes",
@@ -528,6 +532,7 @@ const TEXTOS = {
     repetir: "Wiederholen", dias_si: "Tage ja", dias_no: "Tage nein", avisar: "Erinnern", recordar_cada: "Erneut erinnern",
     color: "Farbe", borrar: "Löschen", cancelar: "Abbrechen", guardar: "Speichern",
     duplicar: "Duplizieren", dup_elige: "Kopie: Wähle den Tag und tippe auf „Speichern“.",   // 29-nov (D): duplicar eligiendo el día
+    enviar: "Senden",   // 29-nov (D): mandar una tarea o cita como .ics
     quitar_aviso: "Diese Erinnerung entfernen", sin_aviso: "Keine Erinnerung", mas_aviso: "＋ Hinzufügen",
     se_repite: "Wiederholt sich: {0}. Wenn du Datum oder Uhrzeit änderst, verschiebt sich die ganze Serie (das Datum ist der Beginn).",
     v_cal: "Kalender", v_semana: "Wochenübersicht", v_mes: "Monatsübersicht",
@@ -649,6 +654,7 @@ const TEXTOS = {
     repetir: "Ripeti", dias_si: "Giorni sì", dias_no: "Giorni no", avisar: "Avvisami", recordar_cada: "Ripeti l’avviso",
     color: "Colore", borrar: "Elimina", cancelar: "Annulla", guardar: "Salva",
     duplicar: "Duplica", dup_elige: "Copia: scegli il giorno e tocca «Salva».",   // 29-nov (D): duplicar eligiendo el día
+    enviar: "Invia",   // 29-nov (D): mandar una tarea o cita como .ics
     quitar_aviso: "Togli questo avviso", sin_aviso: "Nessun avviso", mas_aviso: "＋ Aggiungi",
     se_repite: "Si ripete: {0}. Se cambi data o ora, si sposta tutta la serie (la data è quella d’inizio).",
     v_cal: "Calendario", v_semana: "Agenda della settimana", v_mes: "Agenda del mese",
@@ -770,6 +776,7 @@ const TEXTOS = {
     repetir: "Repetir", dias_si: "Dias sim", dias_no: "Dias não", avisar: "Avisar-me", recordar_cada: "Voltar a avisar",
     color: "Cor", borrar: "Eliminar", cancelar: "Cancelar", guardar: "Guardar",
     duplicar: "Duplicar", dup_elige: "Cópia: escolhe o dia e toca em «Guardar».",   // 29-nov (D): duplicar eligiendo el día
+    enviar: "Enviar",   // 29-nov (D): mandar una tarea o cita como .ics
     quitar_aviso: "Remover este aviso", sin_aviso: "Sem aviso", mas_aviso: "＋ Adicionar",
     se_repite: "Repete-se: {0}. Se mudar a data ou a hora, muda toda a série (a data é a do início).",
     v_cal: "Calendário", v_semana: "Agenda da semana", v_mes: "Agenda do mês",

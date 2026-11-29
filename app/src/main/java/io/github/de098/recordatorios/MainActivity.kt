@@ -91,6 +91,25 @@ class MainActivity : Activity() {
             try { startActivityForResult(i, PEDIR_EXPORTAR_ICS) } catch (_: Exception) { aviso(getString(R.string.err_guardar_movil)) }
         }
 
+        /** 29-nov (D): formulario → «Enviar»: la tarea o cita como .ics (y escrita en el mensaje) a la app que se elija. */
+        @JavascriptInterface
+        fun enviar(id: String) = runOnUiThread {
+            Nucleo.iniciar(this@MainActivity)
+            val item = Nucleo.leerItems().firstOrNull { it.id == id } ?: return@runOnUiThread
+            try {
+                val dir = Compartido.carpeta(this@MainActivity)
+                dir.listFiles()?.forEach { it.delete() }   // solo queda el último enviado
+                val f = java.io.File(dir, Ics.nombreUno(item))
+                f.writeText(Ics.exportar(listOf(item)))
+                val u = Compartido.uri(this@MainActivity, f)
+                val i = Intent(Intent.ACTION_SEND).setType("text/calendar")
+                    .putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_TEXT, Ics.resumen(item))
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                i.clipData = android.content.ClipData.newRawUri("", u)
+                startActivity(Intent.createChooser(i, getString(R.string.enviar_titulo)))
+            } catch (_: Exception) { aviso(getString(R.string.err_enviar)) }
+        }
+
         /** Respuesta de la ventana «¿traer también las pasadas?»: «futuras» | «todas» | otra cosa = cancelar. */
         @JavascriptInterface
         fun icsSeguir(modo: String) {

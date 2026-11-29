@@ -189,7 +189,7 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
   background: var(--tarjeta); color: var(--rojo); border: 2px solid var(--rojo); border-radius: 14px; }
 /* 29-nov (D): «Duplicar» justo debajo de «Borrar», cada uno en su línea */
 #editar .botones { flex-direction: column; }
-#editar #eduplicar { flex: 1; min-height: 54px; font-size: 1.05rem; font-weight: 800;
+#editar #eduplicar, #editar #eenviar { flex: 1; min-height: 54px; font-size: 1.05rem; font-weight: 800;
   background: var(--tarjeta); color: var(--acento); border: 2px solid var(--acento); border-radius: 14px; }
 #editar.duplicando #efecha { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 8px; }
 #eavlista .campo { font-weight: 600; }
@@ -420,6 +420,7 @@ html.estrecho #bvista > span:first-of-type { display: none; }
     <div class="botones">
       <button id="eborrar" data-t="borrar">Borrar</button>
       <button id="eduplicar" data-t="duplicar" hidden>Duplicar</button>
+      <button id="eenviar" data-t="enviar" hidden>Enviar</button>
       <button id="ecancelar" data-t="cancelar" hidden>Cancelar</button>
     </div>
   </div>
@@ -803,7 +804,7 @@ function abrirNuevo(dia) {
   $("ecada").value = String((datos.opciones || OP).cada_def);
   $("ecolor").value = ""; $("ealarma").checked = false; $("econhora").checked = false;
   $("enota").textContent = "";
-  $("eborrar").hidden = true; $("eduplicar").hidden = true; $("editar").classList.remove("duplicando");
+  $("eborrar").hidden = true; $("eduplicar").hidden = true; $("eenviar").hidden = true; $("editar").classList.remove("duplicando");
   $("eguardar").textContent = tr("guardar");   // 29-nov (D): «Guardar» también al añadir
   verCampos();
   $("editar").hidden = false;
@@ -827,6 +828,7 @@ function abrirEditar(c) {
   $("enota").textContent = c.rep ? tr("se_repite", c.rep) : "";
   $("eborrar").hidden = false; $("eborrar").textContent = tr("borrar");
   $("eduplicar").hidden = !!c.cumple || c.tipo === "cumple"; $("editar").classList.remove("duplicando");   // un cumple no se duplica
+  $("eenviar").hidden = !(window.Recordatorios && Recordatorios.enviar);   // 29-nov (D): solo en la app
   $("eguardar").textContent = tr("guardar");
   verCampos();
   $("editar").hidden = false;
@@ -877,13 +879,15 @@ $("eduplicar").onclick = () => {
   if (!editando) return;
   editando = null; nuevo = true;
   $("etitulo").textContent = tr("duplicar");
-  $("eborrar").hidden = true; $("eduplicar").hidden = true;
+  $("eborrar").hidden = true; $("eduplicar").hidden = true; $("eenviar").hidden = true;
   $("enota").textContent = tr("dup_elige");
   $("editar").classList.add("duplicando");
   const f = $("efecha");
   f.scrollIntoView({block: "center"});
   try { f.focus(); f.showPicker(); } catch (_) {}
 };
+// 29-nov (D): «Enviar» = la tarea o cita como .ics (con el texto en el mensaje) por WhatsApp, correo…; la app abre el menú de compartir
+$("eenviar").onclick = () => { if (editando) try { Recordatorios.enviar(editando.id); } catch (_) {} };
 // con otro día marcado en el calendario, «Añadir» abre ese día (como mantenerlo pulsado)
 $("bnuevo").onclick = () => abrirNuevo(modo === "cal" && sel && sel !== datos.hoy ? sel : null);
 

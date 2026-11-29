@@ -311,4 +311,7 @@
         <item quantity="one">🔥 %d Tag in Folge</item>
         <item quantity="other">🔥 %d Tage in Folge</item>
     </plurals>
+    <!-- 29-nov (D): «Enviar» una tarea o cita -->
+    <string name="enviar_titulo">Senden an …</string>
+    <string name="err_enviar">Konnte nicht gesendet werden</string>
 </resources>

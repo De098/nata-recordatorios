@@ -35,6 +35,9 @@
         </activity>
 
         <!-- Avisos: los dispara una alarma de la propia app; el botón «✔ Hecho» marca la tarea -->
+        <!-- 29-nov (D): «Enviar» una tarea o cita: el .ics se presta solo a la app elegida -->
+        <provider android:name=".Compartido" android:authorities="${applicationId}.compartir"
+            android:exported="false" android:grantUriPermissions="true" />
         <receiver android:name=".AvisoReceiver" android:exported="false" />
         <receiver android:name=".HechoReceiver" android:exported="false" />
         <receiver android:name=".PosponerReceiver" android:exported="false" />

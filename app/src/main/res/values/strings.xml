@@ -311,4 +311,7 @@
         <item quantity="one">🔥 %d day in a row</item>
         <item quantity="other">🔥 %d days in a row</item>
     </plurals>
+    <!-- 29-nov (D): «Enviar» una tarea o cita -->
+    <string name="enviar_titulo">Send to…</string>
+    <string name="err_enviar">Couldn’t send it</string>
 </resources>

@@ -319,4 +319,7 @@
         <item quantity="one">🔥 %d dia seguit</item>
         <item quantity="other">🔥 %d dies seguits</item>
     </plurals>
+    <!-- 29-nov (D): «Enviar» una tarea o cita -->
+    <string name="enviar_titulo">Envia a…</string>
+    <string name="err_enviar">No s’ha pogut enviar</string>
 </resources>

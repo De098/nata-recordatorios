@@ -39,14 +39,28 @@ object Ics {
 
     // ------------------------------------------------------------------------------------------------ exportar
 
+    /** 29-nov (D): nombre del .ics de «Enviar» una sola cosa (su texto, sin signos raros). */
+    fun nombreUno(it: Item): String =
+        (if (it.cumple) N.titulo(it) else it.texto).replace(Regex("[^\\p{L}\\p{N} _-]+"), " ").trim()
+            .replace(Regex("\\s+"), "-").take(40).ifEmpty { "recordatorio" } + ".ics"
+
+    /** 29-nov (D): lo que va escrito en el mensaje al «Enviar»: el título y cuándo toca (la próxima vez). */
+    fun resumen(it: Item): String {
+        val ahora = LocalDateTime.now()
+        val o = N.siguiente(it, if (it.todoElDia) ahora.toLocalDate().atStartOfDay() else ahora) ?: it.inicio
+        val rep = if (it.repetir != "no") " (" + N.describirRepeticion(it) + ")" else ""
+        return N.titulo(it, o) + "\n" + N.cuandoTxt(it, o, ahora) + rep + (if (it.notas.isNotEmpty()) "\n" + it.notas else "")
+    }
+
+    /** Todo lo apuntado (Ajustes → Exportar) o solo lo que se pase (29-nov: «Enviar» una tarea o cita). */
     @Synchronized
-    fun exportar(): String {
+    fun exportar(lista: List<Item> = N.leerItems()): String {
         val sb = StringBuilder()
         fun l(t: String) = sb.append(doblar(t)).append("\r\n")
         l("BEGIN:VCALENDAR"); l("VERSION:2.0"); l("PRODID:-//De098//Nata Recordatorios//ES"); l("CALSCALE:GREGORIAN")
         val sello = LocalDateTime.now(ZoneOffset.UTC).format(F_HORA) + "Z"
         val minDia = N.horaDia.toSecondOfDay() / 60
-        for (it in N.leerItems().sortedBy { it.inicio }) {
+        for (it in lista.sortedBy { it.inicio }) {
             val sinHora = it.todoElDia
             val inicio = if (it.cumple) it.inicio.withYear(it.nacido ?: LocalDate.now().year) else it.inicio
             val partes = if (it.repetir == "ciclo" && it.ciclo != null) it.ciclo.first else 1
