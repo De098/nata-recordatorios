@@ -837,6 +837,7 @@ new MutationObserver(() => {
 }).observe($("editor"), {attributes: true, attributeFilter: ["class"]});
 window.addEventListener("popstate", () => {
   if (ignorarPop) { ignorarPop--; return; }
+  if (actual && !$("colores").hidden) { $("colores").hidden = true; history.pushState({nota: 1}, ""); return; }   // atrás cierra antes la paleta de colores que la nota
   if (seleccion) { modoSel(false, true); return; }   // atrás con la selección activa = cancelarla
   if (actual && $("editor").classList.contains("abierto")) cerrar();
 });

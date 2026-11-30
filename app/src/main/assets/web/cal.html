@@ -922,7 +922,9 @@ for (const b of document.querySelectorAll("#menuv button")) b.onclick = () => {
   $("menuv").hidden = true;
   if (b.dataset.v === modo) return;
   modo = b.dataset.v;
-  history.pushState({modo}, "");   // el gesto de atrás vuelve a la vista anterior
+  // el gesto de atrás vuelve a la vista anterior; el paso del desplegable abierto se aprovecha para la vista nueva
+  if (history.state?.capa === "menuv") { ignorar++; history.replaceState({modo}, ""); }
+  else history.pushState({modo}, "");
   try { localStorage.setItem("vista", modo); } catch (e) {}
   if (modo === "semana") lunesRef = lunesDe(vista.getMonth() === new Date().getMonth() && vista.getFullYear() === new Date().getFullYear() ? new Date() : vista);
   cargar();
@@ -930,19 +932,21 @@ for (const b of document.querySelectorAll("#menuv button")) b.onclick = () => {
 document.addEventListener("click", ev => { if (!$("menuv").hidden && !ev.target.closest(".vistas")) $("menuv").hidden = true; });
 // GESTO / BOTÓN DE ATRÁS: primero cierra lo abierto (añadir/editar, selector de mes o de semana);
 // si no hay nada abierto, vuelve a la vista anterior; solo al final sale de la web.
-const CAPAS = ["editar", "selmes", "selsem", "buscar"];   // «buscar»: el gesto de atrás también lo cierra
+const CAPAS = ["menuv", "editar", "selmes", "selsem", "buscar"];   // «buscar» y el desplegable de vistas: el gesto de atrás también los cierra
 const capaAbierta = () => CAPAS.find(id => !$(id).hidden);
 let ignorar = 0;
 history.replaceState({modo}, "");
 const vigiaCapas = new MutationObserver(() => {
   if (ignorar) { ignorar--; return; }
   const a = capaAbierta();
-  if (a && history.state?.capa !== a) history.pushState({capa: a, modo}, "");
+  if (a && history.state?.capa !== a) {
+    if (history.state?.capa === "menuv") history.replaceState({capa: a, modo}, "");   // el desplegable se cerró al abrir esto: su paso pasa a esto
+    else history.pushState({capa: a, modo}, "");
+  }
   else if (!a && history.state?.capa) history.back();   // cerrada con su botón: quitar su paso del historial
 });
 CAPAS.forEach(id => vigiaCapas.observe($(id), {attributes: true, attributeFilter: ["hidden"]}));
 window.addEventListener("popstate", ev => {
-  $("menuv").hidden = true;
   const a = capaAbierta();
   if (a) {
     ignorar++;
