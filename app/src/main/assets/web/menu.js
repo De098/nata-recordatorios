@@ -291,14 +291,26 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
 #acaja .acampo em { font-style: normal; color: var(--suave); }
 #acaja .aboton em { color: var(--acento); font-weight: 700; padding-right: 18px;
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; min-height: 15px; }
-#acaja .aacerca .acab { display: flex; align-items: center; gap: 12px; padding: 14px 0 6px; }
-#acaja .aacerca .acab img { width: 40px; height: 46px; flex: none; }
-#acaja .aacerca .acab b { display: block; font-size: 1.05rem; font-weight: 800; }
-#acaja .aacerca .acab small { color: var(--suave); font-size: .85rem; }
-#acaja .aacerca > .anota { margin: 0 2px 10px; }
-#acaja .aacerca > .anota + .acampo { border-top: 1px solid var(--linea); }
+/* 30-nov (D): «Acerca de» aparte: fila al final de Ajustes y ventana propia encima, todo centrado */
+#acaja .afila-acerca { margin-top: 18px; }
+#acaja .afila-acerca .anom { display: flex; align-items: center; gap: 10px; }
+#acaja .afila-acerca .aico { width: 20px; height: 20px; flex: none; color: var(--acento); }
+#aacercaf { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(0,0,0,.35); }
+#aacercaf[hidden], #aacercaf [hidden] { display: none !important; }
+#aacercac { background: var(--tarjeta); color: var(--texto); width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; box-sizing: border-box;
+  border-radius: 16px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 20px 18px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+#aacercac .aalogo { width: 72px; height: 82px; margin-bottom: 10px; flex: none; }
+#aacercac .aanom { font-size: 1.3rem; font-weight: 800; }
+#aacercac .aaver { color: var(--suave); font-size: .9rem; margin: 2px 0 14px; }
+#aacercac .aatxt { margin: 0 0 8px; font-size: .85rem; color: var(--suave); }
+#aacercac .aapildora { margin: 8px 0 4px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border: 0; border-radius: 22px;
+  background: var(--fondo); color: var(--acento); font: inherit; font-weight: 700; text-decoration: none; }
+#aacercac .aafirma { min-height: 36px; display: inline-flex; align-items: center; color: var(--suave); font-size: .75rem; text-decoration: none; margin: 4px 0 12px; }
+#aacercac #aacercacerrar { width: 100%; min-height: 48px; border: 0; border-radius: 24px; background: var(--acento); color: var(--hoy-texto); font: inherit; font-weight: 700; }
+:root[data-tema="oscuro"] #aacercac { border: 2px solid var(--borde); }
 #acaja div.acampo em { background: none; padding-right: 0; }
-#acaja .aacerca > .acampo { border-radius: 0; }
 #acaja .apie { margin: 14px 8px 0; text-align: center; font-size: .78rem; color: var(--suave); }
 /* 29-nov (D): papelera */
 #acaja .apapnota { padding: 12px 0 4px; }
@@ -389,17 +401,21 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
       <div class="agrupo">
         <button type="button" class="acampo aboton" id="aguia"><span>${tr("a_guia")}</span><em></em></button>
       </div>
-      <h3>${tr("a_acerca")}</h3>
-      <div class="agrupo aacerca">
-        <div class="acab"><img src="${R}/logo.svg" alt=""><div><b>Recordatorios</b><small id="aacver">${tr("a_ver_web")}</small></div></div>
-        <p class="anota">${tr("a_acerca_txt")}</p>
-        <button type="button" class="acampo aapp" id="aversiones"><span>${tr("a_buscar_act")}</span><em id="aver"></em></button>
-        <div class="acampo"><span>${tr("a_licencia")}</span><em>GPL-3.0</em></div>
-        <a class="acampo aboton" href="https://github.com/De098/nata-recordatorios"><span>${tr("a_codigo")}</span><em>GitHub</em></a>
-        <div class="acampo"><span>${tr("a_letra_f")}</span><em>Nunito (OFL)</em></div>
-        <div class="acampo"><span>${tr("a_fest_datos")}</span><em>date-holidays (CC BY-SA 4.0)</em></div>
-      </div>
-      <p class="anota aapp" style="margin: 6px 8px 0">${tr("a_act_nota")}</p></div>`;
+      <div class="agrupo afila-acerca">
+        <button type="button" class="acampo aboton" id="aacercab"><span class="anom">${tr("a_acerca")}</span><em></em></button>
+      </div></div>
+      <div id="aacercaf" hidden><div id="aacercac" role="dialog" aria-modal="true">
+        <img class="aalogo" src="${R}/logo.svg" alt="">
+        <b class="aanom">Recordatorios</b>
+        <small class="aaver" id="aacver">${tr("a_ver_web")}</small>
+        <p class="aatxt">${tr("a_acerca_txt")}</p>
+        <p class="aatxt">GPL-3.0 · Nunito (OFL) · date-holidays (CC BY-SA 4.0)</p>
+        <button type="button" class="aapildora aapp" id="aversiones">${tr("a_buscar_act")}</button>
+        <p class="aatxt aapp" id="aver"></p>
+        <a class="aapildora" href="https://github.com/De098/nata-recordatorios">${tr("a_codigo")} · GitHub</a>
+        <a class="aafirma" href="https://github.com/De098">${tr("firma")}&nbsp;<b>De098</b></a>
+        <button type="button" id="aacercacerrar">${tr("cerrar")}</button>
+      </div></div>`;
     // 30-nov (D): título fijo, cuerpo con scroll y botón Aceptar abajo a la derecha
     { const caja = f.firstElementChild, h2 = caja.querySelector("#atit"), cuerpo = document.createElement("div"); cuerpo.id = "acuerpo";
       while (h2.nextSibling) cuerpo.append(h2.nextSibling);
@@ -425,6 +441,14 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
         if (q("#acopiag, #acopia")) return IC.copia; if (q("#aicsexp")) return IC.ics; if (q("#apaplista")) return IC.papelera;
         if (q("#aguia")) return IC.ayuda; if (q(".acab")) return IC.acerca; return IC.ayuda; };
       for (const h of cuerpo.querySelectorAll("h3")) h.insertAdjacentHTML("afterbegin", cual(h, h.nextElementSibling));
+      // 30-nov (D): «Acerca de» va aparte, en su propia ventana encima de Ajustes; atrás o Escape cierran solo esa
+      f.querySelector("#aacercab .anom").insertAdjacentHTML("afterbegin", IC.acerca);
+      const af = f.querySelector("#aacercaf");
+      f.querySelector("#aacercab").onclick = () => {
+        af.hidden = false; history.pushState(Object.assign({}, history.state, {acerca: 1}), "");
+      };
+      f.querySelector("#aacercacerrar").onclick = () => aaCerrar();
+      af.addEventListener("click", ev => { if (ev.target === af) aaCerrar(); });
       for (const s of cuerpo.querySelectorAll("details.aavanz > summary")) s.insertAdjacentHTML("afterbegin", IC.avanz);
       for (const c of cuerpo.querySelectorAll("input[type=checkbox]")) c.setAttribute("role", "switch");
       ok.onclick = () => aCerrar();
@@ -437,7 +461,8 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
     const app = window.Recordatorios, hayVer = !!(app && app.abrirVersiones);
     for (const e of f.querySelectorAll(".aapp")) e.hidden = !hayVer;
     if (hayVer) {
-      try { const v = app.version && app.version(); if (v) f.querySelector("#aver").textContent = tr("a_tienes", v); } catch (e) {}
+      try { const v = app.version && app.version(); if (v) f.querySelector("#aacver").textContent = tr("a_ver", v); } catch (e) {}
+      f.querySelector("#aver").textContent = tr("a_act_nota");
       f.querySelector("#aversiones").onclick = () => app.abrirVersiones();
     }
     // horas de los avisos (solo en la app: las usa el móvil para programar las alarmas)
@@ -591,11 +616,20 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
     const f = aCaja(); aPintar(); pintarPapelera();
     f.hidden = false; requestAnimationFrame(() => f.classList.add("si"));
   }
-  function aQuitar() { const f = document.getElementById("afondo"); if (f) { f.classList.remove("si"); f.hidden = true; } }
+  function aQuitar() { const f = document.getElementById("afondo"); if (f) { f.classList.remove("si"); f.hidden = true; aaQuitar(); } }
+  const aaAbierto = () => { const a = document.getElementById("aacercaf"); return !!a && !a.hidden && aAbierto(); };
+  function aaQuitar() { const a = document.getElementById("aacercaf"); if (a) a.hidden = true; }
+  function aaCerrar() { if (history.state && history.state.acerca) history.back(); else aaQuitar(); }
   function aCerrar() { if (history.state && history.state.ajustes) history.back(); else aQuitar(); }
   // el gesto de atrás solo cierra Ajustes (se registra antes que los oyentes de las páginas y corta el aviso)
-  window.addEventListener("popstate", ev => { if (aAbierto() && !bResolver && !bTragar) { ev.stopImmediatePropagation(); aQuitar(); } });   // 29-nov: con una ventana de confirmar encima, esa se cierra sola
-  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && aAbierto()) { ev.stopImmediatePropagation(); ev.preventDefault(); aCerrar(); } }, true);
+  window.addEventListener("popstate", ev => {
+    if (!aAbierto() || bResolver || bTragar) return;
+    ev.stopImmediatePropagation();
+    if (aaAbierto()) aaQuitar(); else aQuitar(); });   // primero se cierra «Acerca de»   // 29-nov: con una ventana de confirmar encima, esa se cierra sola
+  document.addEventListener("keydown", ev => {
+    if (ev.key !== "Escape" || !aAbierto()) return;
+    ev.stopImmediatePropagation(); ev.preventDefault();
+    if (aaAbierto()) aaCerrar(); else aCerrar(); }, true);
   window.addEventListener("ajustes", aPintar);
 
   const MARCA_G = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")";
