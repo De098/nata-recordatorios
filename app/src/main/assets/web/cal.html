@@ -319,6 +319,9 @@ html.estrecho #bvista > span:first-of-type { display: none; }
   background: var(--acento); color: var(--hoy-texto); border-color: var(--acento); font-size: 1.1rem; font-weight: 600;
   border-radius: 28px; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
 html.estrecho #bnuevo { padding: 0 18px; right: 10px; }
+/* firma: pegada al borde de abajo, en el medio, pequeña; el botón «Añadir» no se mueve */
+.firma { position: fixed; left: 50%; transform: translateX(-50%); bottom: env(safe-area-inset-bottom); min-height: 30px; padding: 0 12px;
+  display: flex; align-items: center; color: var(--suave); font-size: .75rem; text-decoration: none; white-space: nowrap; z-index: 4; }
 main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }   /* hueco para poder subir lo último por encima del botón */
 .dia { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .pista { color: var(--suave); font-size: .8rem; text-align: center; margin: 6px 0 0; }
@@ -354,10 +357,11 @@ main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }   /* hueco pa
   </section>
   <section class="tarjeta" id="lista"></section>
   <section class="tarjeta" id="agenda" hidden></section>
-  <section class="tarjeta">
+  <section id="sanadir">
     <button id="bnuevo" data-t="anadir_mas">＋ Añadir</button>
-    <p class="pista" data-t="pista">o mantén pulsado un día del calendario</p>
     <p id="msj"></p>
+  <!-- 30-nov (D): firma abajo en el medio, como en Cartera y Nata WoL; abre el perfil de GitHub en el navegador -->
+  <a id="firma" class="firma" href="https://github.com/De098" target="_blank" rel="noopener"><span data-t="firma">Hecho por</span>&nbsp;<b>De098</b></a>
   </section>
   <!-- sin botones Cancelar/Cerrar en las ventanitas (se cierran con el gesto de atrás o tocando fuera; los botones siguen ocultos con «hidden») -->
 </main>
