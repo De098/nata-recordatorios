@@ -287,7 +287,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
 #acaja .acampo em { white-space: nowrap; flex: none; }
 /* 10-nov: fila-casilla dentro de un campo con nota, filas-botón (guía, código) y la cabecera de «Acerca de» */
 #acaja .acampo.afila { min-height: 0; }
-#acaja .aboton { width: 100%; border: 0; padding: 0; background: none; font: inherit; text-align: left; text-decoration: none; }
+#acaja .aboton { width: 100%; border: 0; padding: 0; background: none; font: inherit; text-align: left; text-decoration: none; border-radius: 0; }
 #acaja .acampo em { font-style: normal; color: var(--suave); }
 #acaja .aboton em { color: var(--acento); font-weight: 700; padding-right: 18px;
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; min-height: 15px; }
