@@ -279,7 +279,11 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
 #acaja button.acampo { width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; }
 #acaja .acampo em { font-style: normal; color: var(--suave); font-size: .9rem; padding-right: 18px;
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
-html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estrecha: el nombre en dos líneas, el valor entero */
+html.estrecho #acaja .acampo > span { white-space: normal; }
+/* 30-nov (repaso): las filas-botón con texto largo parten en dos líneas en vez de echar la flecha fuera de la tarjeta;
+   un desplegable con texto largo se corta con «…» */
+#acaja .aboton > span { white-space: normal; }
+#acaja select { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* pantalla estrecha: el nombre en dos líneas, el valor entero */
 #acaja .acampo em { white-space: nowrap; flex: none; }
 /* 10-nov: fila-casilla dentro de un campo con nota, filas-botón (guía, código) y la cabecera de «Acerca de» */
 #acaja .acampo.afila { min-height: 0; }
@@ -479,7 +483,6 @@ html.estrecho #acaja .acampo > span { white-space: normal; }   /* pantalla estre
         setTimeout(() => { let m = ""; try { m = app.copiaAutoAhora(); } catch (e) { m = tr("err_generico"); } em.textContent = tr("copia_ok").test(m) ? tr("guardada_ok") : m; setTimeout(pintaUlt, 2500); }, 30);
       };
     }
-    f.addEventListener("click", ev => { if (ev.target === f) aCerrar(); });
     for (const b of f.querySelectorAll("#atema button")) b.onclick = () => {
       try { if (b.dataset.v) localStorage.setItem("tema", b.dataset.v); else localStorage.removeItem("tema"); } catch (e) {}
       aplicar();
