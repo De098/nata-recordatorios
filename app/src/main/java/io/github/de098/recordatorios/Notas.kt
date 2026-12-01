@@ -17,7 +17,7 @@ import java.util.UUID
  */
 object Notas {
     private val COLORES = listOf("", "rojo", "naranja", "amarillo", "verde", "azul", "morado", "marron", "negro")
-    private const val MAX_NOTA = 300_000   // bytes por nota
+    private const val MAX_NOTA = 5_000_000   // bytes por nota (1-dic: con imágenes dentro)
     private val FECHA = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
 
     private val carpeta get() = File(N.base, "notas")

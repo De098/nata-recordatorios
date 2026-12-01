@@ -14,6 +14,8 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -43,6 +45,7 @@ class MainActivity : Activity() {
         private const val PEDIR_CARPETA = 43
         private const val PEDIR_EXPORTAR_ICS = 44
         private const val PERMISO_CONTACTOS = 45
+        private const val PEDIR_IMAGEN = 46   // botón «imagen» de las notas (<input type=file>)
         private const val MAX_COPIA = 50 * 1024 * 1024   // 50 MB
     }
 
@@ -223,6 +226,7 @@ class MainActivity : Activity() {
                 settings.blockNetworkLoads = true
                 setBackgroundColor(getColor(R.color.fondo))
                 webViewClient = Cliente(p)
+                webChromeClient = Elector()
                 addJavascriptInterface(Puente(), "Recordatorios")
                 visibility = View.GONE
             }
@@ -469,9 +473,35 @@ class MainActivity : Activity() {
 
     private fun aviso(t: String) = android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show()
 
+    // Imágenes en las notas. Sin esto el WebView no abre nada al pulsar un <input type=file>.
+    // Abre la galería (o Archivos) y devuelve las imágenes elegidas a la página, que las reduce y las mete en la nota.
+    private var eleccion: ValueCallback<Array<Uri>>? = null
+    private inner class Elector : WebChromeClient() {
+        override fun onShowFileChooser(w: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
+            eleccion?.onReceiveValue(null)
+            eleccion = cb
+            val i = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
+                .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, p.mode == FileChooserParams.MODE_OPEN_MULTIPLE)
+            return try { startActivityForResult(i, PEDIR_IMAGEN); true }
+            catch (_: Exception) { eleccion = null; cb.onReceiveValue(null); false }
+        }
+    }
+    private fun imagenesElegidas(resultado: Int, datos: Intent?) {
+        val cb = eleccion ?: return
+        eleccion = null
+        val lista = mutableListOf<Uri>()
+        if (resultado == RESULT_OK && datos != null) {
+            val clip = datos.clipData
+            if (clip != null) for (k in 0 until clip.itemCount) clip.getItemAt(k).uri?.let { lista.add(it) }
+            else datos.data?.let { lista.add(it) }
+        }
+        cb.onReceiveValue(if (lista.isEmpty()) null else lista.toTypedArray())
+    }
+
     @Deprecated("Activity sin AndroidX: es la forma de recibir el archivo elegido")
     override fun onActivityResult(pedido: Int, resultado: Int, datos: Intent?) {
         super.onActivityResult(pedido, resultado, datos)
+        if (pedido == PEDIR_IMAGEN) { imagenesElegidas(resultado, datos); return }
         val uri = datos?.data
         if (resultado != RESULT_OK || uri == null) return
         if (pedido == PEDIR_CARPETA) {
