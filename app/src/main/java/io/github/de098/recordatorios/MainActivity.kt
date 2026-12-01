@@ -320,12 +320,36 @@ class MainActivity : Activity() {
             "nota" -> { elegir(pestanas[1]); ejecutar(pestanas[1], "document.getElementById('bnueva') && document.getElementById('bnueva').click()") }
         }
         i.removeExtra(EXTRA_ACCION)
-        if (dia != null) {
+        if (i.action == Intent.ACTION_INSERT) { citaDeOtraApp(i); i.action = null }   // cita mandada por otra app (intent de calendario)
+        else if (dia != null) {
             elegir(pestanas[0])
             irADia(dia)
         } else if (pest != null) elegir(pest)
         i.removeExtra(EXTRA_DIA)
         i.removeExtra(EXTRA_PESTANA)
+    }
+
+    /** Otra app manda una cita (ACTION_INSERT de calendario): se abre el editor de cita nueva ya rellenado; NO se guarda sola. */
+    private fun citaDeOtraApp(i: Intent) {
+        val titulo = i.getStringExtra("title") ?: ""
+        val desc = i.getStringExtra("description") ?: ""
+        val lugar = i.getStringExtra("eventLocation") ?: ""
+        val todoElDia = i.getBooleanExtra("allDay", false)
+        // el inicio puede venir como Long, Int o ausente
+        val ini = (i.extras?.get("beginTime") as? Number)?.toLong()
+        val zona = if (todoElDia) java.time.ZoneOffset.UTC else java.time.ZoneId.systemDefault()   // los «todo el día» vienen a medianoche UTC
+        val f = java.time.Instant.ofEpochMilli(ini ?: System.currentTimeMillis()).atZone(zona)
+        val dia = f.toLocalDate().toString()
+        val hora = if (todoElDia || ini == null) "" else String.format("%02d:%02d", f.hour, f.minute)
+        val nota = listOf(desc, lugar).filter { it.isNotBlank() }.joinToString(" - ").replace(Regex("\\s+"), " ")
+        val q = { t: String -> org.json.JSONObject.quote(t) }
+        val js = "(function(){ if (!window.abrirNuevo) return; abrirNuevo(${q(dia)});" +
+            " var g = function(x){ return document.getElementById(x); };" +
+            " g('etexto').value = ${q(titulo)}; g('enotas').value = ${q(nota)};" +
+            (if (hora.isNotEmpty()) " g('ehora').value = ${q(hora)};" else "") +
+            " g('etipo').value = 'cita'; if (g('etipo').onchange) g('etipo').onchange(); })()"
+        elegir(pestanas[0])
+        ejecutar(pestanas[0], js)
     }
 
     private fun ejecutar(p: Pestana, js: String) {
