@@ -7,9 +7,12 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -43,6 +46,19 @@ object Widgets {
         val boton = if (oscuro) R.drawable.w_boton_oscuro else R.drawable.w_boton_claro
         val hoy = if (oscuro) R.drawable.w_hoy_oscuro else R.drawable.w_hoy_claro
     }
+
+    /** 1-dic: HyperOS no hace caso a los tintes en los widgets (setColorFilter / setBackgroundTintList): todo salía
+     *  del mismo color. Ahora cada punto o barra es una imagen ya pintada con su color (se reutiliza por color). */
+    private val imagenes = HashMap<String, Bitmap>()
+    private fun imagen(c: Context, col: Int, anchoDp: Float, altoDp: Float, radioDp: Float): Bitmap =
+        imagenes.getOrPut("$col|$anchoDp|$altoDp|$radioDp") {
+            val d = c.resources.displayMetrics.density
+            val w = maxOf(1, (anchoDp * d).toInt()); val h = maxOf(1, (altoDp * d).toInt())
+            Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { b ->
+                Canvas(b).drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), radioDp * d, radioDp * d,
+                    Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
+            }
+        }
 
     private fun paleta(c: Context): Paleta {
         val t = c.getSharedPreferences("sincro", Context.MODE_PRIVATE).getString("tema", null)
@@ -180,7 +196,7 @@ object Widgets {
                 r.setTextViewText(R.id.t, o.optString("tt", o.optString("t")))   // importante: en rojo (sin ❗, como pidió D)
                 r.setTextColor(R.id.t, when { hecho -> p.suave; imp -> p.rojo; else -> p.texto })
                 r.setTextViewText(R.id.s, sub); r.setTextColor(R.id.s, if (atrasada) p.rojo else p.suave)
-                r.setInt(R.id.barra, "setColorFilter", try { Color.parseColor(o.optString("c")) } catch (_: Exception) { p.suave })
+                r.setImageViewBitmap(R.id.barra, imagen(c, try { Color.parseColor(o.optString("c")) } catch (_: Exception) { p.suave }, 5f, 38f, 2.5f))
                 r.setOnClickFillInIntent(R.id.fila, Intent().putExtra("accion", "abrir").putExtra("dia", o.optString("d")))
                 val k = o.optString("k")
                 if (o.optString("tipo") == "tarea" && k.isNotEmpty() && !hecho && (atrasada || o.optBoolean("pasada"))) {   // solo cuando ya ha llegado su hora
@@ -260,7 +276,7 @@ object Widgets {
                 val idQ = c.resources.getIdentifier("q${n}_$j", "id", c.packageName)
                 val col = cols.getOrNull(j)
                 v.setViewVisibility(idQ, if (col == null) View.GONE else View.VISIBLE)
-                if (col != null) v.setInt(idQ, "setColorFilter", if (delMes) col else (col and 0x00FFFFFF) or 0x55000000)
+                if (col != null) v.setImageViewBitmap(idQ, imagen(c, if (delMes) col else (col and 0x00FFFFFF) or 0x55000000, 7f, 7f, 3.5f))
             }
             v.setOnClickPendingIntent(idC, abrir(c, wid * 100 + n, dia = iso, pestana = "cal"))
             dia.add(Calendar.DAY_OF_MONTH, 1)
@@ -298,10 +314,8 @@ object Widgets {
             for (i in 0 until cs.length()) { val o = cs.getJSONObject(i); porDia.getOrPut(o.optString("d")) { mutableListOf() } += o }
         }
         val celda = if (p.oscuro) R.drawable.w_celda_oscuro else R.drawable.w_celda_claro
-        // fondo de cada cosa: teñido con esquinas redondas en Android 12+; en los anteriores, color liso
-        fun fondo(id: Int, color: Int) =
-            if (Build.VERSION.SDK_INT >= 31) v.setColorStateList(id, "setBackgroundTintList", ColorStateList.valueOf(color))
-            else v.setInt(id, "setBackgroundColor", color)
+        // fondo de cada cosa: color liso (1-dic: HyperOS no respeta el tinte y todo salía del mismo color)
+        fun fondo(id: Int, color: Int) = v.setInt(id, "setBackgroundColor", color)
         val dia = m.clone() as Calendar
         dia.add(Calendar.DAY_OF_MONTH, -((m.get(Calendar.DAY_OF_WEEK) + 5) % 7))   // empezar en lunes
         for (n in 0 until 42) {
@@ -336,7 +350,7 @@ object Widgets {
                         setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) } else t)
                     v.setTextColor(idE, claro(if (hecho) p.suave else p.texto))
                     // color de la cosa, suave (como en la web); lo hecho y los otros meses, más claro aún
-                    val alfa = if (hecho || !delMes) 0x22 else if (p.oscuro) 0x55 else 0x40
+                    val alfa = if (hecho || !delMes) 0x26 else if (p.oscuro) 0x66 else 0x55
                     fondo(idE, (col and 0x00FFFFFF) or (alfa shl 24))
                 }
             }

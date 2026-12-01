@@ -9,6 +9,10 @@
     <TextView android:id="@+id/cdias" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4" android:gravity="center"
         android:maxLines="1" android:text="@string/w_prev_dias" android:textStyle="bold" android:textColor="#0288D1" android:fontFamily="@font/nunito"
         android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="64dp" android:autoSizeStepGranularity="1dp"/>
+    <!-- 1-dic: barra de lo que ya ha pasado desde que se apuntó (imagen pintada por la app) -->
+    <ImageView android:id="@+id/cbarra" android:layout_width="match_parent" android:layout_height="7dp" android:layout_marginTop="2dp"
+        android:layout_marginBottom="2dp" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:scaleType="fitXY"
+        android:visibility="gone" android:contentDescription="@null"/>
     <Chronometer android:id="@+id/ccrono" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="3" android:gravity="center"
         android:maxLines="1" android:textStyle="bold" android:textColor="#0288D1" android:fontFamily="@font/nunito" android:visibility="gone"
         android:includeFontPadding="false" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="6dp" android:autoSizeMaxTextSize="40dp" android:autoSizeStepGranularity="1dp"/>

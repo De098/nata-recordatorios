@@ -9,7 +9,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -96,7 +100,7 @@ object Cuenta {
             // sin elegir o borrada: tocar para elegir otra
             v.setTextViewText(R.id.cnombre, c.getString(R.string.w_nombre_cuenta))
             v.setTextViewText(R.id.cdias, c.getString(R.string.wc_elegir))
-            v.setViewVisibility(R.id.ccrono, View.GONE); v.setViewVisibility(R.id.cfecha, View.GONE)
+            v.setViewVisibility(R.id.ccrono, View.GONE); v.setViewVisibility(R.id.cfecha, View.GONE); v.setViewVisibility(R.id.cbarra, View.GONE)
             v.setOnClickPendingIntent(R.id.raiz, PendingIntent.getActivity(c, 9800 + wid,
                 Intent(c, CuentaConfig::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
@@ -111,6 +115,7 @@ object Cuenta {
             Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra(MainActivity.EXTRA_DIA, dia.toString()).putExtra(MainActivity.EXTRA_PESTANA, "cal"),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        barra(c, am, wid, v, item, ahora, p.oscuro)
         var proxima: LocalDateTime
         if (!item.conHora) {
             val n = ChronoUnit.DAYS.between(ahora.toLocalDate(), dia)
@@ -142,6 +147,29 @@ object Cuenta {
         if (proxima > ahora) avisarEn(c, wid, proxima)
         am.updateAppWidget(wid, v)
     }
+}
+
+/** 1-dic: barra de progreso de la cuenta atrás, del día en que se apuntó hasta el día que llega; con el color de la cosa.
+ *  Es una imagen ya pintada (HyperOS no respeta los tintes en los widgets). */
+private fun barra(c: Context, am: AppWidgetManager, wid: Int, v: RemoteViews, item: Item, ahora: LocalDateTime, oscuro: Boolean) {
+    val desde = try { item.creado?.let { LocalDateTime.parse(it) } } catch (_: Exception) { null }
+    val hasta = if (item.conHora) item.inicio else item.inicio.toLocalDate().atStartOfDay()
+    if (desde == null || !hasta.isAfter(desde)) { v.setViewVisibility(R.id.cbarra, View.GONE); return }
+    val total = Duration.between(desde, hasta).toMinutes().toDouble().coerceAtLeast(1.0)
+    val hecho = (Duration.between(desde, ahora).toMinutes() / total).coerceIn(0.0, 1.0)
+    val hex = Nucleo.COLORES_HEX.firstOrNull { it.first == item.color }?.second ?: "#29b6f6"   // sin color: azul de la app
+    val col = Color.parseColor(if (hex == "#000000" && oscuro) "#c0bfbc" else hex)
+    val d = c.resources.displayMetrics.density
+    val anchoDp = (am.getAppWidgetOptions(wid).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 120) - 28).coerceAtLeast(40)
+    val w = (anchoDp * d).toInt(); val h = (7 * d).toInt(); val r = h / 2f
+    val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val cv = Canvas(b); val pintura = Paint(Paint.ANTI_ALIAS_FLAG)
+    pintura.color = (col and 0x00FFFFFF) or 0x40000000
+    cv.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), r, r, pintura)
+    pintura.color = col
+    if (hecho > 0) cv.drawRoundRect(RectF(0f, 0f, maxOf(h.toFloat(), (w * hecho).toFloat()), h.toFloat()), r, r, pintura)
+    v.setImageViewBitmap(R.id.cbarra, b)
+    v.setViewVisibility(R.id.cbarra, View.VISIBLE)
 }
 
 class WCuenta : AppWidgetProvider() {

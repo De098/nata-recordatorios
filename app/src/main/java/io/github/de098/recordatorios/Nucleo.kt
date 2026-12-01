@@ -36,6 +36,7 @@ data class Item(
     val alarma: Boolean = false,         // 11-nov: el aviso suena como despertador y sale a pantalla completa
     val cuenta: Boolean = false,         // 11-nov: cuenta atrás («faltan N días»)
     val conHora: Boolean = false,        // cuenta atrás con hora (si no, es de un día entero)
+    val creado: String? = null,          // 1-dic: cuándo se apuntó (AAAA-MM-DDTHH:MM), para la barra del widget Cuenta atrás
 ) {
     /** Cumpleaños y cuentas atrás sin hora: sin hora. */
     val todoElDia get() = cumple || (cuenta && !conHora)
@@ -213,7 +214,7 @@ object Nucleo {
                 val hasta = diaIso(j.opt("hasta"))
                 val salvo = j.optJSONArray("salvo")?.let { a -> (0 until a.length()).mapNotNull { k -> diaIso(a.opt(k)) }.toSet() } ?: emptySet()
                 lista += Item(j.getString("id"), texto, tipo, inicio, repetir, ciclo, color, cada, importante(texto),
-                    txt(j, "notas").trim(), avisos, cumple, nacido, antes, hasta, salvo, j.optBoolean("alarma"), cuenta, cuenta && j.optBoolean("conhora"))
+                    txt(j, "notas").trim(), avisos, cumple, nacido, antes, hasta, salvo, j.optBoolean("alarma"), cuenta, cuenta && j.optBoolean("conhora"), txt(j, "creado").ifEmpty { null })
             } catch (_: Exception) {
                 // archivo roto: se ignora
             }
@@ -278,7 +279,7 @@ object Nucleo {
         escribir(File(items, "$nuevoId.json"), j.toString(1))
         val salvoGuardado = j.optJSONArray("salvo")?.let { a -> (0 until a.length()).mapNotNull { k -> diaIso(a.opt(k)) }.toSet() } ?: emptySet()
         return Item(nuevoId, texto.trim(), tipo, inicio, repetir, ciclo, color, cada ?: (CADA_HORAS * 60),
-            importante(texto), notas, avisos, cumple, nacido, antes, diaIso(j.opt("hasta")), salvoGuardado, alarma, cuenta && !cumple, cuenta && !cumple && conHora)
+            importante(texto), notas, avisos, cumple, nacido, antes, diaIso(j.opt("hasta")), salvoGuardado, alarma, cuenta && !cumple, cuenta && !cumple && conHora, j.optString("creado").ifEmpty { null })
     }
 
     fun borrarItem(it: Item) {
