@@ -12,7 +12,7 @@
   // 10-nov (D): con la letra de Android más grande, agrandar TODO a la vez (como una lupa) en vez de solo la letra,
   // así no se descuadra. Tope 1,3 para que en móviles con letra enorme no quede la pantalla demasiado estrecha.
   // Ajustes guardados en este móvil (ver AJUSTES más abajo). Uso en las páginas: ajustes.leer("aviso"); al cambiar llega el evento «ajustes».
-  const AJ_DEF = {letra: 1, aviso: 1440, numsemana: false, lunasol: false, verhechos: true, alfinal: true, festivos: true, festPais: "", festRegion: ""};
+  const AJ_DEF = {letra: 1, aviso: 1440, numsemana: false, lunasol: false, verhechos: true, alfinal: true, festivos: true, festPais: "", festRegion: "", sonidos: false};
   const ajLeer = () => { try { return Object.assign({}, AJ_DEF, JSON.parse(localStorage.getItem("ajustes") || "{}")); } catch (e) { return Object.assign({}, AJ_DEF); } };
   const ajAvisar = k => { if (!k || k === "letra") ponerZoom(); window.dispatchEvent(new CustomEvent("ajustes", {detail: k})); };
   window.ajustes = {
@@ -359,6 +359,8 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
         <label class="acampo"><span>${tr("a_verhechos")}</span><input type="checkbox" class="aint" id="averhechos"></label>
         <label class="acampo"><span>${tr("a_festivos")}</span><input type="checkbox" class="aint" id="afest"></label>
         <label class="acampo" id="afestregl"><span>${tr("a_fest_region")}</span><select id="afestreg"></select></label>
+        <div class="acampo col" id="asonidosg"><label class="acampo afila"><span>${tr("a_sonidos")}</span><input type="checkbox" class="aint" id="asonidos"></label>
+          <p class="anota">${tr("a_sonidos_nota")}</p></div>
         <label class="acampo aapp"><span>${tr("a_horadia")}</span><select id="ahoradia">${HORAS(5, 12).map(h => `<option>${h}</option>`).join("")}</select></label>
         <label class="acampo aapp"><span>${tr("a_resumen")}</span><select id="aresumen"><option value="no">${tr("a_no")}</option>${HORAS(6, 11).map(h => `<option>${h}</option>`).join("")}</select></label>
       </div>
@@ -524,6 +526,10 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
     f.querySelector("#afestpais").onchange = ev => { window.ajustes.poner("festRegion", ""); window.ajustes.poner("festPais", ev.target.value); aPintar(); };
     window.addEventListener("festivos", aPintar);   // la lista de países llega un poco después
     f.querySelector("#aalfinal").onchange = ev => window.ajustes.poner("alfinal", ev.target.checked);
+    // 1-dic (D): sonido propio por aviso; solo en la app (los sonidos son del móvil)
+    { let hay = false; try { hay = !!(window.Recordatorios && window.Recordatorios.sonidos); } catch (e) {}
+      f.querySelector("#asonidosg").hidden = !hay;
+      f.querySelector("#asonidos").onchange = ev => window.ajustes.poner("sonidos", ev.target.checked); }
     // 11-nov (D): contraseña de los candados (la hace la página de Notas). Desde el calendario se pasa a Notas con un
     // aviso en localStorage (en la app son dos vistas ya cargadas: Notas lo recoge con el evento «storage», como la guía)
     for (const [id, q] of [["#acandcambiar", "cambiar"], ["#acandolvido", "olvidar"]]) f.querySelector(id).onclick = () => {
@@ -556,6 +562,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
     f.querySelector("#alunasol").checked = !!a.lunasol;
     f.querySelector("#averhechos").checked = a.verhechos !== false;
     f.querySelector("#aalfinal").checked = a.alfinal !== false;
+    f.querySelector("#asonidos").checked = !!a.sonidos;
     pintarFestivos(f, a);
     const app = window.Recordatorios;
     if (app && app.ajusteNat) try {

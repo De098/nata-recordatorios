@@ -161,6 +161,10 @@ class MainActivity : Activity() {
             try { startActivityForResult(i, PEDIR_CARPETA) } catch (_: Exception) { aviso(getString(R.string.err_carpetas)) }
         }
 
+        /** 1-dic: sonido propio por aviso (Ajustes → «Sonido propio por aviso»): lista de sonidos y probar uno. */
+        @JavascriptInterface fun sonidos(): String = Sonidos.lista(this@MainActivity)
+        @JavascriptInterface fun probarSonido(uri: String) = Sonidos.probar(this@MainActivity, uri)
+
         /** Menú del logo: versión de la app, la que pone el build (versionName); cambia sola al compilar. */
         @JavascriptInterface
         fun version(): String =

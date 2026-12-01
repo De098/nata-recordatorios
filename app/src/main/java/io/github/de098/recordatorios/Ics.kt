@@ -62,7 +62,9 @@ object Ics {
         val minDia = N.horaDia.toSecondOfDay() / 60
         for (it in lista.sortedBy { it.inicio }) {
             val sinHora = it.todoElDia
-            val inicio = if (it.cumple) it.inicio.withYear(it.nacido ?: LocalDate.now().year) else it.inicio
+            val inicio = if (it.cumple) it.inicio.withYear(it.nacido ?: LocalDate.now().year)
+                else if (it.repetir in N.REGLAS_MES) N.siguiente(it, it.inicio.minusMinutes(1)) ?: it.inicio   // 1-dic: que empiece en una vez de verdad
+                else it.inicio
             val partes = if (it.repetir == "ciclo" && it.ciclo != null) it.ciclo.first else 1
             for (k in 0 until partes) {
                 val ini = inicio.plusDays(k.toLong())
@@ -78,6 +80,9 @@ object Ics {
                 val regla = when (it.repetir) {
                     "diario" -> "FREQ=DAILY"; "semanal" -> "FREQ=WEEKLY"; "mensual" -> "FREQ=MONTHLY"; "anual" -> "FREQ=YEARLY"
                     "ciclo" -> it.ciclo?.let { c -> "FREQ=DAILY;INTERVAL=${c.first + c.second}" }
+                    // 1-dic: «el último viernes de cada mes» (BYDAY=-1FR) y «el último día de cada mes» (BYMONTHDAY=-1)
+                    "mes_semana" -> "FREQ=MONTHLY;BYDAY=${it.semana}${DIAS_ICS.entries.first { d -> d.value.value == it.dsem }.key}"
+                    "mes_ultimo" -> "FREQ=MONTHLY;BYMONTHDAY=-1"
                     else -> null
                 }
                 if (regla != null) {
@@ -149,7 +154,7 @@ object Ics {
     class Nuevo(val id: String, val texto: String, val tipo: String, val inicio: LocalDateTime, val repetir: String,
                 val ciclo: Pair<Int, Int>?, val avisos: List<Int>, val color: String, val cumple: Boolean, val nacido: Int?,
                 val notas: String, val alarma: Boolean, val cuenta: Boolean, val conHora: Boolean,
-                val hasta: LocalDate?, val salvo: Set<LocalDate>) {
+                val hasta: LocalDate?, val salvo: Set<LocalDate>, val semana: Int = 0, val dsem: Int = 0) {
         /** Ya no va a volver a tocar: sin repetición y de antes de hoy, o con la serie terminada antes de hoy. */
         val pasada: Boolean get() {
             val hoy = LocalDate.now()
@@ -275,6 +280,7 @@ object Ics {
 
         // repetición
         var repetir = "no"; var ciclo: Pair<Int, Int>? = null; var rara = false
+        var semana = 0; var dsem = 0   // 1-dic: «mes_semana»
         var hasta: LocalDate? = null
         var dias = listOf<DayOfWeek>()   // semanal con varios días: una cosa por cada día
         val rr = e.p("RRULE")?.valor?.split(';')?.mapNotNull { x -> x.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0].uppercase() to it[1] } }?.toMap()
@@ -293,7 +299,14 @@ object Ics {
                     if (diaMes != null || mes != null) rara = true
                     else if (cada == 1) repetir = "semanal" else if (7 * cada - 1 <= 30) { repetir = "ciclo"; ciclo = 1 to 7 * cada - 1 } else rara = true
                 }
-                "MONTHLY" -> if (cada != 1 || porDia.isNotEmpty() || mes != null || (diaMes != null && diaMes != inicio.dayOfMonth)) rara = true else repetir = "mensual"
+                "MONTHLY" -> if (cada == 1 && mes == null && porDia.isEmpty() && diaMes == -1) repetir = "mes_ultimo"
+                    else if (cada == 1 && mes == null && diaMes == null && porDia.size == 1 &&
+                        Regex("""\+?([1-4])(MO|TU|WE|TH|FR|SA|SU)|-1(MO|TU|WE|TH|FR|SA|SU)""").matches(porDia[0])) {
+                        repetir = "mes_semana"
+                        semana = if (porDia[0].startsWith("-")) -1 else porDia[0].trimStart('+').take(1).toInt()
+                        dsem = DIAS_ICS.getValue(porDia[0].takeLast(2)).value
+                    }
+                    else if (cada != 1 || porDia.isNotEmpty() || mes != null || (diaMes != null && diaMes != inicio.dayOfMonth)) rara = true else repetir = "mensual"
                 "YEARLY" -> if (cada != 1 || porDia.isNotEmpty() || diaMes != null && diaMes != inicio.dayOfMonth ||
                     mes != null && mes != inicio.monthValue) rara = true else repetir = "anual"
                 else -> rara = true
@@ -306,6 +319,7 @@ object Ics {
                     val porSemana = dias.size.coerceAtLeast(1)
                     val h = when (repetir) {
                         "diario" -> d.plusDays(n - 1); "mensual" -> d.plusMonths(n - 1); "anual" -> d.plusYears(n - 1)
+                        "mes_semana", "mes_ultimo" -> d.plusMonths(n - 1).with(TemporalAdjusters.lastDayOfMonth())
                         "semanal" -> d.plusWeeks((n - 1) / porSemana + 1).minusDays(1)
                         else -> d.plusDays((n - 1) * (ciclo!!.first + ciclo!!.second))
                     }
@@ -348,7 +362,7 @@ object Ics {
         val id0 = idDe(uid, "$texto|${ini0}")
 
         fun nuevo(id: String, ini: LocalDateTime) = Nuevo(id, titulo, tipo, ini, repetir, ciclo, avisos, color, cumple, nacido,
-            notas, alarma, cuenta, conHora, hasta, salvo)
+            notas, alarma, cuenta, conHora, hasta, salvo, semana, dsem)
         val lista = if (repetir == "semanal" || (repetir == "ciclo" && dias.isNotEmpty())) {
             if (dias.isEmpty() || dias == listOf(inicio.dayOfWeek)) listOf(nuevo(id0, inicio))
             else dias.mapIndexed { k, d ->
@@ -379,7 +393,8 @@ object Ics {
             if (x.pasada && !pasadas) { saltadas++; continue }
             if (!ID.matches(x.id)) continue
             val it = N.guardarItem(x.texto, x.inicio, x.repetir, x.tipo, 1440, x.ciclo, x.avisos, null, x.color, id = x.id,
-                cumple = x.cumple, nacido = x.nacido, notas0 = x.notas, alarma = x.alarma, cuenta = x.cuenta, conHora = x.conHora)
+                cumple = x.cumple, nacido = x.nacido, notas0 = x.notas, alarma = x.alarma, cuenta = x.cuenta, conHora = x.conHora,
+                extra = if (x.repetir == "mes_semana") mapOf("semana" to x.semana, "dsem" to x.dsem) else emptyMap())
             // fin de la serie y días quitados (guardarItem conserva los de antes: aquí mandan los del archivo)
             val f = File(File(N.base, "items"), "${it.id}.json")
             val j = JSONObject(f.readText())

@@ -330,4 +330,32 @@
     <!-- 29-nov (D): papelera -->
     <string name="cal_a_papelera">🗑 Mis à la corbeille : %1$s</string>
     <string name="cal_recuperado">↩ Restauré : %1$s</string>
+    <!-- 1-dic: «el último viernes de cada mes», «el último día de cada mes» y sonido propio por aviso -->
+    <string name="rep_mes_semana">Chaque mois, un jour de la semaine</string>
+    <string name="rep_mes_ultimo">Dernier jour de chaque mois</string>
+    <string name="r_mes_ultimo">Le dernier jour de chaque mois à %1$s</string>
+    <string name="r_mes_semana">%1$s %2$s de chaque mois à %3$s</string>
+    <string name="canal_sonido">Son : %1$s</string>
+    <string name="canal_sonido_desc">Rappels avec ce son choisi</string>
+    <string-array name="mes_ord">
+        <item>le premier</item>
+        <item>le deuxième</item>
+        <item>le troisième</item>
+        <item>le quatrième</item>
+        <item>le dernier</item>
+        <item>le premier</item>
+        <item>le deuxième</item>
+        <item>le troisième</item>
+        <item>le quatrième</item>
+        <item>le dernier</item>
+    </string-array>
+    <integer-array name="dias_fem">
+        <item>0</item>
+        <item>0</item>
+        <item>0</item>
+        <item>0</item>
+        <item>0</item>
+        <item>0</item>
+        <item>0</item>
+    </integer-array>
 </resources>

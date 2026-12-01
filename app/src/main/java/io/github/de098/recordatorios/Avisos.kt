@@ -155,7 +155,9 @@ object Avisos {
 
         val nm = c.getSystemService(NotificationManager::class.java)
         if (hecha) nm.cancel(id)   // por si estaba sonando la alarma: que calle antes de enseñar «Hecha»
-        val b = Notification.Builder(c, if (alarma) CANAL_ALARMA else tipo)
+        // 1-dic: sonido propio de esa tarea o cita (su propio canal); al pasar a «Hecha», el canal normal
+        val sonido = if (hecha || alarma) "" else i.getStringExtra("sonido").orEmpty()
+        val b = Notification.Builder(c, if (alarma) CANAL_ALARMA else if (sonido.isNotEmpty()) Sonidos.canal(c, sonido, tipo) else tipo)
             .setSmallIcon(R.drawable.ic_aviso)
             .setColor(c.getColor(R.color.acento))
             .setContentTitle(tit)

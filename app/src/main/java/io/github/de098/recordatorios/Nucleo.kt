@@ -5,11 +5,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.text.Normalizer
+import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import java.time.temporal.TemporalAdjusters
 import java.util.UUID
 
 /** Aviso «al empezar el día» dentro de la lista de avisos (en los archivos se guarda como "dia"). */
@@ -37,6 +40,9 @@ data class Item(
     val cuenta: Boolean = false,         // 11-nov: cuenta atrás («faltan N días»)
     val conHora: Boolean = false,        // cuenta atrás con hora (si no, es de un día entero)
     val creado: String? = null,          // 1-dic: cuándo se apuntó (AAAA-MM-DDTHH:MM), para la barra del widget Cuenta atrás
+    val semana: Int = 0,                 // 1-dic, repetir «mes_semana»: 1-4 = primer…cuarto, -1 = último
+    val dsem: Int = 0,                   //   y el día de la semana (1 = lunes … 7 = domingo)
+    val sonido: String = "",             // 1-dic: sonido propio del aviso (uri de Android); vacío = el del canal
 ) {
     /** Cumpleaños y cuentas atrás sin hora: sin hora. */
     val todoElDia get() = cumple || (cuenta && !conHora)
@@ -53,7 +59,9 @@ object Nucleo {
         180 to s(R.string.cada_180), 360 to s(R.string.cada_360), 720 to s(R.string.cada_720), 1440 to s(R.string.cada_1440))
     val GRACIA_CITA: Duration = Duration.ofHours(2)   // aviso «a la hora»: aún vale un rato después
     val REPETIR get() = listOf("no" to s(R.string.rep_no), "diario" to s(R.string.rep_diario), "semanal" to s(R.string.rep_semanal),
-        "mensual" to s(R.string.rep_mensual), "ciclo" to s(R.string.rep_ciclo), "anual" to s(R.string.rep_anual))
+        "mensual" to s(R.string.rep_mensual), "mes_semana" to s(R.string.rep_mes_semana), "mes_ultimo" to s(R.string.rep_mes_ultimo), "ciclo" to s(R.string.rep_ciclo), "anual" to s(R.string.rep_anual))
+    /** 1-dic (D): «el primer sábado / el último viernes de cada mes» y «el último día de cada mes». */
+    val REGLAS_MES = setOf("mes_semana", "mes_ultimo")
     val HORA_CUMPLE: LocalTime = LocalTime.of(9, 0)
     val AVISOS_CUMPLE = listOf(1440, DIA)
     val AVISOS get() = listOf(0 to s(R.string.av_0), 30 to s(R.string.av_30), 60 to s(R.string.av_60), 120 to s(R.string.av_120),
@@ -214,12 +222,23 @@ object Nucleo {
                 val hasta = diaIso(j.opt("hasta"))
                 val salvo = j.optJSONArray("salvo")?.let { a -> (0 until a.length()).mapNotNull { k -> diaIso(a.opt(k)) }.toSet() } ?: emptySet()
                 lista += Item(j.getString("id"), texto, tipo, inicio, repetir, ciclo, color, cada, importante(texto),
-                    txt(j, "notas").trim(), avisos, cumple, nacido, antes, hasta, salvo, j.optBoolean("alarma"), cuenta, cuenta && j.optBoolean("conhora"), txt(j, "creado").ifEmpty { null })
+                    txt(j, "notas").trim(), avisos, cumple, nacido, antes, hasta, salvo, j.optBoolean("alarma"), cuenta, cuenta && j.optBoolean("conhora"), txt(j, "creado").ifEmpty { null }).conExtras(j)
             } catch (_: Exception) {
                 // archivo roto: se ignora
             }
         }
         return lista
+    }
+
+    /** 1-dic: semana/dsem (si faltan, del día de inicio) y sonido. */
+    private fun Item.conExtras(j: JSONObject): Item {
+        var sem = 0; var ds = 0
+        if (repetir in REGLAS_MES) {
+            ds = j.optInt("dsem", 0).takeIf { it in 1..7 } ?: inicio.dayOfWeek.value
+            sem = j.optInt("semana", 0).takeIf { it in listOf(1, 2, 3, 4, -1) }
+                ?: if (inicio.dayOfMonth + 7 > inicio.toLocalDate().lengthOfMonth()) -1 else (inicio.dayOfMonth - 1) / 7 + 1
+        }
+        return copy(semana = sem, dsem = ds, sonido = txt(j, "sonido"))
     }
 
     private fun leerAviso(v: Any?): Int? = when (v) {
@@ -242,7 +261,8 @@ object Nucleo {
     fun guardarItem(texto: String, inicio: LocalDateTime, repetir: String, tipo: String = "tarea", antes0: Int = 1440,
                     ciclo: Pair<Int, Int>? = null, avisos0: List<Int>? = null, cada: Int? = null, color: String = "",
                     id: String? = null, cumple: Boolean = false, nacido: Int? = null, notas0: String? = null,
-                    alarma: Boolean = false, cuenta: Boolean = false, conHora: Boolean = false): Item {
+                    alarma: Boolean = false, cuenta: Boolean = false, conHora: Boolean = false,
+                    extra: Map<String, Any?> = emptyMap()): Item {
         val previo = id?.let { try { JSONObject(File(items, "$it.json").readText()) } catch (_: Exception) { null } } ?: JSONObject()
         val ahoraTxt = LocalDateTime.now().format(ISO_MIN)
         val nuevoId = id ?: UUID.randomUUID().toString().replace("-", "").take(12)
@@ -266,6 +286,8 @@ object Nucleo {
             if (nacido != null) j.put("nacido", nacido)
         }
         if (color.isNotEmpty()) j.put("color", color)
+        // 1-dic: semana/dsem, sonido; null o "" = quitar. Lo que no venga se conserva (copiado de «previo»).
+        for ((k, v) in extra) if (v == null || v == "") j.remove(k) else j.put(k, v)
         if (alarma) j.put("alarma", true)
         if (cuenta && !cumple) { j.put("cuenta", true); if (conHora) j.put("conhora", true) }
         val avisos = avisos0 ?: if (antes0 >= 0) listOf(antes0) else emptyList()
@@ -279,7 +301,7 @@ object Nucleo {
         escribir(File(items, "$nuevoId.json"), j.toString(1))
         val salvoGuardado = j.optJSONArray("salvo")?.let { a -> (0 until a.length()).mapNotNull { k -> diaIso(a.opt(k)) }.toSet() } ?: emptySet()
         return Item(nuevoId, texto.trim(), tipo, inicio, repetir, ciclo, color, cada ?: (CADA_HORAS * 60),
-            importante(texto), notas, avisos, cumple, nacido, antes, diaIso(j.opt("hasta")), salvoGuardado, alarma, cuenta && !cumple, cuenta && !cumple && conHora, j.optString("creado").ifEmpty { null })
+            importante(texto), notas, avisos, cumple, nacido, antes, diaIso(j.opt("hasta")), salvoGuardado, alarma, cuenta && !cumple, cuenta && !cumple && conHora, j.optString("creado").ifEmpty { null }).conExtras(j)
     }
 
     fun borrarItem(it: Item) {
@@ -412,9 +434,25 @@ object Nucleo {
     }
 
     /** La última vez que tocaba (<= ahora), o null si aún no ha tocado nunca (sin mirar hasta / salvo). */
+    /** 1-dic: la vez del mes `ym` en las repeticiones mes_semana / mes_ultimo, a la hora de inicio. */
+    private fun diaRegla(it: Item, ym: YearMonth): LocalDateTime {
+        val d = when {
+            it.repetir == "mes_ultimo" -> ym.atEndOfMonth()
+            it.semana > 0 -> ym.atDay(1).with(TemporalAdjusters.dayOfWeekInMonth(it.semana, DayOfWeek.of(it.dsem)))
+            else -> ym.atDay(1).with(TemporalAdjusters.lastInMonth(DayOfWeek.of(it.dsem)))
+        }
+        return d.atTime(it.inicio.toLocalTime())
+    }
+
     private fun ultima0(it: Item, ahora: LocalDateTime): LocalDateTime? {
         val ini = it.inicio
         if (ini > ahora) return null
+        if (it.repetir in REGLAS_MES) {
+            val ym = YearMonth.from(ahora)
+            var o = diaRegla(it, ym)
+            if (o > ahora) o = diaRegla(it, ym.minusMonths(1))
+            return if (o >= ini) o else null
+        }
         return when (it.repetir) {
             "diario" -> ini.plusDays(dias(ini, ahora))
             "semanal" -> ini.plusWeeks(dias(ini, ahora) / 7)
@@ -441,6 +479,12 @@ object Nucleo {
     /** La próxima vez que toca (> ahora), o null si era de una vez y ya pasó (sin mirar hasta / salvo). */
     private fun siguiente0(it: Item, ahora: LocalDateTime): LocalDateTime? {
         val ini = it.inicio
+        if (it.repetir in REGLAS_MES) {   // la primera vez no tiene por qué ser el día de inicio
+            val b = maxOf(ahora, ini.minusMinutes(1))
+            var ym = YearMonth.from(b)
+            for (k in 0 until 3) { val o = diaRegla(it, ym); if (o > b) return o; ym = ym.plusMonths(1) }
+            return null
+        }
         if (ini > ahora) return ini
         val u = ultima0(it, ahora)!!
         return when (it.repetir) {
@@ -461,11 +505,7 @@ object Nucleo {
     /** Todas las veces que toca entre desde (incluido) y hasta (excluido). */
     fun ocurrencias(it: Item, desde: LocalDateTime, hasta: LocalDateTime): List<LocalDateTime> {
         var o: LocalDateTime? = ultima(it, desde)
-        if (o == null) {   // aún no ha tocado nunca: empezar por la primera vez que valga
-            o = it.inicio
-            val d = o.toLocalDate().toString()
-            if (d in it.salvo || (it.hasta != null && d > it.hasta)) o = siguiente(it, o)
-        }
+        if (o == null) o = siguiente(it, it.inicio.minusMinutes(1))   // aún no ha tocado nunca: la primera vez que valga
         val salida = mutableListOf<LocalDateTime>()
         while (o != null && o < hasta && salida.size < 400) {
             if (o >= desde) salida += o
@@ -622,6 +662,13 @@ object Nucleo {
             "diario" -> s(R.string.r_diario, hora)
             "semanal" -> s(R.string.r_semanal, DIAS_REP[ini.dayOfWeek.value - 1], hora)
             "mensual" -> s(R.string.r_mensual, ini.dayOfMonth, hora, ordinal(ini.dayOfMonth))
+            "mes_ultimo" -> s(R.string.r_mes_ultimo, hora)
+            "mes_semana" -> {   // 1-dic: el ordinal lleva su artículo y va en masculino o femenino según el día (italiano, portugués)
+                val ord = ctx.resources.getStringArray(R.array.mes_ord)
+                val fem = ctx.resources.getIntArray(R.array.dias_fem).getOrElse(it.dsem - 1) { 0 } == 1
+                val k = listOf(1, 2, 3, 4, -1).indexOf(it.semana).coerceAtLeast(0) + if (fem) 5 else 0
+                s(R.string.r_mes_semana, ord[k], DIAS[it.dsem - 1], hora).replaceFirstChar { c -> c.uppercase() }
+            }
             "ciclo" -> {
                 val (si, no) = it.ciclo!!
                 val t = if (si == 1 && no == 1) s(R.string.r_ciclo_1_1) else n(R.plurals.r_ciclo, si, si, no)

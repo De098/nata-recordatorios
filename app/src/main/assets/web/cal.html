@@ -441,6 +441,9 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
       <label class="campo" id="erepetir-et"><span data-t="repetir">Repetir</span><select id="erepetir"></select></label>
       <label class="campo" id="eciclo-si"><span data-t="dias_si">Días que sí</span><input id="esi" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
       <label class="campo" id="eciclo-no"><span data-t="dias_no">Días que no</span><input id="eno" type="number" min="1" max="30" value="1" inputmode="numeric"></label>
+      <!-- 1-dic (D): «el primer sábado / el último viernes de cada mes» (las opciones las pone el script, traducidas) -->
+      <label class="campo" id="emes-n" hidden><span data-t="mes_cual">Cuál</span><select id="esemana"></select></label>
+      <label class="campo" id="emes-d" hidden><span data-t="dia_semana">Día de la semana</span><select id="edsem"></select></label>
     </div>
     <div class="grupo" id="eavisos-et">
       <label class="campo"><span data-t="avisar">Avisar</span><select id="eavmas"></select></label>
@@ -449,6 +452,7 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
     </div>
     <div class="grupo">
       <label class="campo" id="ecada-et"><span data-t="recordar_cada">Recordar cada</span><select id="ecada"></select></label>
+      <label class="campo" id="esonido-et" hidden><span data-t="sonido">Sonido</span><select id="esonido"></select></label>   <!-- 1-dic: Ajustes → «Sonido propio por aviso» -->
       <div class="campo ccolor"><span data-t="color">Color</span>
         <div class="cder"><div class="circulos" id="ecirculos"></div><b id="ecolornom"></b></div>
         <select id="ecolor" hidden></select></div>
@@ -767,6 +771,8 @@ function ponerOpciones() {
   const lista = (sel, pares) => $(sel).replaceChildren(...pares.map(([v, n]) => { const x = el("option", "", n); x.value = v; return x; }));
   lista("erepetir", o.repetir.map(([v, n]) => [v, n.replace(/ \(.*\)$/, "")]));   // «Días salteados» / «Alternating days» sin el paréntesis
   lista("ecada", o.cada); lista("ecolor", o.colores);
+  lista("esemana", [1, 2, 3, 4, -1].map((v, i) => [v, tr("mes_ord_op")[i]]));
+  lista("edsem", [1, 2, 3, 4, 5, 6, 7].map(v => { const n = tr("diasL")[v % 7]; return [v, n[0].toUpperCase() + n.slice(1)]; }));
   $("eavisos").replaceChildren(...o.avisos.map(([v, n]) => {
     const l = el("label"), c = el("input"); c.type = "checkbox"; c.value = JSON.stringify(v);
     l.append(c, n); return l;
@@ -782,6 +788,10 @@ function verCampos() {
   $("ealarma-g").hidden = cumple || !window.Recordatorios;   // la alarma solo existe en la app
   $("enotas").hidden = cumple;   // cumples sin notas
   $("eciclo-si").hidden = $("eciclo-no").hidden = cumple || cuenta || $("erepetir").value !== "ciclo";
+  $("emes-n").hidden = $("emes-d").hidden = cumple || cuenta || $("erepetir").value !== "mes_semana";
+  // 1-dic: sonido propio (Ajustes); no en cumpleaños ni si suena la alarma
+  $("esonido-et").hidden = cumple || !(window.ajustes && ajustes.leer("sonidos")) || !hayRec("sonidos") || ($("ealarma").checked && !$("ealarma-g").hidden);
+  if (!$("esonido-et").hidden) ponerSonidos();
   for (const b of $("etipos").querySelectorAll("button")) b.classList.toggle("este", b.dataset.tipo === t);
   pintarColores();
   $("etexto").placeholder = cumple ? tr("de_quien") : cuenta ? tr("que_esperas") : tr("que_apuntar");
@@ -791,7 +801,28 @@ function verCampos() {
 }
 $("etipo").onchange = verCampos;
 $("econhora").onchange = verCampos;
-$("erepetir").onchange = verCampos;
+$("erepetir").onchange = () => { if ($("erepetir").value === "mes_semana") mesDesdeFecha(); verCampos(); };
+$("ealarma").addEventListener("change", verCampos);
+// 1-dic: «el primer / el último … de cada mes»: al elegirlo, sale el que cae en el día puesto
+function mesDesdeFecha() {
+  const f = $("efecha").value; if (!f) return;
+  const d = new Date(f + "T12:00"), fin = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  $("edsem").value = String((d.getDay() + 6) % 7 + 1);
+  $("esemana").value = String(d.getDate() + 7 > fin ? -1 : Math.floor((d.getDate() - 1) / 7) + 1);
+}
+const hayRec = f => { try { return !!(window.Recordatorios && Recordatorios[f]); } catch (e) { return false; } };
+let sonidosPuestos = false;
+function ponerSonidos(valor) {
+  const sel = $("esonido"), v = valor === undefined ? sel.value : valor;
+  if (!sonidosPuestos) {
+    let l = []; try { l = JSON.parse(Recordatorios.sonidos()) || []; } catch (e) {}
+    sel.replaceChildren(...[["", tr("sonido_def")], ...l].map(([u, n]) => { const o = el("option", "", n); o.value = u; return o; }));
+    sonidosPuestos = l.length > 0;
+  }
+  if (v && ![...sel.options].some(o => o.value === v)) { const o = el("option", "", tr("sonido_antes")); o.value = v; sel.append(o); }
+  sel.value = v || "";
+}
+$("esonido").onchange = () => { try { Recordatorios.probarSonido($("esonido").value); } catch (e) {} };   // que suene al elegirlo
 // 9-nov (D): el tipo se elige con pestañas con icono (el select #etipo queda oculto y es el que se lee al guardar)
 { const ic = {tarea: "casilla", cita: "cal", cumple: "cumple", cuenta: "reloj"};
   for (const b of $("etipos").querySelectorAll("button")) {
@@ -856,6 +887,7 @@ function abrirNuevo(dia) {
   else { const h = new Date(ahora.getTime() + 3600e3); $("ehora").value = `${String(h.getHours()).padStart(2,"0")}:00`; }
   $("etipo").value = conDia ? "cita" : "tarea"; tipoPrevio = $("etipo").value; $("enacido").value = "";
   $("erepetir").value = "no"; $("esi").value = 1; $("eno").value = 1;
+  mesDesdeFecha(); if (hayRec("sonidos")) ponerSonidos("");
   { const a = window.ajustes ? ajustes.leer("aviso") : 1440; ponerAvisos(a == null ? [] : [a]); }   // el aviso elegido en Ajustes
   $("ecada").value = String((datos.opciones || OP).cada_def);
   $("ecolor").value = ""; $("ealarma").checked = false; $("econhora").checked = false;
@@ -878,6 +910,8 @@ function abrirEditar(c) {
   $("enacido").value = c.nac || "";
   $("erepetir").value = c.r || "no";
   $("esi").value = (c.ciclo || [1, 1])[0]; $("eno").value = Math.max(1, (c.ciclo || [1, 1])[1]);
+  if (c.r === "mes_semana" && c.semana && c.dsem) { $("esemana").value = String(c.semana); $("edsem").value = String(c.dsem); } else mesDesdeFecha();
+  if (hayRec("sonidos")) ponerSonidos(c.sonido || "");
   ponerAvisos(c.avisos || []);
   $("ecada").value = String(cadaCercano(c.cada || 360));
   $("ecolor").value = c.col || "";
@@ -910,6 +944,8 @@ $("eguardar").onclick = () => {
     ciclo: [+$("esi").value || 1, +$("eno").value || 1], cada: +$("ecada").value, notas: $("enotas").value.trim()};
   if (d.tipo === "cita" || d.tipo === "cumple" || d.tipo === "cuenta") d.avisos = avisos;
   if (!$("ealarma-g").hidden) d.alarma = $("ealarma").checked;
+  if (d.repetir === "mes_semana") { d.semana = +$("esemana").value; d.dsem = +$("edsem").value; }
+  if (!$("esonido-et").hidden) d.sonido = $("esonido").value;
   if (d.tipo === "cuenta") { d.conhora = $("econhora").checked; if (!d.conhora) d.hora = "09:00"; }
   if (d.tipo === "cumple") { d.hora = "09:00"; d.nacido = +$("enacido").value || null; delete d.notas; }
   if (nuevo) mandar("/cal/anadir", JSON.stringify(d));

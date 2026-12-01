@@ -25,6 +25,7 @@ object Calendario {
         put("avisos", JSONArray(it.avisos.map { N.avisoJson(it) }))
         put("cada", it.cada); put("cumple", it.cumple); put("cuenta", it.cuenta); put("conhora", it.conHora); put("alarma", it.alarma); put("nac", it.nacido ?: JSONObject.NULL)
         put("notas", it.notas)
+        put("semana", it.semana); put("dsem", it.dsem); put("sonido", it.sonido)   // 1-dic
     }
 
     /** Copia rápida (sin pasar por texto): cada vez de algo repetido parte de los mismos datos. */
@@ -149,9 +150,19 @@ object Calendario {
         val avisos = validos.filter { it in pedidos } + pedidos.filter { it !in validos && it >= 0 }
         val cada = e.optInt("cada", -1).takeIf { c -> N.CADA.any { it.first == c } } ?: viejo?.cada ?: (N.CADA_HORAS * 60)
         val antes = avisos.filter { it >= 0 }.minOrNull() ?: -1
+        val extra = mutableMapOf<String, Any?>()
+        if (repetir == "mes_semana") {   // 1-dic: «el primer sábado / el último viernes de cada mes»
+            var sem = e.optInt("semana", viejo?.semana ?: 0); var ds = e.optInt("dsem", viejo?.dsem ?: 0)
+            if (sem !in listOf(1, 2, 3, 4, -1) || ds !in 1..7) {
+                ds = inicio.dayOfWeek.value
+                sem = if (inicio.dayOfMonth + 7 > inicio.toLocalDate().lengthOfMonth()) -1 else (inicio.dayOfMonth - 1) / 7 + 1
+            }
+            extra["semana"] = sem; extra["dsem"] = ds
+        }
+        if (e.has("sonido")) extra["sonido"] = N.txt(e, "sonido").take(300).ifEmpty { null }
         val it = N.guardarItem(texto, inicio, repetir, tipo, antes, ciclo, avisos, cada, color, id = viejo?.id,
             cumple = cumple, nacido = nacido, notas0 = if (e.has("notas")) N.txt(e, "notas").take(500) else null,
-            alarma = if (cumple) false else if (e.has("alarma")) e.optBoolean("alarma") else viejo?.alarma ?: false, cuenta = cuenta, conHora = conHora)
+            alarma = if (cumple) false else if (e.has("alarma")) e.optBoolean("alarma") else viejo?.alarma ?: false, cuenta = cuenta, conHora = conHora, extra = extra)
         // tarea repetida con inicio ya pasado → no avisar ya mismo de la vez vieja (al cambiar, solo si cambian fecha o repetición)
         val ahora = LocalDateTime.now()
         val cambia = viejo == null || viejo.inicio != inicio || viejo.repetir != repetir ||
@@ -213,7 +224,7 @@ object Calendario {
     // ---------------------------------------------------------------- avisos del móvil
 
     data class Aviso(val cuando: LocalDateTime, val titulo: String, val texto: String, val tipo: String,
-                     val dia: LocalDate, val id: String, val alarma: Boolean = false)
+                     val dia: LocalDate, val id: String, val alarma: Boolean = false, val sonido: String = "")
 
     private const val MAX_AVISOS = 200
 
@@ -234,15 +245,14 @@ object Calendario {
             if (Regex("[0-9a-f]{6,32}__\\d{8}T\\d{4}").matches(clave) && (N.claveHecha(clave) || !N.existe(clave.substringBefore("__")))) continue
             salida += Aviso(p.hasta, p.titulo, p.texto, p.tipo, try { LocalDate.parse(p.dia) } catch (_: Exception) { p.hasta.toLocalDate() }, p.id, p.alarma)
         }
-        fun poner(cuando: LocalDateTime, titulo: String, texto: String, tipo: String, dia: LocalDateTime, id: String, alarma: Boolean = false) {
+        fun poner(cuando: LocalDateTime, titulo: String, texto: String, tipo: String, dia: LocalDateTime, id: String, alarma: Boolean = false, sonido: String = "") {
             if (cuando <= ahora || cuando > fin) return
             val p = posp[id]
             if (p != null && cuando < p.hasta) return
-            salida += Aviso(cuando, titulo, texto, tipo, dia.toLocalDate(), id, alarma)
+            salida += Aviso(cuando, titulo, texto, tipo, dia.toLocalDate(), id, alarma, sonido)
         }
         for (it in N.leerItems()) {
-            if (it.tipo == "tarea") {
-                var veces = N.ocurrencias(it, ahora, fin)
+            if (it.tipo == "tarea") {                   var veces = N.ocurrencias(it, ahora, fin)
                 val p = N.pendiente(it, ahora)
                 if (p != null && p !in veces) veces = listOf(p) + veces
                 for ((n, o) in veces.withIndex()) {
@@ -252,7 +262,7 @@ object Calendario {
                     var t = o; var k = 0
                     while (t < tope && k < 60) {
                         poner(t, (if (it.imp) "‼ " else "🔔 ") + it.texto,
-                            N.conNotas(N.s(R.string.av_tocaba, N.fechaCorta(o, t)), it, " · ", 120), "tarea", o, N.clave(it, o), it.alarma)
+                            N.conNotas(N.s(R.string.av_tocaba, N.fechaCorta(o, t)), it, " · ", 120), "tarea", o, N.clave(it, o), it.alarma, it.sonido)
                         t = t.plusMinutes(it.cada.toLong()); k++
                     }
                 }
@@ -266,11 +276,11 @@ object Calendario {
                             poner(desde, (if (it.imp) "‼ " else "") + tit, N.conNotas(cuerpo, it, " · ", 120), "cumple", o, id)
                         } else if (it.cuenta) {
                             val (tit, cuerpo) = N.avisoCuenta(it, o, desde)
-                            poner(desde, (if (it.imp) "‼ " else "") + tit, N.conNotas(cuerpo, it, " · ", 120), "cita", o, id, it.alarma)
+                            poner(desde, (if (it.imp) "‼ " else "") + tit, N.conNotas(cuerpo, it, " · ", 120), "cita", o, id, it.alarma, it.sonido)
                         } else {
                             poner(desde, (if (it.imp) "‼ " else "📅 ") + it.texto,
                                 N.conNotas(N.fechaCorta(o, desde).replaceFirstChar { c -> c.uppercase() }, it, " · ", 120),
-                                it.tipo, o, id, it.alarma)
+                                it.tipo, o, id, it.alarma, it.sonido)
                         }
                     }
                 }
