@@ -345,6 +345,11 @@ html.estrecho #bnuevo { padding: 0 18px; right: 10px; }
 main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }   /* hueco para poder subir lo último por encima del botón */
 .dia { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .pista { color: var(--suave); font-size: .8rem; text-align: center; margin: 6px 0 0; }
+/* 1-dic (D): la firma ya no flota encima de lo demás: va al fondo de la página. Con poco contenido queda abajo del todo
+   de la pantalla; con mucho, después de lo último (en el hueco de abajo de main), y nunca tapa nada */
+body { position: relative; min-height: 100vh; min-height: 100dvh; }
+.firma { position: absolute; }
+html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>

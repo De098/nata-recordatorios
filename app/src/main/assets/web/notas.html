@@ -183,6 +183,11 @@ html.estrecho #bnueva { padding: 0 18px; right: 10px; }
   display: flex; align-items: center; color: var(--suave); font-size: .75rem; text-decoration: none; white-space: nowrap; z-index: 3; }
 main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }   /* hueco para poder subir la última nota por encima del botón */
 body:has(#editor.abierto) :is(#bnueva, .firma) { display: none; }
+/* 1-dic (D): la firma ya no flota encima de lo demás: va al fondo de la página. Con poco contenido queda abajo del todo
+   de la pantalla; con mucho, después de lo último (en el hueco de abajo de main), y nunca tapa nada */
+body { position: relative; min-height: 100vh; min-height: 100dvh; }
+.firma { position: absolute; }
+html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
