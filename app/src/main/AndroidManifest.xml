@@ -23,6 +23,7 @@
 
         <activity
             android:name=".MainActivity"
+            android:screenOrientation="portrait"
             android:label="@string/nombre_corto"
             android:exported="true"
             android:launchMode="singleTask"
@@ -50,6 +51,7 @@
         <receiver android:name=".PosponerReceiver" android:exported="false" />
         <activity
             android:name=".AlarmaActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -111,6 +113,7 @@
         </receiver>
         <activity
             android:name=".CuentaConfig"
+            android:screenOrientation="portrait"
             android:exported="true"
             android:excludeFromRecents="true"
             android:taskAffinity=""
