@@ -12,7 +12,7 @@
   // 10-nov (D): con la letra de Android más grande, agrandar TODO a la vez (como una lupa) en vez de solo la letra,
   // así no se descuadra. Tope 1,3 para que en móviles con letra enorme no quede la pantalla demasiado estrecha.
   // Ajustes guardados en este móvil (ver AJUSTES más abajo). Uso en las páginas: ajustes.leer("aviso"); al cambiar llega el evento «ajustes».
-  const AJ_DEF = {letra: 1, aviso: 1440, numsemana: false, verhechos: true, alfinal: true, festivos: true, festPais: "", festRegion: ""};
+  const AJ_DEF = {letra: 1, aviso: 1440, numsemana: false, lunasol: false, verhechos: true, alfinal: true, festivos: true, festPais: "", festRegion: ""};
   const ajLeer = () => { try { return Object.assign({}, AJ_DEF, JSON.parse(localStorage.getItem("ajustes") || "{}")); } catch (e) { return Object.assign({}, AJ_DEF); } };
   const ajAvisar = k => { if (!k || k === "letra") ponerZoom(); window.dispatchEvent(new CustomEvent("ajustes", {detail: k})); };
   window.ajustes = {
@@ -355,6 +355,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
       <div class="agrupo acal">
         <label class="acampo"><span>${tr("a_aviso_nuevas")}</span><select id="aaviso">${AV.map(([v, n]) => `<option value='${JSON.stringify(v)}'>${n}</option>`).join("")}</select></label>
         <label class="acampo"><span>${tr("a_numsemana")}</span><input type="checkbox" class="aint" id="anumsemana"></label>
+        <label class="acampo"><span>${tr("a_lunasol")}</span><input type="checkbox" class="aint" id="alunasol"></label>
         <label class="acampo"><span>${tr("a_verhechos")}</span><input type="checkbox" class="aint" id="averhechos"></label>
         <label class="acampo"><span>${tr("a_festivos")}</span><input type="checkbox" class="aint" id="afest"></label>
         <label class="acampo" id="afestregl"><span>${tr("a_fest_region")}</span><select id="afestreg"></select></label>
@@ -515,6 +516,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
     for (const b of f.querySelectorAll("#aletra button")) b.onclick = () => { window.ajustes.poner("letra", Number(b.dataset.v)); aPintar(); };
     f.querySelector("#aaviso").onchange = ev => window.ajustes.poner("aviso", JSON.parse(ev.target.value));
     f.querySelector("#anumsemana").onchange = ev => window.ajustes.poner("numsemana", ev.target.checked);
+    f.querySelector("#alunasol").onchange = ev => window.ajustes.poner("lunasol", ev.target.checked);   // 1-dic (D)
     f.querySelector("#averhechos").onchange = ev => window.ajustes.poner("verhechos", ev.target.checked);
     // 29-nov (D): festivos. Cambiar de país vuelve a la región automática de ese país
     f.querySelector("#afest").onchange = ev => { window.ajustes.poner("festivos", ev.target.checked); aPintar(); };
@@ -551,6 +553,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
     for (const b of f.querySelectorAll("#aletra button")) { const si = Number(b.dataset.v) === Number(a.letra); b.classList.toggle("este", si); b.setAttribute("aria-pressed", si); }
     f.querySelector("#aaviso").value = JSON.stringify(a.aviso);
     f.querySelector("#anumsemana").checked = !!a.numsemana;
+    f.querySelector("#alunasol").checked = !!a.lunasol;
     f.querySelector("#averhechos").checked = a.verhechos !== false;
     f.querySelector("#aalfinal").checked = a.alfinal !== false;
     pintarFestivos(f, a);

@@ -9,6 +9,7 @@
 <script src="/cal/textos.js"></script>   <!-- textos en castellano e inglés (antes de menu.js) -->
 <script src="/cal/menu.js"></script>   <!-- menú del logo y tema claro/oscuro -->
 <script src="/cal/festivos.js"></script>   <!-- 29-nov: festivos sin internet -->
+<script src="/cal/luna.js"></script>   <!-- 1-dic: luna y sol (opcional), calculados sin internet -->
 <link rel="preload" href="/cal/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* fuente Nunito (SIL Open Font License 1.1, ver web/nunito-LICENCIA.txt), guardada aquí: sin internet ni Google */
@@ -87,6 +88,21 @@ header button { min-width: 44px; font-size: 1.2rem; }
   color: var(--suave); opacity: .7; pointer-events: none; }
 .dia.fuera .nsem { opacity: 1; }   /* el día de fuera ya va entero más clarito */
 #scal.connum .dia { position: relative; }
+/* 1-dic (D): luna y sol (Ajustes, opcional): lunita en la esquina de arriba a la derecha los días de luna nueva,
+   cuartos y llena; en la lista del día, la fase y la salida y puesta del sol */
+:root { --luna-oscura: #deddda; --luna-clara: #f6d32d; --luna-borde: #9a9996; }
+:root[data-tema="oscuro"] { --luna-oscura: #3d3846; --luna-clara: #f8e45c; --luna-borde: #77767b; }
+#scal.conluna .dia { position: relative; }
+.dia .luna { position: absolute; right: 2px; top: 2px; line-height: 0; pointer-events: none; }
+.dia .luna svg { width: 11px; height: 11px; }
+@media (min-width: 480px) {
+  .dia .luna { right: auto; left: calc(50% + 17px); top: 3px; }
+  .dia .luna svg { width: 13px; height: 13px; }
+}
+html.ancho-c .dia .luna { left: auto; right: 6px; top: 6px; }
+.lunasol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--suave); font-size: .85rem; padding: 2px 4px 6px; }
+.lunasol span { display: inline-flex; align-items: center; gap: 5px; }
+.lunasol svg { flex: none; }
 /* en pantallas anchas (PC) la esquina queda lejos del número: pegada arriba a su izquierda y algo más grande */
 @media (min-width: 480px) {
   .dia .nsem { left: auto; right: calc(50% + 17px); top: 3px; font-size: .68rem; opacity: .75; }
@@ -480,6 +496,20 @@ function semanaISO(d) {
 window.addEventListener("ajustes", () => pintar());
 window.addEventListener("festivos", () => pintar());   // 29-nov: el archivo del país llega un poco después
 const festivo = k => (window.festivos ? window.festivos.de(k) : "");
+// 1-dic (D): luna y sol, solo si está puesto en Ajustes
+const conLunaSol = () => !!window.lunaSol && lunaSol.activo();
+const fase = n => tr("luna_fases")[n];
+function lineaLunaSol(k) {
+  const l = lunaSol.luna(k), s = lunaSol.sol(k), d = el("div", "lunasol");
+  const a = el("span"); a.innerHTML = lunaSol.iconoLuna(l.edad, 18); a.append(`${fase(l.nombre)} · ${l.ilum} %`); d.append(a);
+  if (s.polar) d.append(el("span", "", tr(s.polar === "dia" ? "sol_todo" : "sol_nada")));
+  else {
+    const x = el("span"); x.innerHTML = lunaSol.iconoSol(true, 18); x.append(s.sale); x.title = tr("sol_sale"); x.setAttribute("aria-label", tr("sol_sale") + " " + s.sale);
+    const y = el("span"); y.innerHTML = lunaSol.iconoSol(false, 18); y.append(s.pone); y.title = tr("sol_pone"); y.setAttribute("aria-label", tr("sol_pone") + " " + s.pone);
+    d.append(x, y);
+  }
+  return d;
+}
 function lunesDe(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
 let lunesRef = lunesDe(new Date());
 function rango() {
@@ -567,6 +597,7 @@ function pintar() {
   if (agenda) { pintarPendientes(); pintarAgenda(porDia); return; }
   const [ini] = rango(), mes = $("mes"); mes.replaceChildren();
   const num = conNumSemana(); $("scal").classList.toggle("connum", num);
+  const lun = conLunaSol(); $("scal").classList.toggle("conluna", lun);
   for (let i = 0; i < 42; i++) {
     const d = new Date(ini); d.setDate(d.getDate() + i);
     const k = iso(d), b = el("button", "dia");
@@ -576,6 +607,9 @@ function pintar() {
     { const fe = festivo(k); if (fe) { b.classList.add("fest"); b.title = fe; } }
     b.append(el("span", "n", d.getDate()));
     if (num && i % 7 === 0) { const ns = el("span", "nsem", semanaISO(d)); ns.setAttribute("aria-label", tr("sem_n", semanaISO(d))); b.append(ns); }   // número de la semana en la esquina del lunes
+    if (lun) { const q = lunaSol.principal(k); if (q >= 0) {   // lunita los días de fase principal
+      const s = el("span", "luna"); s.innerHTML = lunaSol.iconoLuna(q * 7.3826, 13); s.setAttribute("aria-label", fase(q * 2)); b.append(s);
+      b.title = (b.title ? b.title + " · " : "") + fase(q * 2); } }
     const p = el("span", "puntos");
     if ((porDia[k] || []).some(c => c.imp)) b.classList.add("imp");   // algo IMPORTANTE ese día → número subrayado en rojo
     if ((porDia[k] || []).some(c => c.cumple)) b.classList.add("cumple");   // cumpleaños → rayos de sol
@@ -609,6 +643,7 @@ function pintarDia(porDia) {
   const fecha = tr("fecha_larga", ds);
   lista.append(el("h2", "", sel === datos.hoy ? tr("hoy_coma", fecha) : fecha[0].toUpperCase() + fecha.slice(1)));
   { const fe = festivo(sel); if (fe) lista.append(el("div", "festivo", "🎉 " + fe)); }
+  if (conLunaSol()) lista.append(lineaLunaSol(sel));
   const todo = porDia[sel] || [], del = verHechos() ? todo : todo.filter(c => !c.hecho);
   if (!del.length) lista.append(el("div", "vacio", todo.length ? tr("todo_hecho") : tr("nada_dia")));
   for (const c of del) lista.append(fila(c, null));

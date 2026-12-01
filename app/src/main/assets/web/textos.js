@@ -883,6 +883,64 @@ const TEXTOS = {
   },
 };
 
+// 1-dic (D): luna y sol (opcional)
+Object.assign(TEXTOS.es, {
+  a_lunasol: "Luna y sol",
+  luna_fases: ["Luna nueva", "Luna creciente", "Cuarto creciente", "Gibosa creciente", "Luna llena", "Gibosa menguante", "Cuarto menguante", "Luna menguante"],
+  sol_sale: "Sale el sol",
+  sol_pone: "Se pone el sol",
+  sol_todo: "Sol todo el día",
+  sol_nada: "Sin sol en todo el día",
+});
+Object.assign(TEXTOS.en, {
+  a_lunasol: "Moon and sun",
+  luna_fases: ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"],
+  sol_sale: "Sunrise",
+  sol_pone: "Sunset",
+  sol_todo: "Sun all day",
+  sol_nada: "No sun all day",
+});
+Object.assign(TEXTOS.fr, {
+  a_lunasol: "Lune et soleil",
+  luna_fases: ["Nouvelle lune", "Premier croissant", "Premier quartier", "Lune gibbeuse croissante", "Pleine lune", "Lune gibbeuse décroissante", "Dernier quartier", "Dernier croissant"],
+  sol_sale: "Lever du soleil",
+  sol_pone: "Coucher du soleil",
+  sol_todo: "Soleil toute la journée",
+  sol_nada: "Pas de soleil de la journée",
+});
+Object.assign(TEXTOS.ca, {
+  a_lunasol: "Lluna i sol",
+  luna_fases: ["Lluna nova", "Lluna creixent", "Quart creixent", "Gibosa creixent", "Lluna plena", "Gibosa minvant", "Quart minvant", "Lluna minvant"],
+  sol_sale: "Surt el sol",
+  sol_pone: "Es pon el sol",
+  sol_todo: "Sol tot el dia",
+  sol_nada: "Sense sol en tot el dia",
+});
+Object.assign(TEXTOS.de, {
+  a_lunasol: "Mond und Sonne",
+  luna_fases: ["Neumond", "Zunehmende Sichel", "Erstes Viertel", "Zunehmender Mond", "Vollmond", "Abnehmender Mond", "Letztes Viertel", "Abnehmende Sichel"],
+  sol_sale: "Sonnenaufgang",
+  sol_pone: "Sonnenuntergang",
+  sol_todo: "Sonne den ganzen Tag",
+  sol_nada: "Den ganzen Tag keine Sonne",
+});
+Object.assign(TEXTOS.it, {
+  a_lunasol: "Luna e sole",
+  luna_fases: ["Luna nuova", "Luna crescente", "Primo quarto", "Gibbosa crescente", "Luna piena", "Gibbosa calante", "Ultimo quarto", "Luna calante"],
+  sol_sale: "Alba",
+  sol_pone: "Tramonto",
+  sol_todo: "Sole tutto il giorno",
+  sol_nada: "Niente sole tutto il giorno",
+});
+Object.assign(TEXTOS.pt, {
+  a_lunasol: "Lua e sol",
+  luna_fases: ["Lua nova", "Lua crescente", "Quarto crescente", "Gibosa crescente", "Lua cheia", "Gibosa minguante", "Quarto minguante", "Lua minguante"],
+  sol_sale: "Nascer do sol",
+  sol_pone: "Pôr do sol",
+  sol_todo: "Sol o dia todo",
+  sol_nada: "Sem sol o dia todo",
+});
+
 /** Idioma de la página: "es", "en", "fr", "ca", "de", "it" o "pt". */
 const IDIOMA = (() => {
   const SIMILARES = ["es", "gl", "eu"];   // gallego y euskera: castellano
