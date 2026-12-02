@@ -75,12 +75,14 @@ object Cuenta {
         PendingIntent.getBroadcast(c, 9700 + wid, Intent(c, WCuenta::class.java).setAction(ACC_REFRESCAR).putExtra("wid", wid),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    private fun avisarEn(c: Context, wid: Int, cuando: LocalDateTime) {
+    /** 2-dic: alarma que despierta el móvil (antes RTC: con el móvil dormido llegaba tarde y el reloj seguía en 0 o en negativo)
+     *  y nunca en el pasado (si caía justo en el límite no se programaba la siguiente y el widget se quedaba parado). */
+    private fun avisarEn(c: Context, wid: Int, cuandoMs: Long) {
         val am = c.getSystemService(AlarmManager::class.java)
-        val t = cuando.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val t = maxOf(cuandoMs, System.currentTimeMillis() + 1000)
         val pi = pendiente(c, wid)
-        if (android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC, t, pi)
-        else am.setAndAllowWhileIdle(AlarmManager.RTC, t, pi)
+        if (android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
     }
 
     fun actualizar(c: Context) {
@@ -95,6 +97,9 @@ object Cuenta {
         v.setInt(R.id.raiz, "setBackgroundResource", p.fondo)
         v.setTextColor(R.id.cnombre, p.texto); v.setTextColor(R.id.cfecha, p.suave)
         v.setTextColor(R.id.cdias, p.acento); v.setTextColor(R.id.ccrono, p.acento)
+        // 2-dic: el lanzador reaprovecha la vista anterior: si en la última hora se ocultó «días», al llegar la hora
+        // «ya es la hora» no salía. Se vuelve a enseñar siempre y cada caso oculta lo que no use.
+        v.setViewVisibility(R.id.cdias, View.VISIBLE)
         val item = elegida(c, wid)?.let { id -> Nucleo.leerItems().firstOrNull { it.id == id && it.cuenta } }
         if (item == null) {
             // sin elegir o borrada: tocar para elegir otra
@@ -116,7 +121,9 @@ object Cuenta {
                 .putExtra(MainActivity.EXTRA_DIA, dia.toString()).putExtra(MainActivity.EXTRA_PESTANA, "cal"),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         barra(c, am, wid, v, item, ahora, p.oscuro)
-        var proxima: LocalDateTime
+        val zona = ZoneId.systemDefault()
+        val mananaMs = ahora.toLocalDate().plusDays(1).atTime(0, 1).atZone(zona).toInstant().toEpochMilli()   // al cambiar de día
+        val proximaMs: Long
         if (!item.conHora) {
             val n = ChronoUnit.DAYS.between(ahora.toLocalDate(), dia)
             v.setTextViewText(R.id.cdias, when {
@@ -126,25 +133,29 @@ object Cuenta {
             // sin hora: solo los días (el cronómetro, parado y fuera de la vista)
             v.setChronometer(R.id.ccrono, SystemClock.elapsedRealtime(), null, false)
             v.setViewVisibility(R.id.ccrono, View.GONE)
-            proxima = ahora.toLocalDate().plusDays(1).atTime(0, 1)   // al cambiar de día
+            proximaMs = mananaMs
         } else {
-            val falta = Duration.between(ahora, item.inicio)
-            if (falta.isNegative || falta.isZero) {
+            // 2-dic: en milisegundos reales con la zona horaria (antes con la hora «de calendario»: con el cambio de hora
+            // se descuadraba una hora). Reloj y base del cronómetro se leen a la vez para que no se separen.
+            val ahoraMs = System.currentTimeMillis(); val ahoraCrono = SystemClock.elapsedRealtime()
+            val faltaMs = item.inicio.atZone(zona).toInstant().toEpochMilli() - ahoraMs
+            if (faltaMs <= 0) {
                 v.setTextViewText(R.id.cdias, c.getString(R.string.wc_ya_hora))
                 v.setViewVisibility(R.id.ccrono, View.GONE)
-                proxima = ahora.toLocalDate().plusDays(1).atTime(0, 1)
+                proximaMs = mananaMs
             } else {
-                val d = falta.toDays()
-                val resto = falta.minusDays(d)   // lo que sobra de la última cuenta de 24 h: es lo que corre en directo
+                val diaMs = 86_400_000L
+                val d = faltaMs / diaMs
+                val restoMs = faltaMs - d * diaMs   // lo que sobra de la última cuenta de 24 h: es lo que corre en directo
                 v.setTextViewText(R.id.cdias, if (d >= 1) c.resources.getQuantityString(R.plurals.wc_n_dias, d.toInt(), d.toInt()) else "")
                 v.setViewVisibility(R.id.cdias, if (d >= 1) View.VISIBLE else View.GONE)
                 v.setViewVisibility(R.id.ccrono, View.VISIBLE)
                 v.setChronometerCountDown(R.id.ccrono, true)
-                v.setChronometer(R.id.ccrono, SystemClock.elapsedRealtime() + resto.toMillis(), null, true)
-                proxima = item.inicio.minusDays(d)   // en ese momento cambia el número de días (o llega la hora)
+                v.setChronometer(R.id.ccrono, ahoraCrono + restoMs, null, true)
+                proximaMs = ahoraMs + restoMs   // en ese momento cambia el número de días (o llega la hora)
             }
         }
-        if (proxima > ahora) avisarEn(c, wid, proxima)
+        avisarEn(c, wid, proximaMs)
         am.updateAppWidget(wid, v)
     }
 }
@@ -173,12 +184,19 @@ private fun barra(c: Context, am: AppWidgetManager, wid: Int, v: RemoteViews, it
 }
 
 class WCuenta : AppWidgetProvider() {
-    override fun onUpdate(c: Context, am: AppWidgetManager, ids: IntArray) { for (id in ids) Cuenta.pintar(c, am, id) }
+    override fun onUpdate(c: Context, am: AppWidgetManager, ids: IntArray) { for (id in ids) try { Cuenta.pintar(c, am, id) } catch (_: Exception) {} }
     override fun onReceive(c: Context, i: Intent) {
-        if (i.action == Cuenta.ACC_REFRESCAR) {
-            val wid = i.getIntExtra("wid", 0)
-            if (wid != 0) Cuenta.pintar(c, AppWidgetManager.getInstance(c), wid)
-        } else super.onReceive(c, i)
+        when (i.action) {
+            Cuenta.ACC_REFRESCAR -> {
+                val wid = i.getIntExtra("wid", 0)
+                if (wid != 0) try { Cuenta.pintar(c, AppWidgetManager.getInstance(c), wid) } catch (_: Exception) {}
+            }
+            // 2-dic: el cronómetro cuenta desde el encendido del móvil, así que tras reiniciar (o si cambia la hora o la zona)
+            // el widget enseñaba un tiempo que no era; además al reiniciar o actualizar la app se pierden sus alarmas.
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED -> Cuenta.actualizar(c)
+            else -> super.onReceive(c, i)
+        }
     }
     override fun onAppWidgetOptionsChanged(c: Context, am: AppWidgetManager, wid: Int, op: Bundle) = Cuenta.pintar(c, am, wid)
     override fun onDeleted(c: Context, ids: IntArray) { for (id in ids) Cuenta.olvidar(c, id) }
