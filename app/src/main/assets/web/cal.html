@@ -587,6 +587,7 @@ function coloresCarga() {
 }
 
 function pintar() {
+  if (!sel) return;   // 2-dic: aún no han llegado los datos (los festivos y los ajustes pueden llegar antes)
   const porDia = {};
   for (const c of datos.cosas) (porDia[c.d] ||= []).push(c);
   coloresCarga();
