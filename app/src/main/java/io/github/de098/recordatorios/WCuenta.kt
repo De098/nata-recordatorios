@@ -17,7 +17,6 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -35,8 +34,8 @@ import java.time.temporal.ChronoUnit
  * Widget «Cuenta atrás» (11-nov, pedido por D): enseña el tiempo que falta para UNA cuenta atrás de las apuntadas.
  * Se pueden poner varios, cada uno con la suya (al añadirlo sale la lista; al mantenerlo pulsado se puede cambiar).
  *  · Sin hora: «N días» (hoy: «¡Hoy!»).
- *  · Con hora: «N días» y debajo horas:minutos:segundos corriendo en directo (un Chronometer del propio widget,
- *    lo mueve el lanzador sin gastar batería de la app). Al llegar a cada múltiplo de 24 h se repinta (alarma exacta).
+ *  · Con hora: «N días» y debajo «19 h 01 min» (el último día, en grande). Lo escribe la app y se repinta
+ *    cada vez que cambia el minuto (alarma sin despertar el móvil: con la pantalla apagada espera).
  */
 object Cuenta {
     const val ACC_REFRESCAR = "io.github.de098.recordatorios.WIDGET_CUENTA"
@@ -75,14 +74,14 @@ object Cuenta {
         PendingIntent.getBroadcast(c, 9700 + wid, Intent(c, WCuenta::class.java).setAction(ACC_REFRESCAR).putExtra("wid", wid),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    /** 2-dic: alarma que despierta el móvil (antes RTC: con el móvil dormido llegaba tarde y el reloj seguía en 0 o en negativo)
+    /** 2-dic: alarma exacta (ya sin despertar: el texto se pone al día al encender la pantalla)
      *  y nunca en el pasado (si caía justo en el límite no se programaba la siguiente y el widget se quedaba parado). */
     private fun avisarEn(c: Context, wid: Int, cuandoMs: Long) {
         val am = c.getSystemService(AlarmManager::class.java)
         val t = maxOf(cuandoMs, System.currentTimeMillis() + 1000)
         val pi = pendiente(c, wid)
-        if (android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
-        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
+        if (android.os.Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC, t, pi)
+        else am.setAndAllowWhileIdle(AlarmManager.RTC, t, pi)
     }
 
     fun actualizar(c: Context) {
@@ -130,29 +129,33 @@ object Cuenta {
                 n > 1 -> c.getString(R.string.wc_dias, n.toInt()); n == 1L -> c.getString(R.string.w_manana); n == 0L -> c.getString(R.string.wc_hoy)
                 n == -1L -> c.getString(R.string.wc_ayer); else -> c.getString(R.string.wc_hace, (-n).toInt())
             })
-            // sin hora: solo los días (el cronómetro, parado y fuera de la vista)
-            v.setChronometer(R.id.ccrono, SystemClock.elapsedRealtime(), null, false)
             v.setViewVisibility(R.id.ccrono, View.GONE)
             proximaMs = mananaMs
         } else {
-            // 2-dic: en milisegundos reales con la zona horaria (antes con la hora «de calendario»: con el cambio de hora
-            // se descuadraba una hora). Reloj y base del cronómetro se leen a la vez para que no se separen.
-            val ahoraMs = System.currentTimeMillis(); val ahoraCrono = SystemClock.elapsedRealtime()
+            // 2-dic tarde: ya NO se usa el Chronometer del sistema. El lanzador de HyperOS lo pintaba con otra base
+            // (35:52:06 cuando faltaban 19 h: imposible, nunca pasa de 24 h). Ahora el texto lo escribe la app
+            // («19 h 01 min»; h y min valen en todos los idiomas) y se repinta cada vez que cambia el minuto.
+            val ahoraMs = System.currentTimeMillis()
             val faltaMs = item.inicio.atZone(zona).toInstant().toEpochMilli() - ahoraMs
             if (faltaMs <= 0) {
                 v.setTextViewText(R.id.cdias, c.getString(R.string.wc_ya_hora))
                 v.setViewVisibility(R.id.ccrono, View.GONE)
                 proximaMs = mananaMs
             } else {
-                val diaMs = 86_400_000L
-                val d = faltaMs / diaMs
-                val restoMs = faltaMs - d * diaMs   // lo que sobra de la última cuenta de 24 h: es lo que corre en directo
-                v.setTextViewText(R.id.cdias, if (d >= 1) c.resources.getQuantityString(R.plurals.wc_n_dias, d.toInt(), d.toInt()) else "")
-                v.setViewVisibility(R.id.cdias, if (d >= 1) View.VISIBLE else View.GONE)
-                v.setViewVisibility(R.id.ccrono, View.VISIBLE)
-                v.setChronometerCountDown(R.id.ccrono, true)
-                v.setChronometer(R.id.ccrono, ahoraCrono + restoMs, null, true)
-                proximaMs = ahoraMs + restoMs   // en ese momento cambia el número de días (o llega la hora)
+                val minMs = 60_000L
+                val mins = (faltaMs + minMs - 1) / minMs          // redondeo hacia arriba: nunca «0 min» antes de la hora
+                val d = mins / 1440; val h = (mins % 1440) / 60; val m = mins % 60
+                val hm = if (h > 0) "$h h " + "%02d".format(m) + " min" else "$m min"
+                if (d >= 1) {
+                    v.setTextViewText(R.id.cdias, c.resources.getQuantityString(R.plurals.wc_n_dias, d.toInt(), d.toInt()))
+                    v.setTextViewText(R.id.ccrono, hm)
+                    v.setViewVisibility(R.id.ccrono, if (mins % 1440 == 0L) View.GONE else View.VISIBLE)   // días justos: sin «0 min»
+                } else {
+                    // menos de un día: las horas y minutos en grande
+                    v.setTextViewText(R.id.cdias, hm)
+                    v.setViewVisibility(R.id.ccrono, View.GONE)
+                }
+                proximaMs = ahoraMs + (faltaMs - (mins - 1) * minMs)   // justo cuando baja el minuto
             }
         }
         avisarEn(c, wid, proximaMs)
