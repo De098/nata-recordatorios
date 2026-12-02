@@ -67,6 +67,7 @@ object Avisos {
     private fun datos(i: Intent, destino: Intent) = destino.apply {
         for (k in listOf("titulo", "texto", "tipo", "dia", "id")) putExtra(k, i.getStringExtra(k))
         putExtra("alarma", i.getBooleanExtra("alarma", false))
+        putExtra("sonido", i.getStringExtra("sonido"))   // 2-dic: al posponer, que vuelva con su sonido propio
     }
 
     /** Quita el aviso de la barra (y con él el sonido de la alarma). */
@@ -82,7 +83,8 @@ object Avisos {
         val ahora = java.time.LocalDateTime.now().withSecond(0).withNano(0)
         val hasta = if (min > 0) ahora.plusMinutes(min.toLong()) else ahora.toLocalDate().plusDays(1).atTime(Nucleo.horaDia)
         Nucleo.posponer(Nucleo.Pospuesto(idTxt, hasta, i.getStringExtra("titulo") ?: "", i.getStringExtra("texto") ?: "",
-            i.getStringExtra("tipo") ?: "otro", i.getStringExtra("dia") ?: "", i.getBooleanExtra("alarma", false)))
+            i.getStringExtra("tipo") ?: "otro", i.getStringExtra("dia") ?: "", i.getBooleanExtra("alarma", false),
+            i.getStringExtra("sonido").orEmpty()))
         quitar(c, i)
         Programador.pronto(c)
         val hora = hasta.format(Nucleo.HM)

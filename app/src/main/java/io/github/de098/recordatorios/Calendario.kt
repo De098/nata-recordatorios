@@ -243,7 +243,7 @@ object Calendario {
             if (p.hasta <= ahora || p.hasta > fin) continue
             val clave = p.id.substringBefore("@")
             if (Regex("[0-9a-f]{6,32}__\\d{8}T\\d{4}").matches(clave) && (N.claveHecha(clave) || !N.existe(clave.substringBefore("__")))) continue
-            salida += Aviso(p.hasta, p.titulo, p.texto, p.tipo, try { LocalDate.parse(p.dia) } catch (_: Exception) { p.hasta.toLocalDate() }, p.id, p.alarma)
+            salida += Aviso(p.hasta, p.titulo, p.texto, p.tipo, try { LocalDate.parse(p.dia) } catch (_: Exception) { p.hasta.toLocalDate() }, p.id, p.alarma, p.sonido)
         }
         fun poner(cuando: LocalDateTime, titulo: String, texto: String, tipo: String, dia: LocalDateTime, id: String, alarma: Boolean = false, sonido: String = "") {
             if (cuando <= ahora || cuando > fin) return

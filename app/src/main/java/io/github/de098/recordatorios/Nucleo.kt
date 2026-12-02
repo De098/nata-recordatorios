@@ -135,7 +135,7 @@ object Nucleo {
     // ---------------------------------------------------------------- avisos pospuestos (botones «10 min», «1 hora», «Mañana»)
 
     class Pospuesto(val id: String, val hasta: LocalDateTime, val titulo: String, val texto: String, val tipo: String,
-                    val dia: String, val alarma: Boolean)
+                    val dia: String, val alarma: Boolean, val sonido: String = "")   // 2-dic: con su sonido propio
 
     private val pospFile get() = File(base, "pospuestos.json")
 
@@ -146,7 +146,7 @@ object Nucleo {
             for (i in 0 until a.length()) {
                 val o = a.getJSONObject(i)
                 m[o.getString("id")] = Pospuesto(o.getString("id"), LocalDateTime.parse(o.getString("hasta")), o.optString("titulo"),
-                    o.optString("texto"), o.optString("tipo", "otro"), o.optString("dia"), o.optBoolean("alarma"))
+                    o.optString("texto"), o.optString("tipo", "otro"), o.optString("dia"), o.optBoolean("alarma"), o.optString("sonido"))
             }
         } catch (_: Exception) {}
         return m
@@ -160,7 +160,7 @@ object Nucleo {
         for ((k, v) in pospuestos() + (p.id to p)) {
             if (v.hasta < cuando) continue
             a.put(JSONObject().put("id", k).put("hasta", v.hasta.format(ISO_MIN)).put("titulo", v.titulo).put("texto", v.texto)
-                .put("tipo", v.tipo).put("dia", v.dia).put("alarma", v.alarma))
+                .put("tipo", v.tipo).put("dia", v.dia).put("alarma", v.alarma).put("sonido", v.sonido))
         }
         escribir(pospFile, a.toString())
     }
