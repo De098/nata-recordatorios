@@ -286,8 +286,13 @@ object Ics {
         val rr = e.p("RRULE")?.valor?.split(';')?.mapNotNull { x -> x.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0].uppercase() to it[1] } }?.toMap()
         if (rr != null) {
             val cada = rr["INTERVAL"]?.toIntOrNull()?.coerceAtLeast(1) ?: 1
-            val otras = rr.keys - setOf("FREQ", "INTERVAL", "COUNT", "UNTIL", "WKST", "BYDAY", "BYMONTHDAY", "BYMONTH")
-            val porDia = rr["BYDAY"]?.split(',')?.map { it.trim().uppercase() }?.filter { it.isNotEmpty() } ?: emptyList()
+            var otras = rr.keys - setOf("FREQ", "INTERVAL", "COUNT", "UNTIL", "WKST", "BYDAY", "BYMONTHDAY", "BYMONTH")
+            var porDia = rr["BYDAY"]?.split(',')?.map { it.trim().uppercase() }?.filter { it.isNotEmpty() } ?: emptyList()
+            // 2-dic: Outlook y otros escriben «el último viernes» como BYDAY=FR;BYSETPOS=-1 (en vez de BYDAY=-1FR)
+            val pos = rr["BYSETPOS"]?.trim()?.trimStart('+')?.toIntOrNull()
+            if (pos != null && rr["FREQ"]?.uppercase() == "MONTHLY" && porDia.size == 1 && porDia[0] in DIAS_ICS && (pos in 1..4 || pos == -1)) {
+                porDia = listOf("$pos${porDia[0]}"); otras = otras - "BYSETPOS"
+            }
             val diaMes = rr["BYMONTHDAY"]?.toIntOrNull()
             val mes = rr["BYMONTH"]?.toIntOrNull()
             if (otras.isNotEmpty()) rara = true
