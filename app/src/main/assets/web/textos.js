@@ -76,7 +76,7 @@ const TEXTOS = {
     a_pie: "Se guardan en este móvil.",
     a_copia: "Copia de seguridad", a_copia_auto: "Copia automática cada semana",
     a_ics: "Otros calendarios", a_ics_exp: "Exportar al calendario (.ics)", a_cc: "Traer cumpleaños de los contactos", a_cc_nota: "Apunta los cumpleaños guardados en los contactos del móvil. Se hace solo al pulsarlo; pulsar otra vez trae solo los nuevos.", cc_titulo: "Cumpleaños nuevos: {0}", cc_nota: "Se apuntan como cumpleaños, con aviso el día antes y el mismo día.", cc_ya: "Ya estaban en la app: {0} (se dejan como están).", cc_traer: "Traer", a_ics_nota: "Para abrirlo en Google Calendar, Outlook u otro calendario. Para traer un .ics de otro calendario, usa «Importar» en el menú del logo.", p_titulo: "¿Traer también lo ya pasado?", p_cuantas: "Ya pasadas en este calendario: {0}", p_nota: "Son cosas que no se repiten y cuya fecha ya ha pasado.", p_futuras: "Solo de hoy en adelante (recomendado)", p_todas: "Traer también las pasadas",
-    a_copia_auto_nota: "Guarda un archivo en Documentos/Recordatorios si ha cambiado algo, y conserva las 8 últimas. Se recupera con «Importar».",
+    a_copia_auto_nota: "Guarda un archivo en {0} si ha cambiado algo, y conserva las 8 últimas. Se recupera con «Importar».",
     a_copia_ahora: "Hacer una copia ahora", a_carpeta: "Carpeta de las copias",
     a_carpeta_nota: "Por defecto la app crea y usa {0} ella sola. Si quieres otra carpeta, elígela aquí: funciona igual (mismas copias, mismo orden) y, al darle permiso, también puede borrar las copias viejas aunque reinstales.",
     a_carpeta_def: "Usar la carpeta por defecto", carpeta_def: "{0}",
