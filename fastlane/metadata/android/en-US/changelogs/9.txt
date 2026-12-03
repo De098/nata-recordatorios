@@ -1,7 +1,7 @@
-Snooze from the reminder (10 min, 1 hour or tomorrow), once it is due.
-Alarms that ring and show full screen.
+Snooze from the reminder (10 min, 1 hour or tomorrow) once it is due.
+Alarms that ring full screen.
 Countdowns, with an optional time, and a countdown widget.
 Automatic weekly backup to Documents or a folder of your choice.
-Settings: time for “At the start of the day” and daily summary.
-Notes: lock icon properly placed on pinned notes.
-New languages: English, French, Catalan, German, Italian and Portuguese.
+Settings: time for “At the start of the day” and the daily summary.
+Now in English, French, Catalan, German, Italian and Portuguese.
+Now called “Nata Recordatorios”. “Save” moves to the top, next to the title.
