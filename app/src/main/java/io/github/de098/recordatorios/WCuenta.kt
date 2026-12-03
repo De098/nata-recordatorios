@@ -194,8 +194,8 @@ class WCuenta : AppWidgetProvider() {
                 val wid = i.getIntExtra("wid", 0)
                 if (wid != 0) try { Cuenta.pintar(c, AppWidgetManager.getInstance(c), wid) } catch (_: Exception) {}
             }
-            // 2-dic: el cronómetro cuenta desde el encendido del móvil, así que tras reiniciar (o si cambia la hora o la zona)
-            // el widget enseñaba un tiempo que no era; además al reiniciar o actualizar la app se pierden sus alarmas.
+            // Tras reiniciar el móvil, actualizar la app o cambiar la hora o la zona se pierden las alarmas que refrescan el
+            // widget y el texto de días/horas queda viejo: se vuelve a pintar y a programar todo.
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED -> Cuenta.actualizar(c)
             else -> super.onReceive(c, i)
