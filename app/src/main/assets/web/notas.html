@@ -160,7 +160,21 @@ body.seleccion .nota.bloq .casilla { display: none; }
 #barrasel { display: none; position: sticky; top: 0; z-index: 4; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px;
   box-sizing: border-box; max-width: 100%; padding: 8px 10px; background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 14px; }
 body.seleccion #barrasel { display: flex; }
-body.seleccion #bnueva, body.seleccion #bcandados { display: none; }
+body.seleccion #bnueva, body.seleccion #bmenul { display: none; }
+/* ⋮ de la lista (candados, borrar varias, ordenar) */
+#menul { position: absolute; z-index: 8; right: 0; top: calc(100% + 2px); min-width: 230px; display: flex; flex-direction: column; padding: 6px;
+  background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,.25); }
+#menul[hidden] { display: none; }
+#menul button { display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 46px; padding: 0 12px; border: 0;
+  border-radius: 10px; background: transparent; color: var(--texto); text-align: left; font-weight: 600; cursor: pointer; }
+#menul button:hover, #menul button:focus-visible { background: var(--sel); outline: none; }
+#menul button .ico { width: 1.45em; height: 1.45em; flex: none; }
+#menul button[data-orden] { padding-left: calc(24px + 1.45em); }
+#menul button.este { color: var(--acento); font-weight: 800; }
+#menul .marca { margin-left: auto; padding-left: 10px; color: var(--acento); font-weight: 800; }
+#menul .sep { height: 1px; background: var(--linea); margin: 4px 8px; }
+#menul .mtit { padding: 6px 12px 2px; font-size: .78rem; font-weight: 800; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+:root[data-tema="oscuro"] #menul { box-shadow: 0 10px 30px rgba(0,0,0,.55); }
 #barrasel button { min-height: 36px; padding: 0 10px; font-size: .9rem; border: 2px solid var(--borde); background: var(--fondo); }
 #barrasel button { flex: 1 1 0; }
 #barrasel #selsi { background: var(--rojo); border-color: var(--rojo); color: var(--hoy-texto); font-weight: 700; }
@@ -195,10 +209,19 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 <main>
   <div class="vistas">
     <img class="logo" src="/notas/logo-notas.svg" alt="">
-    <button class="bico" id="bcandados" data-t-title="n_candados" data-t-aria="n_candados" aria-label="Abrir / cerrar las notas con candado" title="Abrir / cerrar las notas con candado"></button>
+    <!-- 0.7: calendario · lupa · Ajustes · ⋮; el candado pasa al ⋮ con «borrar varias» y el orden -->
     <button class="bico" data-ir="/cal" data-t-aria="m_cal" data-t-title="m_cal" aria-label="Calendario" title="Calendario"></button>
     <button class="bico" id="blupa" data-t-aria="buscar" data-t-title="buscar" aria-label="Buscar" title="Buscar"></button>
     <button class="bico" id="bajustes" data-t-aria="m_ajustes" data-t-title="m_ajustes" aria-label="Ajustes" title="Ajustes"></button>
+    <button class="bico" id="bmenul" data-t-aria="n_mas" data-t-title="n_mas" aria-label="Más opciones" title="Más opciones" aria-haspopup="menu" aria-expanded="false"></button>
+    <div id="menul" role="menu" hidden>
+      <button type="button" role="menuitem" id="lcand"></button>
+      <button type="button" role="menuitem" id="lborrar"></button>
+      <div class="sep"></div>
+      <div class="mtit" data-t="n_ordenar">Ordenar</div>
+      <button type="button" role="menuitemradio" data-orden="fecha"><span data-t="n_orden_fecha">Por fecha</span><span class="marca"></span></button>
+      <button type="button" role="menuitemradio" data-orden="alfa"><span data-t="n_orden_alfa">Por nombre (números primero)</span><span class="marca"></span></button>
+    </div>
   </div>
   <div id="barrasel">
     <button id="selno" type="button" data-t="cancelar">Cancelar</button><button id="seltodas" type="button" data-t="n_todas">Todas</button><button id="selsi" type="button" data-t="n_eliminar" disabled>Eliminar</button></div>
@@ -397,13 +420,12 @@ function claro(n) {   // {titulo, texto} o null si está cerrada
 let seleccion = null, visibles = [], suprimirClic = false, borrandoSel = false;   // modo papelera: ids marcados / ids que se pueden marcar ahora / borrando
 // ---------- lista ----------
 function pintar() {
-  $("bcandados").innerHTML = ICO.candado(!!clave);   // candado dibujado (menu.js)
   const q = $("buscar").value.trim().toLowerCase();
   const lista = $("lista"); lista.replaceChildren();
   const filas = notas.map(n => ({n, c: claro(n)})).filter(({n, c}) =>
     !q || (c && (c.titulo + "\n" + c.texto).toLowerCase().includes(q)));
   filas.sort((a, b) => (b.n.fijada - a.n.fijada) || (importante(b.c?.titulo) - importante(a.c?.titulo))
-    || (b.n.editada > a.n.editada ? 1 : -1));
+    || (orden === "alfa" ? porNombre(a, b) : 0) || (b.n.editada > a.n.editada ? 1 : -1));
   visibles = filas.filter(f => !f.n.candado).map(f => f.n.id);   // las de candado no se pueden marcar
   if (seleccion) { for (const id of [...seleccion]) if (!visibles.includes(id)) seleccion.delete(id); contarSel(); }
   if (!filas.length) lista.append(el("div", "vacio", q ? tr("n_nada_con_eso") : tr("n_vacia_lista")));
@@ -683,9 +705,50 @@ document.addEventListener("click", ev => {
   if ($("cbuscar").hidden || $("buscar").value.trim() || ev.target.closest("#cbuscar, #blupa")) return;
   cerrarBuscar();
 });
-$("bcandados").onclick = async () => {
+// ---------- ⋮ de la lista: candados, borrar varias y ordenar ----------
+// Orden «alfa»: por el título (o la primera línea si no tiene), números primero y de menor a mayor (2 antes que 10),
+// luego las letras; sin nombre (o con candado cerrado) al final. Las fijadas y las importantes siguen arriba.
+let orden = "fecha"; try { if (localStorage.getItem("ordenNotas") === "alfa") orden = "alfa"; } catch (e) {}
+const COLL = new Intl.Collator(document.documentElement.lang || undefined, {numeric: true, sensitivity: "base"});
+function nombreNota(c) { return c ? (c.titulo || (c.texto || "").split("\n").find(l => l.trim()) || "").trim() : ""; }
+function porNombre(a, b) {
+  const x = nombreNota(a.c), y = nombreNota(b.c);
+  if (!x || !y) return !x - !y;
+  return COLL.compare(x, y);
+}
+function menuLista(abrir) {
+  if (abrir == null) abrir = $("menul").hidden;
+  if (abrir) {
+    $("lcand").innerHTML = ICO.candado(!!clave) + "<span>" + tr(clave ? "n_cand_cerrar" : "n_cand_abrir") + "</span>";
+    for (const b of $("menul").querySelectorAll("[data-orden]")) {
+      const si = b.dataset.orden === orden;
+      b.classList.toggle("este", si); b.setAttribute("aria-checked", si); b.querySelector(".marca").textContent = si ? "✓" : "";
+    }
+  }
+  $("menul").hidden = !abrir; $("bmenul").setAttribute("aria-expanded", abrir);
+  if (abrir) history.pushState({menul: 1}, "");
+  else if (history.state?.menul) {   // quitar su paso de historial antes de seguir (si no, ese «atrás» llega tarde y cierra lo siguiente)
+    ignorarPop++; history.back();
+    return new Promise(res => { alVolver.push(res); setTimeout(res, 500); });
+  }
+  return Promise.resolve();
+}
+$("bmenul").innerHTML = ICO.puntos();
+$("lborrar").innerHTML = ICO.borrar() + "<span>" + tr("n_papelera") + "</span>";
+$("bmenul").onclick = ev => { ev.stopPropagation(); menuLista(); };
+document.addEventListener("pointerdown", ev => {
+  if (!$("menul").hidden && !ev.target.closest("#menul, #bmenul")) menuLista(false);
+}, true);
+$("lcand").onclick = async () => {
+  await menuLista(false);
   if (clave) { clave = null; claras.clear(); msj(tr("p_cerrados")); pintar(); }
   else await abrirCandados();
+};
+$("lborrar").onclick = async () => { await menuLista(false); if (!actual) modoSel(true); };
+for (const b of $("menul").querySelectorAll("[data-orden]")) b.onclick = async () => {
+  await menuLista(false);
+  orden = b.dataset.orden; try { localStorage.setItem("ordenNotas", orden); } catch (e) {}
+  pintar();
 };
 $("bvolver").innerHTML = ICO.volver();   // iconos dibujados (menu.js) en vez de emojis
 $("bcasilla").innerHTML = ICO.casilla();   // solo el recuadro con el check, sin texto
@@ -838,6 +901,7 @@ $("selsi").onclick = async () => {
 document.addEventListener("keydown", e => { if (e.key === "Escape" && seleccion && !actual && !borrandoSel) modoSel(false); });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && $("dlg").classList.contains("abierto")) return $("dcancelar").click();
+  if (e.key === "Escape" && !$("menul").hidden) return menuLista(false);
   if (e.key === "Escape" && actual) cerrar();
   if ((e.ctrlKey || e.metaKey) && e.key === "s" && actual) { e.preventDefault(); guardar(); }
 });
@@ -845,19 +909,19 @@ window.addEventListener("pagehide", () => { if (actual) guardar(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && actual) guardar(); else if (!document.hidden && !actual) cargar(); });
 setInterval(() => { if (!actual && !document.hidden) cargar(); }, 20000);   // cambios hechos en otros sitios
 // GESTO / BOTÓN DE ATRÁS (como en el calendario): con una nota abierta, atrás la cierra (y guarda)
-let ignorarPop = 0;
+let ignorarPop = 0, alVolver = [];
 new MutationObserver(() => {
   const a = $("editor").classList.contains("abierto");
   if (a && !history.state?.nota) history.pushState({nota: 1}, "");
   else if (!a && history.state?.nota) { ignorarPop++; history.back(); }   // cerrada con ← o 🗑: quitar su paso
 }).observe($("editor"), {attributes: true, attributeFilter: ["class"]});
 window.addEventListener("popstate", () => {
-  if (ignorarPop) { ignorarPop--; return; }
+  if (ignorarPop) { ignorarPop--; alVolver.splice(0).forEach(f => f()); return; }
+  if (!$("menul").hidden) { $("menul").hidden = true; $("bmenul").setAttribute("aria-expanded", false); return; }
   if (actual && !$("colores").hidden) { $("colores").hidden = true; history.pushState({nota: 1}, ""); return; }   // atrás cierra antes la paleta de colores que la nota
   if (seleccion) { modoSel(false, true); return; }   // atrás con la selección activa = cancelarla
   if (actual && $("editor").classList.contains("abierto")) cerrar();
 });
-$("bcandados").innerHTML = ICO.candado(false);   // antes de que llegue la lista
 // 11-nov: Ajustes del calendario pide cambiar u olvidar la contraseña (aviso en localStorage, de hace menos de 1 min)
 function candadoPedido() {
   let v = null; try { v = localStorage.getItem("candadoPedir"); localStorage.removeItem("candadoPedir"); } catch (e) {}

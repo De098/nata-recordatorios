@@ -1,7 +1,7 @@
 /* Menú común de Calendario y Notas.
    - Sin menú en el logo (desde la 0.7): botones a la vista en la barra de arriba, como en las demás apps Nata:
      calendario → Notas (logo-notas.svg) · lupa · Ajustes (rueda) · ⋮ (vistas e «Ir a hoy», en la página);
-     notas → candado · Calendario (logo.svg) · lupa · Ajustes. Este archivo pone los iconos y los enlaces (.vistas [data-ir], #bajustes).
+     notas → Calendario (logo.svg) · lupa · Ajustes · ⋮ (candados, borrar varias y ordenar, en la página). Este archivo pone los iconos y los enlaces (.vistas [data-ir], #bajustes).
      Exportar / Importar (copia de seguridad) están en Ajustes, en «Copia de seguridad».
    - Tema: claro u oscuro elegido a mano (localStorage «tema»); sin elegir, el del sistema.
      Pone <html data-tema="claro|oscuro">; las páginas pintan el oscuro con :root[data-tema="oscuro"].
