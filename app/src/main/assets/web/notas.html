@@ -96,7 +96,7 @@ body.seleccion .nota .chincheta { display: none; }
 .vistas { flex-wrap: wrap; }
 #editor .barraed > .esp { flex: 1 1 0; min-width: 0; }
 @media (max-width: 440px) {
-  main { padding-left: 10px; padding-right: 10px; }
+  /* 6-dic (D): sin margen de 10px aquí; logo e iconos a la misma distancia de los bordes que en el calendario (16px) */
   /* 6-dic (D): sin «gap: 6px» aquí; los iconos de arriba quedan a la misma distancia que en el calendario */
   .vistas > button { padding: 0 9px; }
   #editor .barraed { gap: 4px; padding: 10px 10px 6px; }
@@ -193,6 +193,7 @@ body.seleccion #bnueva, body.seleccion #bmenul { display: none; }
 #bnueva { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 4; min-height: 56px; padding: 0 24px;
   background: var(--acento); color: var(--hoy-texto); border: 2px solid var(--acento); font-size: 1.1rem; font-weight: 600;
   border-radius: 28px; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+html.estrecho main { padding-left: 10px; padding-right: 10px; }   /* como el calendario: solo con letra muy grande */
 html.estrecho #bnueva { padding: 0 18px; right: 10px; }
 .firma { position: fixed; left: 50%; transform: translateX(-50%); bottom: env(safe-area-inset-bottom); min-height: 30px; padding: 0 12px;
   display: flex; align-items: center; color: var(--suave); font-size: .75rem; text-decoration: none; white-space: nowrap; z-index: 3; }
