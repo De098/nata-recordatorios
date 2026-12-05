@@ -1,7 +1,8 @@
 /* Menú común de Calendario y Notas.
-   - Al pulsar el logo (img.logo) sale un menú en el centro con el fondo oscurecido:
-     Calendario (logo.svg) · Notas (logo-notas.svg: libreta de espiral con casillas) · Ajustes (rueda dentada: tema, letra, avisos… ver AJUSTES) · Exportar / Importar (copia de seguridad, solo en la app, en su propia fila)
-     · al final, en pequeño, la versión de la app (Recordatorios.version()).   (Más adelante: donaciones, si la app sale en F-Droid.)
+   - Sin menú en el logo (desde la 0.7): botones a la vista en la barra de arriba, como en las demás apps Nata:
+     calendario → Notas (logo-notas.svg) · lupa · Ajustes (rueda) · ⋮ (vistas e «Ir a hoy», en la página);
+     notas → candado · Calendario (logo.svg) · lupa · Ajustes. Este archivo pone los iconos y los enlaces (.vistas [data-ir], #bajustes).
+     Exportar / Importar (copia de seguridad) están en Ajustes, en «Copia de seguridad».
    - Tema: claro u oscuro elegido a mano (localStorage «tema»); sin elegir, el del sistema.
      Pone <html data-tema="claro|oscuro">; las páginas pintan el oscuro con :root[data-tema="oscuro"].
    - En la app Android avisa a la app (Recordatorios.tema) para que la barra de estado vaya a juego.
@@ -81,6 +82,9 @@
       + l(14.5, 29, 33.5, C, 2.6) + l(14.5, 35, 33.5, C, 2.6) + `<rect x="21.5" y="30.5" width="5" height="4" rx="1" fill="${AC}"/>` + anillas),
     semana: () => ico(hoja(14) + l(15, 21, 33) + `<rect x="13.5" y="26" width="21" height="6" rx="2" fill="${AC}"/>` + l(15, 37, 33, C, 2.6) + anillas),
     mes: () => ico(hoja(14) + l(15, 21, 33) + [26.5, 31.5, 36.5].map(y => `<rect x="14" y="${y - 1.6}" width="3.2" height="3.2" rx=".8" fill="${AC}"/>` + l(21, y, 33, C, 2.6)).join("") + anillas),
+    // tres puntos del menú de vistas e «Ir a hoy» (hoja con el día de hoy marcado)
+    puntos: () => ico(`<circle cx="24" cy="11" r="3.8" fill="${G}"/><circle cx="24" cy="24" r="3.8" fill="${G}"/><circle cx="24" cy="37" r="3.8" fill="${G}"/>`),
+    hoy: () => ico(hoja(14) + l(15, 21, 33) + `<circle cx="24" cy="31" r="5.5" fill="${AC}"/>` + anillas),
     lupa: () => ico(`<line x1="29" y1="29" x2="39" y2="39" stroke="${G}" stroke-width="5" stroke-linecap="round"/><circle cx="21" cy="21" r="11" fill="#FFFFFF" stroke="${G}" stroke-width="3.4"/>`
       + `<path d="M15.5,19 a6,6 0 0 1 5,-4.5" fill="none" stroke="${C}" stroke-width="2.8" stroke-linecap="round"/>`),
     candado: (abierto) => ico(`<path d="${abierto ? "M16,22 V15 a8,8 0 0 1 15.5,-2.5" : "M16,22 V15 a8,8 0 0 1 16,0 V22"}" fill="none" stroke="${G}" stroke-width="3.4" stroke-linecap="round"/>`
@@ -123,36 +127,12 @@
   window.temaMenu = {aplicar};
 
   const CSS = `
-#mfondo { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
-  padding: 16px; opacity: 0; transition: opacity .18s ease;
-  background: radial-gradient(circle at 50% 50%, rgba(0,0,0,.35) 0%, rgba(0,0,0,.62) 55%, rgba(0,0,0,.82) 100%);
-  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
-#mfondo[hidden] { display: none; }
-#mfondo.si { opacity: 1; }
-#mcaja { background: var(--tarjeta); color: var(--texto); border: 2px solid var(--borde); border-radius: 22px;
-  padding: 18px 14px 14px; width: min(100%, 360px); box-shadow: 0 18px 50px rgba(0,0,0,.45);
-  transform: scale(.92); transition: transform .18s ease; }
-#mfondo.si #mcaja { transform: scale(1); }
-#mcaja .mlogo { display: block; width: 46px; height: 52px; margin: 0 auto 12px; }
-#mcaja .mbotones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-#mcaja .mbotones button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  min-height: 96px; padding: 10px 4px; border-radius: 16px; background: var(--fondo); border: 2px solid transparent;
-  color: var(--texto); font: inherit; font-size: .88rem; cursor: pointer; }
-#mcaja .mbotones button b { font-size: 2rem; line-height: 1; font-weight: 400; }
-#mcaja .mbotones button img { width: 40px; height: 44px; }
-#mcaja .mbotones button i { display: flex; align-items: center; justify-content: center; width: 40px; height: 44px; font-style: normal; }
-#mcaja .mbotones button.aqui { border-color: var(--acento); color: var(--acento); font-weight: 700; }
-#mcaja .mbotones button:active { transform: scale(.96); }
-/* copia de seguridad: fila aparte con dos botones iguales a lo ancho del menú (icono y texto en línea) */
-#mcaja .mbotones.mfila { grid-template-columns: 1fr 1fr; margin-top: 10px; }
-#mcaja .mbotones.mfila[hidden] { display: none; }
-#mcaja .mfila button { flex-direction: row; gap: 8px; min-height: 60px; padding: 8px 10px; }
-#mcaja .mfila button i, #mcaja .mfila button svg { width: 30px; height: 30px; }
-/* versión de la app: línea pequeña y gris al final, separada por un filete; no se pulsa */
-#mcaja .mver { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--linea, var(--borde)); text-align: center;
-  font-size: .78rem; color: var(--suave); user-select: none; -webkit-user-select: none; }
-#mcaja .mver[hidden] { display: none; }
-img.logo { cursor: pointer; }
+/* botones-icono de la barra de arriba, sin recuadro (como la lupa y la rueda de Nata Cartera) */
+.vistas > .bico { width: 46px; min-height: 46px; padding: 0; border: 0; background: none; border-radius: 23px; flex: none; }
+.vistas > .bico:active, .vistas > .bico.abierta { background: var(--sel); }
+.vistas > .bico .ico, .vistas > .bico svg { width: 28px; height: 28px; vertical-align: middle; }
+.vistas > .bico img { width: 27px; height: 31px; display: block; margin: 0 auto; }
+html.estrecho .vistas > .bico { width: 40px; }
 /* 10-nov (D): TEMA OSCURO: lo que va encima de otra cosa (Ajustes, formulario, selectores, avisos, guía) en grises más claros
    para que se distinga del fondo, y detrás el mismo oscurecido con desenfoque que el menú del logo */
 :root[data-tema="oscuro"] :is(#acaja, #gcaja, #bcaja, #editar .caja, #selmes .caja, #selsem .caja, #dlg form, #menuv) {
@@ -195,14 +175,8 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
 #bcaja.neutro .ico { display: none; }
 #bcaja.neutro .bbotones #bsi { background: var(--acento); border-color: var(--acento); }
 #bcaja.neutro .bbotones #bsi2 { background: var(--tarjeta); color: var(--texto); border-color: var(--borde); }
-@media (prefers-reduced-motion: reduce) { #mfondo, #mcaja, #bfondo, #bcaja { transition: none; } }`;
+@media (prefers-reduced-motion: reduce) { #bfondo, #bcaja { transition: none; } }`;
 
-  // copia de seguridad (solo en la app): bandeja con flecha hacia fuera (exportar) o hacia dentro (importar)
-  const CAJA = fuera => `<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">`
-    + `<path d="M8,27 V37 a4,4 0 0 0 4,4 H36 a4,4 0 0 0 4,-4 V27" fill="none" stroke="${G}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`
-    + `<g fill="none" stroke="${C}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">`
-    + (fuera ? `<line x1="24" y1="32" x2="24" y2="8"/><polyline points="15,16 24,7 33,16"/>`
-             : `<line x1="24" y1="7" x2="24" y2="31"/><polyline points="15,23 24,32 33,23"/>`) + `</g></svg>`;
 
   const hayCal = true;
   const pagina = location.pathname.startsWith("/notas") ? "notas" : "cal";
@@ -375,6 +349,8 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
       <p class="apie">${tr("a_pie")}</p>
       <h3 class="aapp" id="acopiah">${tr("a_copia")}</h3>
       <div class="agrupo aapp" id="acopiag">
+        <button type="button" class="acampo aboton" id="aexp" hidden><span>${tr("m_exportar")}</span><em></em></button>
+        <button type="button" class="acampo aboton" id="aimp" hidden><span>${tr("m_importar")}</span><em></em></button>
         <div class="acampo col"><label class="acampo afila"><span>${tr("a_copia_auto")}</span><input type="checkbox" class="aint" id="acopia"></label>
           <p class="anota">${tr("a_copia_auto_nota", carpDef)}</p></div>
         <button type="button" class="acampo aboton" id="acopiaahora"><span>${tr("a_copia_ahora")}</span><em id="acopiault"></em></button>
@@ -505,6 +481,11 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
         setTimeout(() => { try { app.copiaAutoDefecto(); } catch (e) {} window.dispatchEvent(new Event("copiacarpeta")); }, 30);
       };
       f.querySelector("#acopia").onchange = ev => { try { app.copiaAutoPoner(ev.target.checked); } catch (e) {} };
+      if (app.exportar && app.importar) {   // antes en el menú del logo
+        f.querySelector("#aexp").hidden = f.querySelector("#aimp").hidden = false;
+        f.querySelector("#aexp").onclick = () => app.exportar();
+        f.querySelector("#aimp").onclick = () => app.importar();
+      }
       f.querySelector("#acopiaahora").onclick = () => {
         const em = f.querySelector("#acopiault");
         em.textContent = tr("guardando");
@@ -662,6 +643,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
 #gcaja .gdos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
 #gcaja .gdos div { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; background: var(--fondo); font-weight: 700; font-size: .95rem; }
 #gcaja .gdos img, #gcaja .gdos svg { width: 30px; height: 32px; flex: none; }
+#gcaja .gdos .ico { width: 30px; height: 30px; }
 #gcaja .gpie { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 #gcaja label { display: inline-flex; align-items: center; gap: 8px; font-size: .92rem; color: var(--suave); cursor: pointer;
   -webkit-user-select: none; user-select: none; }
@@ -675,29 +657,33 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
 #gcaja #gvale { flex: none; min-height: 46px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--acento); color: var(--hoy-texto);
   font: inherit; font-weight: 800; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { #gfondo { transition: none; } #gfoco { animation: none; } }`;
-  function guiaInicio(abrirMenu) {
+  function guiaInicio() {
     let ver = false;
     try {
       const forzar = !!localStorage.getItem("guiaForzar");   // pedida en Ajustes → «Volver a ver la guía» (también en el navegador)
       ver = pagina === "cal" && (forzar || (!!window.Recordatorios && !localStorage.getItem("guiaVista") && !sessionStorage.getItem("guia")));
       if (ver) localStorage.removeItem("guiaForzar");
     } catch (e) {}
-    const logo = document.querySelector("img.logo");
-    if (!ver || !logo || document.getElementById("gfondo")) return;
+    const bots = [...document.querySelectorAll(".vistas > .bico")];
+    if (!ver || !bots.length || document.getElementById("gfondo")) return;
     try { sessionStorage.setItem("guia", "1"); } catch (e) {}
     const st = document.createElement("style"); st.textContent = CSS_GUIA; document.head.append(st);
     const f = document.createElement("div"); f.id = "gfondo";
-    f.innerHTML = `<div id="gfoco" role="button" aria-label="${tr("g_abrir")}"></div>
+    f.innerHTML = `<div id="gfoco"></div>
       <div id="gcaja" role="dialog" aria-modal="true" aria-labelledby="gtit">
         <h2 id="gtit">${tr("g_titulo")}</h2>
         <p>${tr("g_texto")}</p>
-        <div class="gdos"><div><img src="${R}/logo-notas.svg" alt="">${tr("m_notas")}</div><div>${RUEDA}${tr("m_ajustes")}</div></div>
+        <div class="gdos"><div><img src="${R}/logo-notas.svg" alt="">${tr("m_notas")}</div><div>${ICO.lupa()}${tr("buscar")}</div><div>${RUEDA}${tr("m_ajustes")}</div><div>${ICO.puntos()}${tr("g_vistas")}</div></div>
         <div class="gpie"><label><input type="checkbox" id="gnomas" role="switch">${tr("g_nomas")}</label><button type="button" id="gvale">${tr("g_vale")}</button></div>
       </div>`;
     document.body.append(f);
     // con la letra grande (zoom en <html>) las medidas del logo llegan ya agrandadas: se deshace para colocar
     const colocar = () => {
-      const z = Number(html.style.zoom) || 1, r = logo.getBoundingClientRect(), m = 6;
+      const rs = bots.map(b => b.getBoundingClientRect()).filter(x => x.width);
+      if (!rs.length) return;
+      const r0 = {left: Math.min(...rs.map(x => x.left)), top: Math.min(...rs.map(x => x.top)), right: Math.max(...rs.map(x => x.right)), bottom: Math.max(...rs.map(x => x.bottom))};
+      const r = {left: r0.left, top: r0.top, bottom: r0.bottom, width: r0.right - r0.left, height: r0.bottom - r0.top};
+      const z = Number(html.style.zoom) || 1, m = 6;
       const foco = f.querySelector("#gfoco"), caja = f.querySelector("#gcaja");
       Object.assign(foco.style, {left: (r.left / z - m) + "px", top: (r.top / z - m) + "px", width: (r.width / z + 2 * m) + "px", height: (r.height / z + 2 * m) + "px"});
       caja.style.top = (r.bottom / z + m + 16) + "px";
@@ -713,80 +699,26 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
       if (luego) luego();
     };
     f.querySelector("#gvale").onclick = () => cerrar();
-    f.querySelector("#gfoco").onclick = () => cerrar(abrirMenu);   // tocar el logo: como se explica, se abre el menú
+    f.querySelector("#gfoco").onclick = () => cerrar();   // tocar el logo: como se explica, se abre el menú
     f.querySelector("#gvale").focus();
   }
 
   function montar() {
     const st = document.createElement("style"); st.textContent = CSS; document.head.append(st);
-    const f = document.createElement("div"); f.id = "mfondo"; f.hidden = true;
-    f.innerHTML = `<div id="mcaja" role="dialog" aria-label="${tr("m_menu")}">
-      <img class="mlogo" src="${R}/${pagina === "notas" ? "logo-notas" : "logo"}.svg" alt="">
-      <div class="mbotones">
-        <button id="mcal" data-ir="/cal"><img src="${R}/logo.svg" alt=""><span>${tr("m_cal")}</span></button>
-        <button id="mnotas" data-ir="/notas"><img src="${R}/logo-notas.svg" alt=""><span>${tr("m_notas")}</span></button>
-        <button id="majustes"><i>${RUEDA}</i><span>${tr("m_ajustes")}</span></button>
-        <!-- aquí irá «Donar» -->
-      </div>
-      <div class="mbotones mfila" id="mcopia" hidden>
-        <button id="mexp"><i>${CAJA(true)}</i><span>${tr("m_exportar")}</span></button>
-        <button id="mimp"><i>${CAJA(false)}</i><span>${tr("m_importar")}</span></button>
-      </div>
-      <p class="mver" hidden></p></div>`;
-    document.body.append(f);
-    if (!hayCal) f.querySelector("#mcal").remove();
-    f.querySelector(pagina === "notas" ? "#mnotas" : "#mcal")?.classList.add("aqui");
     aplicar();
-
-    let irA = null;
-    const abierto = () => !f.hidden;
-    function abrir() {
-      if (abierto()) return;
-      f.hidden = false; requestAnimationFrame(() => f.classList.add("si"));
-      history.pushState(Object.assign({}, history.state, {menu: 1}), "");   // el gesto de atrás lo cierra
+    // botones de la barra de arriba. [data-ir] = pasar a Notas o al Calendario
+    for (const b of document.querySelectorAll(".vistas [data-ir]")) {
+      if (b.dataset.ir === "/cal" && !hayCal) { b.remove(); continue; }
+      b.innerHTML = `<img src="${R}/${b.dataset.ir === "/cal" ? "logo" : "logo-notas"}.svg" alt="">`;
+      b.onclick = () => { location.href = b.dataset.ir; };
     }
-    function cerrar() {
-      if (!abierto()) return;
-      f.classList.remove("si"); f.hidden = true;
-      if (history.state && history.state.menu) history.back(); else if (irA) { const u = irA; irA = null; location.href = u; }
+    const ba = document.getElementById("bajustes");
+    if (ba) {
+      ba.innerHTML = RUEDA;
+      ba.onclick = () => { history.pushState(Object.assign({}, history.state, {ajustes: 1}), ""); aAbrir(); };
     }
-    window.addEventListener("popstate", () => {
-      if (abierto()) { f.classList.remove("si"); f.hidden = true; }
-      if (irA) { const u = irA; irA = null; location.href = u; }
-    });
     if (history.state && (history.state.menu || history.state.ajustes)) history.replaceState(Object.assign({}, history.state, {menu: 0, ajustes: 0}), "");
-
-    f.addEventListener("click", ev => { if (ev.target === f) cerrar(); });
-    document.addEventListener("keydown", ev => { if (ev.key === "Escape" && abierto()) { ev.stopImmediatePropagation(); cerrar(); } }, true);
-    for (const b of f.querySelectorAll("[data-ir]")) b.onclick = () => {
-      if (b.dataset.ir.startsWith("/" + pagina)) return cerrar();   // ya estás aquí
-      irA = b.dataset.ir; cerrar();
-    };
-    const app = window.Recordatorios;
-    if (app && app.exportar && app.importar) {
-      const e = f.querySelector("#mexp"), i = f.querySelector("#mimp");
-      f.querySelector("#mcopia").hidden = false;
-      e.onclick = () => { cerrar(); app.exportar(); };
-      i.onclick = () => { cerrar(); app.importar(); };
-    }
-    // versión de la app (la del build: cambia sola al compilar). Fuera de la app no se pone.
-    try {
-      const v = app && app.version && app.version();
-      if (v) { const p = f.querySelector(".mver"); p.textContent = "Recordatorios " + v; p.hidden = false; }
-    } catch (e) {}
-    // Ajustes: el menú deja su sitio (y su paso del historial) a la ventana de Ajustes
-    f.querySelector("#majustes").onclick = () => {
-      f.classList.remove("si"); f.hidden = true;
-      if (history.state && history.state.menu) history.replaceState(Object.assign({}, history.state, {menu: 0, ajustes: 1}), "");
-      else history.pushState(Object.assign({}, history.state, {ajustes: 1}), "");
-      aAbrir();
-    };
-    for (const l of document.querySelectorAll("img.logo")) {
-      l.setAttribute("role", "button"); l.setAttribute("aria-label", tr("m_menu")); l.tabIndex = 0;
-      l.addEventListener("click", ev => { ev.stopPropagation(); abrir(); });
-      l.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrir(); } });
-    }
-    verGuia = () => guiaInicio(abrir);
+    verGuia = () => guiaInicio();
     setTimeout(verGuia, 400);   // guía de bienvenida (ver GUÍA)
     // pedida desde Ajustes en Notas (la otra vista de la app): enseñarla aquí al pasar al calendario
     window.addEventListener("storage", ev => { if (ev.key === "guiaForzar" && ev.newValue) setTimeout(verGuia, 350); });

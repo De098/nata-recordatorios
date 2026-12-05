@@ -263,27 +263,19 @@ header h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-
 #cargando.si { visibility: visible; }
 /* menú de vistas: Calendario / Agenda de la semana / Agenda del mes */
 .vistas { position: relative; display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: 0 0 6px; }
-/* logo de la app arriba a la izquierda y «Hoy» junto al menú de vistas */
+/* logo de la app arriba a la izquierda; a la derecha Notas, lupa, Ajustes y ⋮ (vistas + «Ir a hoy»),
+   iconos sin recuadro como en las demás apps Nata (estilo .bico en menu.js) */
 .vistas .logo { width: 44px; height: 50px; margin-right: auto; }
-.vistas button.hoy { border: 2px solid var(--borde); }
-/* lupa pequeña junto a «Hoy» */
-.vistas > #blupa { border: 2px solid var(--borde); padding: 0 8px; }
-.vistas > #blupa .ico { width: 1.35em; height: 1.35em; }
-.vistas > #blupa.abierta { border-color: var(--acento); background: var(--sel); }
-.vistas > #bvista { border: 2px solid var(--borde); }
-.vistas > button { min-height: 34px; font-size: .9rem; padding: 0 12px; }
-/* pantalla estrecha (letra muy grande; menu.js pone html.estrecho): el botón de vistas solo con su icono y menos márgenes */
+.vistas { gap: 2px; }
+/* pantalla estrecha (letra muy grande; menu.js pone html.estrecho): menos márgenes */
 html.estrecho main { padding-left: 10px; padding-right: 10px; }
-html.estrecho .vistas { gap: 6px; }
-html.estrecho .vistas > button { padding: 0 9px; }
-html.estrecho #bvista > span:first-of-type { display: none; }
-#menuv { position: absolute; top: 38px; right: 0; z-index: 9; background: var(--tarjeta); border-radius: 12px;
+#menuv { position: absolute; top: 50px; right: 0; z-index: 9; background: var(--tarjeta); border-radius: 12px;
   box-shadow: 0 6px 24px rgba(0,0,0,.25); padding: 6px; display: grid; gap: 2px; min-width: 210px; }
 #menuv[hidden] { display: none; }
 #menuv button { text-align: left; background: none; min-height: 42px; justify-content: flex-start; gap: 10px; }
 #menuv .ico { width: 1.8em; height: 1.8em; }
 .ico.ico-cita { width: 1.25em; height: 1.25em; vertical-align: -.25em; margin-right: 3px; }
-#bvista .ico { width: 1.5em; height: 1.5em; }
+#menuv .sep { height: 1px; background: var(--linea); margin: 4px 8px; }
 #menuv button.este { font-weight: 700; color: var(--acento); }
 #agenda[hidden], #scal[hidden], #lista[hidden] { display: none; }
 /* 9-nov (D): días de las agendas más marcados y grandes (antes gris pequeño, se veían mal) */
@@ -356,13 +348,16 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 <main>
   <div class="vistas">
     <img class="logo" src="/cal/logo.svg" alt="">
-    <button id="blupa" data-t-aria="buscar" data-t-title="buscar" aria-label="Buscar" title="Buscar"></button>
-    <button class="hoy" id="bhoy" data-t="hoy">Hoy</button>
-    <button id="bvista" data-t="vista_btn">☰ Calendario ▾</button>
+    <button class="bico" data-ir="/notas" data-t-aria="m_notas" data-t-title="m_notas" aria-label="Notas" title="Notas"></button>
+    <button class="bico" id="blupa" data-t-aria="buscar" data-t-title="buscar" aria-label="Buscar" title="Buscar"></button>
+    <button class="bico" id="bajustes" data-t-aria="m_ajustes" data-t-title="m_ajustes" aria-label="Ajustes" title="Ajustes"></button>
+    <button class="bico" id="bvista" data-t-aria="vistas" data-t-title="vistas" aria-label="Vistas" title="Vistas"></button>
     <div id="menuv" hidden>
       <button data-v="cal" data-t="v_cal">Calendario</button>
       <button data-v="semana" data-t="v_semana">🗓️ Agenda de la semana</button>
       <button data-v="mes" data-t="v_mes">📋 Agenda del mes</button>
+      <div class="sep"></div>
+      <button id="mhoy">Ir a hoy</button>
     </div>
   </div>
   <section class="tarjeta" id="buscar" hidden>   <!-- se abre con la lupa de arriba -->
@@ -489,7 +484,8 @@ const conImp = (e, imp, cita) => {
   return e;
 };
 const iconoV = v => (window.ICO ? ICO[v]() : "") + "<span>" + NOMBRES_V[v] + "</span>";
-for (const b of document.querySelectorAll("#menuv button")) b.innerHTML = iconoV(b.dataset.v);
+for (const b of document.querySelectorAll("#menuv button[data-v]")) b.innerHTML = iconoV(b.dataset.v);
+if (window.ICO) { $("bvista").innerHTML = ICO.puntos(); $("mhoy").innerHTML = ICO.hoy() + "<span>" + tr("ir_hoy") + "</span>"; }
 let modo = "cal";
 try { modo = localStorage.getItem("vista") || "cal"; } catch (e) {}
 { const pv = new URLSearchParams(location.search).get("vista"); if (NOMBRES_V[pv]) modo = pv; }   // enlace directo: ?vista=semana
@@ -595,7 +591,6 @@ function pintar() {
   const porDia = {};
   for (const c of datos.cosas) (porDia[c.d] ||= []).push(c);
   coloresCarga();
-  $("bvista").innerHTML = iconoV(modo) + "<span>▾</span>";
   const agenda = modo !== "cal";
   $("scal").hidden = agenda; $("lista").hidden = agenda; $("agenda").hidden = !agenda;
   if (modo === "semana") {
@@ -992,14 +987,14 @@ function mover(paso) {
 }
 $("ant").onclick = () => mover(-1);
 $("sig").onclick = () => mover(1);
-$("bhoy").onclick = () => { vista = new Date(); vista.setDate(1); lunesRef = lunesDe(new Date()); sel = datos.hoy; cargar(); };
+$("mhoy").onclick = () => { $("menuv").hidden = true; vista = new Date(); vista.setDate(1); lunesRef = lunesDe(new Date()); sel = datos.hoy; cargar(); };
 // menú de vistas
 $("bvista").onclick = ev => {
   ev.stopPropagation();
-  for (const b of $("menuv").querySelectorAll("button")) b.classList.toggle("este", b.dataset.v === modo);
+  for (const b of $("menuv").querySelectorAll("button[data-v]")) b.classList.toggle("este", b.dataset.v === modo);
   $("menuv").hidden = !$("menuv").hidden;
 };
-for (const b of document.querySelectorAll("#menuv button")) b.onclick = () => {
+for (const b of document.querySelectorAll("#menuv button[data-v]")) b.onclick = () => {
   $("menuv").hidden = true;
   if (b.dataset.v === modo) return;
   modo = b.dataset.v;

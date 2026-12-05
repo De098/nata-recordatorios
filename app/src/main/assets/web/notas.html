@@ -43,6 +43,7 @@ textarea { padding: 12px; }
 .vistas { position: relative; display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: 0 0 6px; }
 .vistas .logo { width: 44px; height: 50px; margin-right: auto; }
 .vistas > button { min-height: 38px; padding: 0 12px; border: 2px solid var(--borde); }
+.vistas { gap: 2px; }   /* candado, calendario, lupa y Ajustes: iconos sin recuadro (.bico en menu.js) */
 .vistas > button.principal { border-color: var(--acento); }
 header { display: flex; align-items: center; justify-content: center; margin: 14px 0 10px; }
 header h1 { font-size: 1.3rem; margin: 0; display: flex; align-items: center; gap: 8px; }
@@ -50,6 +51,7 @@ header h1 .tit { width: 40px; height: 36px; }
 #editor .barraed .ico, .vistas .ico { width: 1.45em; height: 1.45em; }
 .tarjeta { background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 14px; padding: 10px; margin-bottom: 12px; }
 #buscar { width: 100%; }
+#cbuscar[hidden] { display: none; }
 .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px; align-items: start; margin-bottom: 12px; }
 .nota { background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 14px; padding: 10px 12px 10px 22px;
   position: relative; cursor: pointer; min-height: 64px; }
@@ -144,8 +146,7 @@ body.seleccion .nota .chincheta { display: none; }
 .chip { font-size: .85rem; color: var(--suave); }
 .esp { flex: 1; }
 #bborrar { color: var(--rojo); }
-/* 9-nov (D): papelera = seleccionar varias notas y borrarlas de una vez */
-#bpapelera { color: var(--rojo); }
+/* 9-nov (D): seleccionar varias notas y borrarlas de una vez (desde la 0.7: solo manteniendo pulsada una nota; ya no hay botón papelera) */
 .nota .casilla { display: none; position: absolute; right: 10px; top: 10px; width: 22px; height: 22px; border-radius: 50%;
   border: 2px solid var(--borde); background: var(--fondo); }
 body.seleccion .nota .casilla { display: block; }
@@ -159,7 +160,7 @@ body.seleccion .nota.bloq .casilla { display: none; }
 #barrasel { display: none; position: sticky; top: 0; z-index: 4; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px;
   box-sizing: border-box; max-width: 100%; padding: 8px 10px; background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 14px; }
 body.seleccion #barrasel { display: flex; }
-body.seleccion #bnueva, body.seleccion #bcandados, body.seleccion #bpapelera { display: none; }
+body.seleccion #bnueva, body.seleccion #bcandados { display: none; }
 #barrasel button { min-height: 36px; padding: 0 10px; font-size: .9rem; border: 2px solid var(--borde); background: var(--fondo); }
 #barrasel button { flex: 1 1 0; }
 #barrasel #selsi { background: var(--rojo); border-color: var(--rojo); color: var(--hoy-texto); font-weight: 700; }
@@ -194,13 +195,15 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 <main>
   <div class="vistas">
     <img class="logo" src="/notas/logo-notas.svg" alt="">
-    <button id="bpapelera" data-t-title="n_papelera" title="Borrar varias notas"></button>
-    <button id="bcandados" data-t-title="n_candados" title="Abrir / cerrar las notas con candado"></button>
+    <button class="bico" id="bcandados" data-t-title="n_candados" data-t-aria="n_candados" aria-label="Abrir / cerrar las notas con candado" title="Abrir / cerrar las notas con candado"></button>
+    <button class="bico" data-ir="/cal" data-t-aria="m_cal" data-t-title="m_cal" aria-label="Calendario" title="Calendario"></button>
+    <button class="bico" id="blupa" data-t-aria="buscar" data-t-title="buscar" aria-label="Buscar" title="Buscar"></button>
+    <button class="bico" id="bajustes" data-t-aria="m_ajustes" data-t-title="m_ajustes" aria-label="Ajustes" title="Ajustes"></button>
   </div>
   <div id="barrasel">
     <button id="selno" type="button" data-t="cancelar">Cancelar</button><button id="seltodas" type="button" data-t="n_todas">Todas</button><button id="selsi" type="button" data-t="n_eliminar" disabled>Eliminar</button></div>
   <header><h1><img class="tit" src="/notas/notas-titulo.svg" alt=""><span data-t="n_titulo_h">Notas</span></h1></header>
-  <section class="tarjeta"><input id="buscar" type="search" data-t-placeholder="n_buscar_ph" placeholder="Buscar en las notas" autocomplete="off" enterkeyhint="search"></section>
+  <section class="tarjeta" id="cbuscar" hidden><input id="buscar" type="search" data-t-placeholder="n_buscar_ph" placeholder="Buscar en las notas" autocomplete="off" enterkeyhint="search"></section>
   <div id="msj"></div>
   <div id="lista"></div>
 </main>
@@ -395,7 +398,6 @@ let seleccion = null, visibles = [], suprimirClic = false, borrandoSel = false; 
 // ---------- lista ----------
 function pintar() {
   $("bcandados").innerHTML = ICO.candado(!!clave);   // candado dibujado (menu.js)
-  $("bpapelera").innerHTML = ICO.borrar();
   const q = $("buscar").value.trim().toLowerCase();
   const lista = $("lista"); lista.replaceChildren();
   const filas = notas.map(n => ({n, c: claro(n)})).filter(({n, c}) =>
@@ -671,6 +673,16 @@ async function cerrar() {
 // ---------- botones ----------
 $("bnueva").onclick = () => abrir(null);
 $("buscar").oninput = pintar;
+// el buscador, escondido tras la lupa de arriba (como en el calendario); al cerrarlo se borra lo escrito
+$("blupa").innerHTML = ICO.lupa();
+new MutationObserver(() => $("blupa").classList.toggle("abierta", !$("cbuscar").hidden)).observe($("cbuscar"), {attributes: true, attributeFilter: ["hidden"]});
+function cerrarBuscar() { $("cbuscar").hidden = true; $("buscar").blur(); if ($("buscar").value) { $("buscar").value = ""; pintar(); } }
+$("blupa").onclick = () => { if ($("cbuscar").hidden) { $("cbuscar").hidden = false; $("buscar").focus(); } else cerrarBuscar(); };
+// tocar fuera con la caja vacía la cierra (con algo escrito se queda)
+document.addEventListener("click", ev => {
+  if ($("cbuscar").hidden || $("buscar").value.trim() || ev.target.closest("#cbuscar, #blupa")) return;
+  cerrarBuscar();
+});
 $("bcandados").onclick = async () => {
   if (clave) { clave = null; claras.clear(); msj(tr("p_cerrados")); pintar(); }
   else await abrirCandados();
@@ -800,7 +812,6 @@ function alternarSel(id, t) {
   if (seleccion.has(id)) seleccion.delete(id); else seleccion.add(id);
   t.classList.toggle("sel", seleccion.has(id)); contarSel();
 }
-$("bpapelera").onclick = () => { if (!actual) modoSel(true); };
 $("selno").onclick = () => { if (!borrandoSel) modoSel(false); };
 $("seltodas").onclick = () => {
   if (!seleccion || borrandoSel) return;
