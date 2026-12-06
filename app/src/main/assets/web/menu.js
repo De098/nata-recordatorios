@@ -134,7 +134,7 @@
 .vistas > .bico img { width: 27px; height: 31px; display: block; margin: 0 auto; }
 html.estrecho .vistas > .bico { width: 40px; }
 /* 6-dic (D): el borde del oscuro también está en claro (transparente): al cambiar de tema las cajas miden igual y nada baila */
-:is(#acaja, #aacercac, #menuv) { border: 2px solid transparent; }
+:is(#aacercac, #menuv) { border: 2px solid transparent; }
 :is(#editar .caja, #selmes .caja, #selsem .caja) { border: 2px solid transparent; border-bottom: 0; }
 /* 10-nov (D): TEMA OSCURO: lo que va encima de otra cosa (Ajustes, formulario, selectores, avisos, guía) en grises más claros
    para que se distinga del fondo, y detrás el mismo oscurecido con desenfoque que el menú del logo */
@@ -307,7 +307,8 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
 #acaja .apiebtn { flex: none; display: flex; justify-content: flex-end; padding: 10px 16px 14px; border-top: 1px solid var(--linea); }
 #acaja .apiebtn button { min-height: 44px; padding: 0 26px; border: 0; border-radius: 22px; background: var(--acento); color: var(--hoy-texto);
   font: inherit; font-weight: 700; cursor: pointer; }
-:root[data-tema="oscuro"] #acaja { border: 2px solid var(--borde); box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+/* 6-dic (D): Ajustes sin borde en oscuro, como las demás Nata */
+:root[data-tema="oscuro"] #acaja { box-shadow: 0 10px 40px rgba(0,0,0,.5); }
 @media (prefers-reduced-motion: reduce) { #afondo, #acaja, #acaja input.aint, #acaja input.aint::before { transition: none; } }`;
 
   function aCaja() {
