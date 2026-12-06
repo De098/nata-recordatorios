@@ -114,7 +114,7 @@
   function aplicar() {
     const o = oscuro();
     html.dataset.tema = o ? "oscuro" : "claro";
-    const fondo = o ? "#1e1e22" : "#f6f5f4";
+    const fondo = o ? "#2e3036" : "#f6f5f4";
     let m = document.querySelector('meta[name="theme-color"]');
     if (!m) { m = document.createElement("meta"); m.name = "theme-color"; document.head.append(m); }
     m.content = fondo;

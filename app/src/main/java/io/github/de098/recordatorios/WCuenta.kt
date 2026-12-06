@@ -58,8 +58,8 @@ object Cuenta {
     }
 
     private class Paleta(val oscuro: Boolean) {
-        val texto = if (oscuro) 0xFFF0EFF3.toInt() else 0xFF241F31.toInt()
-        val suave = if (oscuro) 0xFFA6A2AD.toInt() else 0xFF6F6A78.toInt()
+        val texto = if (oscuro) 0xFFF3F3F6.toInt() else 0xFF241F31.toInt()
+        val suave = if (oscuro) 0xFFC2C0C9.toInt() else 0xFF6F6A78.toInt()
         val fondo = if (oscuro) R.drawable.w_fondo_oscuro else R.drawable.w_fondo_claro
         val acento = if (oscuro) 0xFF4FC3F7.toInt() else 0xFF0288D1.toInt()
     }
@@ -216,8 +216,8 @@ class CuentaConfig : Activity() {
         if (wid == AppWidgetManager.INVALID_APPWIDGET_ID) { finish(); return }
         val oscuro = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val fondo = if (oscuro) Color.parseColor("#1E1E24") else Color.parseColor("#F6F5F4")
-        val texto = if (oscuro) Color.parseColor("#F0EFF3") else Color.parseColor("#241F31")
-        val suave = if (oscuro) Color.parseColor("#A6A2AD") else Color.parseColor("#6F6A78")
+        val texto = if (oscuro) Color.parseColor("#F3F3F6") else Color.parseColor("#241F31")
+        val suave = if (oscuro) Color.parseColor("#C2C0C9") else Color.parseColor("#6F6A78")
         val tarjeta = if (oscuro) Color.parseColor("#2B2B33") else Color.WHITE
         fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
 

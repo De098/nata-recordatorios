@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="fondo">#1E1E22</color>
-    <color name="tarjeta">#2A2A30</color>
-    <color name="texto">#F0EFF3</color>
-    <color name="suave">#A6A2AD</color>
-    <color name="borde">#90A4AE</color>
+    <color name="fondo">#2E3036</color>
+    <color name="tarjeta">#3B3E45</color>
+    <color name="texto">#F3F3F6</color>
+    <color name="suave">#C2C0C9</color>
+    <color name="borde">#A3B5BE</color>
     <color name="acento">#4FC3F7</color>
 </resources>
