@@ -126,6 +126,9 @@
     borrar: () => ico(`<path d="M12,14 L14.5,40 a3,3 0 0 0 3,2.7 H30.5 a3,3 0 0 0 3,-2.7 L36,14" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/>`
       + l(8, 13, 40, G, 3.4) + `<path d="M19,13 V8 H29 V13" fill="none" stroke="${G}" stroke-width="3.2" stroke-linejoin="round"/>`
       + `<g stroke="${C}" stroke-width="2.8" stroke-linecap="round"><line x1="20" y1="20" x2="20.8" y2="35"/><line x1="28" y1="20" x2="27.2" y2="35"/></g>`),
+    // 6-dic (D): «Nombre» en «Ordenar por» de Notas: las letras ABC con una raya azul debajo
+    abc: () => ico(`<text x="24" y="31" text-anchor="middle" font-family="Nunito, sans-serif" font-size="23" font-weight="900" letter-spacing="-1" textLength="42" lengthAdjust="spacingAndGlyphs" fill="${G}">ABC</text>`
+      + l(5, 39, 43, C, 3.6)),
     // IMPORTANTE (texto en MAYÚSCULAS), en lugar de ❗
     imp: () => `<svg class="ico ico-imp" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#E01B24"/>`
       + `<line x1="24" y1="13" x2="24" y2="27" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round"/><circle cx="24" cy="35" r="3.3" fill="#FFFFFF"/></svg>`,

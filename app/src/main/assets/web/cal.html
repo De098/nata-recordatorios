@@ -171,12 +171,13 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
 #editar #etexto, #editar #enotas { background: var(--tarjeta); border: 0; border-radius: 14px; padding: 0 14px; }
 #editar #etexto { font-size: 1.2rem; font-weight: 700; min-height: 54px; }
 #editar #enotas { min-height: 50px; }
-#editar label.cimp:has(> #eimp) { padding-left: 12px; margin: -2px 0; }   /* casilla «Importante»: alineada con el título */
+#editar label.cimp:has(> #eimp) { padding-left: 4px; margin: -2px 0; }   /* casilla «Importante»: 6-dic, mismo hueco que «Que suene alarma» para que queden en línea */
 /* 11-nov: casilla «Que suene alarma», como la de «Importante» pero en azul de la app */
 .cdown { color: var(--acento); font-weight: 800; font-variant-numeric: tabular-nums; }
 #editar .filacasillas { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
 #editar .calarma-ico { display: flex; margin-right: -2px; }
 #editar .calarma-ico .ico { width: 22px; height: 22px; }
+#editar #eimp-ico { margin-right: -5px; }   /* 6-dic: el texto empieza a la misma altura que «Que suene alarma» */
 #editar label.calarma { display: inline-flex; align-items: center; gap: 9px; align-self: flex-start; justify-self: start; width: auto;
   padding: 6px 4px; margin: -2px 0; font-size: .95rem; font-weight: 700; color: var(--suave); cursor: pointer;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -422,7 +423,7 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
     <select id="etipo" hidden><option value="tarea" data-t="t_tarea">Tarea</option><option value="cita" data-t="t_cita">Cita</option><option value="cumple" data-t="t_cumple">Cumpleaños</option><option value="cuenta" data-t="t_cuenta">Cuenta atrás</option></select>
     <input id="etexto" autocomplete="off" data-t-placeholder="que_apuntar" placeholder="¿Qué quieres apuntar?">
     <div class="filacasillas">
-    <label class="cimp"><input type="checkbox" role="switch" id="eimp"><span data-t="importante">Importante</span></label>   <!-- 10-nov (D): menu.js casillaImportante -->
+    <label class="cimp"><input type="checkbox" role="switch" id="eimp"><i class="calarma-ico" id="eimp-ico"></i><span data-t="importante">Importante</span></label>   <!-- 10-nov (D): menu.js casillaImportante -->
     <label class="calarma" id="ealarma-g" hidden><input type="checkbox" role="switch" id="ealarma"><i class="calarma-ico"></i><span data-t="alarma">Que suene alarma</span></label>
     </div>
     <input id="enotas" autocomplete="off" data-t-placeholder="notas_op" placeholder="Notas (opcional)">
@@ -828,6 +829,7 @@ $("esonido").onchange = () => { try { Recordatorios.probarSonido($("esonido").va
 // 11-nov: despertador de la app en la casilla de la alarma
 if (window.ICO && ICO.despertador) document.querySelector("#ealarma-g .calarma-ico").innerHTML = ICO.despertador();
 if (window.ICO && ICO.reloj) document.querySelector("#econhora-g .calarma-ico").innerHTML = ICO.reloj();
+if (window.ICO && ICO.imp) $("eimp-ico").innerHTML = ICO.imp();   // 6-dic (D): exclamación roja delante de «Importante»
 // 10-nov (D): círculos de color (el select #ecolor queda oculto y es el que se lee al guardar)
 const HEXCOL = {"": "#29b6f6", rojo: "#e01b24", naranja: "#ff7800", amarillo: "#f6d32d", verde: "#2ec27e",
   azul: "#3584e4", morado: "#9141ac", marron: "#986a44", negro: "#000000"};

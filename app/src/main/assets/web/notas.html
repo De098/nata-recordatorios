@@ -169,7 +169,6 @@ body.seleccion #bnueva, body.seleccion #bmenul { display: none; }
   border-radius: 10px; background: transparent; color: var(--texto); text-align: left; font-weight: 600; cursor: pointer; }
 #menul button:hover, #menul button:focus-visible { background: var(--sel); outline: none; }
 #menul button .ico { width: 1.45em; height: 1.45em; flex: none; }
-#menul button[data-orden] { padding-left: calc(24px + 1.45em); }
 #menul button.este { color: var(--acento); font-weight: 800; }
 #menul .marca { margin-left: auto; padding-left: 10px; color: var(--acento); font-weight: 800; }
 #menul .sep { height: 1px; background: var(--linea); margin: 4px 8px; }
@@ -219,9 +218,9 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
       <button type="button" role="menuitem" id="lcand"></button>
       <button type="button" role="menuitem" id="lborrar"></button>
       <div class="sep"></div>
-      <div class="mtit" data-t="n_ordenar">Ordenar</div>
-      <button type="button" role="menuitemradio" data-orden="fecha"><span data-t="n_orden_fecha">Por fecha</span><span class="marca"></span></button>
-      <button type="button" role="menuitemradio" data-orden="alfa"><span data-t="n_orden_alfa">Alfabéticamente</span><span class="marca"></span></button>
+      <div class="mtit" data-t="n_ordenar">Ordenar por</div>
+      <button type="button" role="menuitemradio" data-orden="fecha"><span data-t="n_orden_fecha">Fecha</span><span class="marca"></span></button>
+      <button type="button" role="menuitemradio" data-orden="alfa"><span data-t="n_orden_alfa">Nombre</span><span class="marca"></span></button>
     </div>
   </div>
   <div id="barrasel">
@@ -736,6 +735,8 @@ function menuLista(abrir) {
 }
 $("bmenul").innerHTML = ICO.puntos();
 $("lborrar").innerHTML = ICO.borrar() + "<span>" + tr("n_papelera") + "</span>";
+// 6-dic (D): iconos en «Ordenar por»: calendario = por fecha, ABC = por nombre
+for (const b of $("menul").querySelectorAll("[data-orden]")) b.insertAdjacentHTML("afterbegin", b.dataset.orden === "alfa" ? ICO.abc() : ICO.cal());
 $("bmenul").onclick = ev => { ev.stopPropagation(); menuLista(); };
 document.addEventListener("pointerdown", ev => {
   if (!$("menul").hidden && !ev.target.closest("#menul, #bmenul")) menuLista(false);
