@@ -133,6 +133,9 @@
 .vistas > .bico .ico, .vistas > .bico svg { width: 28px; height: 28px; vertical-align: middle; }
 .vistas > .bico img { width: 27px; height: 31px; display: block; margin: 0 auto; }
 html.estrecho .vistas > .bico { width: 40px; }
+/* 6-dic (D): el borde del oscuro también está en claro (transparente): al cambiar de tema las cajas miden igual y nada baila */
+:is(#acaja, #aacercac, #menuv) { border: 2px solid transparent; }
+:is(#editar .caja, #selmes .caja, #selsem .caja) { border: 2px solid transparent; border-bottom: 0; }
 /* 10-nov (D): TEMA OSCURO: lo que va encima de otra cosa (Ajustes, formulario, selectores, avisos, guía) en grises más claros
    para que se distinga del fondo, y detrás el mismo oscurecido con desenfoque que el menú del logo */
 :root[data-tema="oscuro"] :is(#acaja, #gcaja, #bcaja, #editar .caja, #selmes .caja, #selsem .caja, #dlg form, #menuv) {
