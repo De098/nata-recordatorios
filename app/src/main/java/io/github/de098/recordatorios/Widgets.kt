@@ -41,7 +41,7 @@ object Widgets {
         val suave = if (oscuro) 0xFFC2C0C9.toInt() else 0xFF6F6A78.toInt()
         val hoyTexto = if (oscuro) 0xFF10131A.toInt() else 0xFFFFFFFF.toInt()
         val rojo = if (oscuro) 0xFFFF7B6E.toInt() else 0xFFC01C28.toInt()
-        val borde = if (oscuro) 0xFFA3B5BE.toInt() else 0xFF78858F.toInt()
+        val borde = if (oscuro) 0xFF4C5059.toInt() else 0xFF78858F.toInt()
         val fondo = if (oscuro) R.drawable.w_fondo_oscuro else R.drawable.w_fondo_claro
         val boton = if (oscuro) R.drawable.w_boton_oscuro else R.drawable.w_boton_claro
         val hoy = if (oscuro) R.drawable.w_hoy_oscuro else R.drawable.w_hoy_claro

@@ -41,6 +41,28 @@
     st.textContent = `html:has(${CAPAS}), html:has(${CAPAS}) body { overflow: hidden; overscroll-behavior: none; }
 #acaja, #editar .caja, #selmes .caja, #selsem .caja, #editor .cuerpo { overscroll-behavior: contain; }`;
     document.head.append(st); }
+  // 6-dic (D): aviso ABAJO que se va solo, IGUAL en todas las Nata (Archivos, Cartera, Encendido…): window.avisar(texto).
+  // Lo que antes salía en #msj (texto suelto bajo el calendario o las notas) y los avisos de Android de la app salen aquí.
+  { const st = document.createElement("style");
+    st.textContent = `#avisoabajo { position: fixed; left: 16px; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: 528px; margin: 0 auto;
+  background: var(--texto); color: var(--fondo); border-radius: 14px; padding: 12px 16px; font-weight: 700; font-size: 1rem; line-height: 1.4;
+  text-align: center; white-space: pre-line; z-index: 9500; pointer-events: none; transition: opacity .2s; }
+#avisoabajo.fuera { opacity: 0; }
+#msj { display: none !important; }`;
+    document.head.append(st);
+    let tAv = 0;
+    window.avisar = function (texto) {
+      texto = String(texto || "").trim(); if (!texto) return;
+      let a = document.getElementById("avisoabajo");
+      if (!a) { a = document.createElement("div"); a.id = "avisoabajo"; a.className = "fuera"; a.setAttribute("role", "status"); document.body.append(a); void a.offsetWidth; }
+      a.textContent = texto; a.classList.remove("fuera");
+      clearTimeout(tAv); tAv = setTimeout(() => a.classList.add("fuera"), Math.min(8000, Math.max(3500, texto.length * 60)));
+    };
+    // #msj se queda (lo usa el resto del código) pero escondido: cada texto nuevo pasa al aviso de abajo
+    const vigilarMsj = () => { const m = document.getElementById("msj"); if (!m) return;
+      new MutationObserver(() => { const t = m.textContent.trim(); if (t && t !== "…") window.avisar(t); })
+        .observe(m, {childList: true, characterData: true, subtree: true}); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", vigilarMsj); else vigilarMsj(); }
   const sistema = window.matchMedia("(prefers-color-scheme: dark)");
   const leer = () => { try { return localStorage.getItem("tema"); } catch (e) { return null; } };
   const oscuro = () => { const t = leer(); return t ? t === "oscuro" : sistema.matches; };

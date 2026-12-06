@@ -471,7 +471,11 @@ class MainActivity : Activity() {
         runOnUiThread { aviso(msj) }
     }
 
-    private fun aviso(t: String) = android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show()
+    /** 6-dic (D): aviso ABAJO de la página, igual en todas las Nata; si la página no está lista (o no lo tiene), el de Android */
+    private fun aviso(t: String) = runOnUiThread {
+        if (actual.lista) actual.web.evaluateJavascript("(function(){ if (window.avisar) { avisar(" + org.json.JSONObject.quote(t) + "); return true } return false })()") { r -> if (r != "true") android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show() }
+        else android.widget.Toast.makeText(this, t, android.widget.Toast.LENGTH_LONG).show()
+    }
 
     // Imágenes en las notas. Sin esto el WebView no abre nada al pulsar un <input type=file>.
     // Abre la galería (o Archivos) y devuelve las imágenes elegidas a la página, que las reduce y las mete en la nota.
