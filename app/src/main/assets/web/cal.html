@@ -343,6 +343,60 @@ main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }   /* hueco pa
 body { position: relative; min-height: 100vh; min-height: 100dvh; }
 .firma { position: absolute; }
 html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+/* 7-dic (D): «i» del buscador: la explicación de los filtros sale al pasar el ratón (PC) o al tocarla (móvil), sin ventana */
+#buscar .bfila { display: flex; align-items: center; gap: 8px; position: relative; }
+#buscar .bfila input { flex: 1; min-width: 0; }
+.info { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--acento); color: var(--acento); background: none;
+  display: flex; align-items: center; justify-content: center; font: italic 800 1rem Georgia, serif; cursor: help; padding: 0; min-height: 0; }
+.burbuja { display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 12; width: min(340px, 86vw); box-sizing: border-box;
+  padding: 10px 12px; background: var(--tarjeta); color: var(--texto); border: 2px solid var(--acento); border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25); font: inherit; font-size: .88rem; font-style: normal; font-weight: 400; line-height: 1.4; text-align: left; }
+.burbuja b { color: var(--acento); font-weight: 800; white-space: nowrap; }
+.burbuja p { margin: 0 0 6px; } .burbuja p:last-child { margin: 0; color: var(--suave); }
+@media (hover: hover) { .bfila:has(.info:hover) .burbuja { display: block; } }
+.bfila.abierta .burbuja { display: block; }
+/* 7-dic (D): seleccionar varias (mantener pulsada una cosa, o ⋮ → Seleccionar): archivar o borrar de golpe */
+.fila .casilla { display: none; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--borde); background: var(--fondo); position: relative; }
+body.seleccion .fila .casilla { display: block; }
+body.seleccion .fila button { display: none; }
+body.seleccion #bnuevo { display: none; }
+.fila.sel { background: color-mix(in srgb, var(--acento) 14%, transparent); border-radius: 8px; }
+.fila.sel .casilla { background: var(--acento); border-color: var(--acento); }
+.fila.sel .casilla::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
+  border: solid var(--hoy-texto); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fila { -webkit-touch-callout: none; }
+#barrasel { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px;
+  padding: 8px 10px; background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 14px; box-sizing: border-box; }
+#barrasel[hidden] { display: none; }
+#barrasel span { flex: 1 1 100%; text-align: center; font-weight: 700; }
+#barrasel button { flex: 1 1 0; min-height: 40px; padding: 0 8px; border: 2px solid var(--borde); background: var(--fondo); font-size: .95rem; }
+#barrasel #selborrar { background: var(--rojo); border-color: var(--rojo); color: var(--hoy-texto); font-weight: 700; }
+#barrasel #selarch { background: var(--acento); border-color: var(--acento); color: var(--hoy-texto); font-weight: 700; }
+#barrasel button:disabled { opacity: .4; }
+/* 7-dic (D): Archivadas y Colores a la vista (tarjetas que se abren desde el ⋮, como el buscador) */
+#sarch[hidden], #scolores[hidden], #avisocol[hidden] { display: none; }
+#sarch h2, #scolores h2 { display: flex; align-items: center; gap: 8px; margin: 2px 4px 6px; font-size: 1.1rem; }
+#sarch h2 .ico, #scolores h2 .ico { width: 1.5em; height: 1.5em; }
+#sarch h2 button, #scolores h2 button { margin-left: auto; background: none; min-height: 36px; padding: 0 8px; color: var(--acento); font-weight: 700; }
+#sarch .pista, #scolores .pista { text-align: left; margin: 0 4px 8px; }
+#archlista .fila button.sacar { background: var(--fondo); border: 2px solid var(--borde); min-height: 38px; padding: 0 10px; font-size: .9rem; white-space: nowrap; }
+#archlista .fila button.quitar { background: none; border: 0; min-height: 38px; width: 40px; padding: 6px; }
+#archlista .fila button.quitar .ico { width: 26px; height: 26px; }
+#archlista .vacio { color: var(--suave); margin: 6px 4px; }
+.colfila { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 4px; border-top: 1px solid var(--linea); cursor: pointer; }
+.colfila:first-of-type { border-top: 0; }
+.colfila i { width: 22px; height: 22px; border-radius: 50%; flex: none; }
+.colfila span { flex: 1; }
+input.int { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 50px; height: 30px; margin: 0; min-width: 0; min-height: 0;
+  padding: 0; border: 0; box-sizing: border-box; border-radius: 15px; background: color-mix(in srgb, var(--suave) 45%, transparent); cursor: pointer; transition: background .15s; }
+input.int::before { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s; }
+input.int:checked { background: var(--acento); }
+input.int:checked::before { transform: translateX(20px); }
+#avisocol { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 6px 6px 6px 12px; border-radius: 12px;
+  background: var(--sel); font-size: .9rem; }
+#avisocol span { flex: 1; }
+#avisocol button { background: none; color: var(--acento); font-weight: 800; min-height: 36px; padding: 0 8px; }
 </style>
 </head>
 <body>
@@ -359,18 +413,41 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
       <button data-v="mes" data-t="v_mes">📋 Agenda del mes</button>
       <div class="sep"></div>
       <button id="mhoy">Ir a hoy</button>
+      <div class="sep"></div>
+      <button id="mselec"></button>
+      <button id="march"></button>
+      <button id="mcolores"></button>
     </div>
   </div>
   <section class="tarjeta" id="buscar" hidden>   <!-- se abre con la lupa de arriba -->
-    <input id="bq" type="search" data-t-placeholder="buscar_ph" placeholder="Buscar en lo apuntado (p. ej. fisio, Ana)" autocomplete="off" enterkeyhint="search">
+    <div class="bfila">
+      <input id="bq" type="search" data-t-placeholder="buscar_ph" placeholder="Buscar en lo apuntado (p. ej. fisio, Ana)" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="info" id="binfo" data-t-aria="fi_ayuda" aria-label="Filtros">i</button>
+      <div class="burbuja" id="bburbuja" role="tooltip"></div>
+    </div>
     <div id="bresultados"></div>
   </section>
+  <section class="tarjeta" id="sarch" hidden>
+    <h2><span id="sarch-ico"></span><span data-t="arch_titulo">Archivadas</span><button type="button" id="sarchcerrar" data-t="cerrar">Cerrar</button></h2>
+    <p class="pista" data-t="arch_pista">Lo archivado no sale en el calendario ni avisa.</p>
+    <div id="archlista"></div>
+  </section>
+  <section class="tarjeta" id="scolores" hidden>
+    <h2><span id="scol-ico"></span><span data-t="col_titulo">Colores a la vista</span><button type="button" id="scolcerrar" data-t="cerrar">Cerrar</button></h2>
+    <p class="pista" data-t="col_pista">Apaga un color para quitarlo del calendario (sigue avisando).</p>
+    <div id="collista"></div>
+  </section>
+  <div id="barrasel" hidden>
+    <span id="selcuenta"></span>
+    <button type="button" id="selno" data-t="cancelar">Cancelar</button><button type="button" id="selarch" data-t="archivar" disabled>Archivar</button><button type="button" id="selborrar" data-t="borrar" disabled>Borrar</button>
+  </div>
   <header>
     <button id="ant" data-t-aria="mes_ant" aria-label="Mes anterior">‹</button>
     <h1 id="titulo">…</h1>
     <button id="sig" data-t-aria="mes_sig" aria-label="Mes siguiente">›<span id="cargando" data-t-aria="cargando" aria-label="Cargando"><i></i><i></i><i></i></span></button>
   </header>
   <p id="error" data-t="err_datos">No se han podido leer los datos.</p>
+  <div id="avisocol" hidden><span></span><button type="button" id="avisocolver" data-t="col_ver_todo">Ver todo</button></div>
   <section class="tarjeta" id="pend" hidden></section>
   <section class="tarjeta" id="scal">
     <div class="semana"><span class="nsem"></span><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
@@ -440,6 +517,9 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
       <!-- 1-dic (D): «el primer sábado / el último viernes de cada mes» (las opciones las pone el script, traducidas) -->
       <label class="campo" id="emes-n" hidden><span data-t="mes_cual">Cuál</span><select id="esemana"></select></label>
       <label class="campo" id="emes-d" hidden><span data-t="dia_semana">Día de la semana</span><select id="edsem"></select></label>
+      <!-- 7-dic (D): «Termina: nunca / tras N veces» -->
+      <label class="campo" id="efin-et" hidden><span data-t="termina">Termina</span><select id="efin"><option value="nunca" data-t="fin_nunca">Nunca</option><option value="veces" data-t="fin_veces">Tras unas veces</option></select></label>
+      <label class="campo" id="eveces-et" hidden><span data-t="cuantas_veces">Cuántas veces</span><input id="eveces" type="number" min="1" max="999" value="10" inputmode="numeric"></label>
     </div>
     <div class="grupo" id="eavisos-et">
       <label class="campo"><span data-t="avisar">Avisar</span><select id="eavmas"></select></label>
@@ -487,6 +567,12 @@ const conImp = (e, imp, cita) => {
 const iconoV = v => (window.ICO ? ICO[v]() : "") + "<span>" + NOMBRES_V[v] + "</span>";
 for (const b of document.querySelectorAll("#menuv button[data-v]")) b.innerHTML = iconoV(b.dataset.v);
 if (window.ICO) { $("bvista").innerHTML = ICO.puntos(); $("mhoy").innerHTML = ICO.hoy() + "<span>" + tr("ir_hoy") + "</span>"; }
+// 7-dic (D): Seleccionar varias, Archivadas y Colores a la vista
+{ const ic = n => window.ICO && ICO[n] ? ICO[n]() : "";
+  $("mselec").innerHTML = ic("casilla") + "<span>" + tr("m_seleccionar") + "</span>";
+  $("march").innerHTML = ic("archivo") + "<span>" + tr("arch_titulo") + "</span>";
+  $("mcolores").innerHTML = ic("colores") + "<span>" + tr("col_titulo") + "</span>";
+  $("sarch-ico").innerHTML = ic("archivo"); $("scol-ico").innerHTML = ic("colores"); }
 let modo = "cal";
 try { modo = localStorage.getItem("vista") || "cal"; } catch (e) {}
 { const pv = new URLSearchParams(location.search).get("vista"); if (NOMBRES_V[pv]) modo = pv; }   // enlace directo: ?vista=semana
@@ -590,8 +676,8 @@ function coloresCarga() {
 function pintar() {
   if (!sel) return;   // 2-dic: aún no han llegado los datos (los festivos y los ajustes pueden llegar antes)
   const porDia = {};
-  for (const c of datos.cosas) (porDia[c.d] ||= []).push(c);
-  coloresCarga();
+  for (const c of datos.cosas) if (seVe(c)) (porDia[c.d] ||= []).push(c);
+  coloresCarga(); pintarAvisoCol();
   const agenda = modo !== "cal";
   $("scal").hidden = agenda; $("lista").hidden = agenda; $("agenda").hidden = !agenda;
   if (modo === "semana") {
@@ -635,10 +721,11 @@ function pintar() {
 function pintarPendientes() {
   // pendientes (tareas sin hacer que ya tocaban)
   const pend = $("pend"); pend.replaceChildren();
-  pend.hidden = !datos.pendientes.length;
-  if (datos.pendientes.length) {
+  const pendientes = datos.pendientes.filter(seVe);   // 7-dic: sin los colores ocultos
+  pend.hidden = !pendientes.length;
+  if (pendientes.length) {
     pend.append(el("h2", "aviso", tr("sin_hacer")));
-    for (const c of datos.pendientes) pend.append(fila(c, c.cuando));
+    for (const c of pendientes) pend.append(fila(c, c.cuando));
   }
 }
 
@@ -677,7 +764,10 @@ function fila(c, cuando) {
   // 29-nov (D): racha de las tareas diarias, solo en la de hoy (o la que está pendiente)
   if (c.racha && (cuando || c.d === datos.hoy)) info.append(el("div", "s racha", c.racha));
   f.append(info);
-  info.onclick = () => abrirEditar(c);
+  info.onclick = () => { if (suprimirClic) return; if (selCal) alternarSel(c.id); else abrirEditar(c); };
+  // 7-dic (D): mantener pulsada una cosa = empezar a seleccionar (como en Notas); en el modo selección, tocar marca/desmarca
+  f.classList.toggle("sel", !!selCal && selCal.has(c.id)); f.dataset.id = c.id;
+  pulsarFila(f, c.id);
   if (c.tipo === "tarea") {
     if (c.hecho) {
       f.append(el("span", "estado", tr("hecho_btn")));
@@ -691,8 +781,115 @@ function fila(c, cuando) {
       f.append(b);
     }
   }
+  f.append(el("span", "casilla"));
   return f;
 }
+
+// ---------- 7-dic (D): seleccionar varias → archivar o borrar ----------
+let selCal = null, suprimirClic = false;
+function pulsarFila(f, id) {
+  let t = null, x0 = 0, y0 = 0;
+  const soltar = () => { clearTimeout(t); t = null; };
+  f.addEventListener("pointerdown", ev => {
+    if (selCal || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+    x0 = ev.clientX; y0 = ev.clientY; soltar();
+    t = setTimeout(() => {
+      t = null; suprimirClic = true;   // el «clic» al soltar no debe abrirla
+      const fin = () => setTimeout(() => { suprimirClic = false; }, 60);
+      document.addEventListener("pointerup", fin, {once: true}); document.addEventListener("pointercancel", fin, {once: true});
+      try { navigator.vibrate(25); } catch (e) {}
+      entrarSel(); alternarSel(id);
+    }, 500);
+  });
+  f.addEventListener("pointermove", ev => { if (t && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) soltar(); });
+  for (const n of ["pointerup", "pointercancel", "pointerleave"]) f.addEventListener(n, soltar);
+  f.addEventListener("contextmenu", ev => ev.preventDefault());
+}
+function entrarSel() {
+  if (selCal) return;
+  selCal = new Set(); document.body.classList.add("seleccion"); $("barrasel").hidden = false; contarSel();
+}
+function salirSel() {
+  selCal = null; document.body.classList.remove("seleccion"); $("barrasel").hidden = true;
+  document.querySelectorAll(".fila.sel").forEach(f => f.classList.remove("sel"));
+}
+function alternarSel(id) {
+  if (!selCal) return;
+  if (selCal.has(id)) selCal.delete(id); else selCal.add(id);
+  document.querySelectorAll(".fila[data-id]").forEach(f => { if (f.dataset.id === id) f.classList.toggle("sel", selCal.has(id)); });
+  contarSel();
+}
+function contarSel() {
+  const n = selCal ? selCal.size : 0;
+  $("selcuenta").textContent = n ? tr("sel_n", n) : tr("sel_toca");
+  $("selarch").disabled = $("selborrar").disabled = !n;
+}
+async function varios(accion, ids) {
+  let txt;
+  try {
+    const r = await fetch(conK("/cal/varios"), {method: "POST", body: JSON.stringify({ids: [...ids], accion})});
+    txt = r.ok ? await r.text() : tr("err_peticion", r.status);
+  } catch (e) { txt = tr("err_guardar"); }
+  if (window.avisar) avisar(txt); else $("msj").textContent = txt;
+  cargar();
+}
+$("selno").onclick = () => salirSel();
+$("selarch").onclick = () => { if (!selCal || !selCal.size) return; const ids = [...selCal]; salirSel(); varios("archivar", ids); };
+$("selborrar").onclick = async () => {
+  if (!selCal || !selCal.size) return;
+  const ids = [...selCal];
+  if (!(await confirmarBorrar("", tr("sel_borrar_que", ids.length), tr("sel_borrar_nota")))) return;
+  salirSel(); varios("borrar", ids);
+};
+
+// ---------- 7-dic (D): Archivadas ----------
+async function pintarArchivadas() {
+  const caja = $("archlista");
+  let lista = [];
+  try { const r = await fetch(conK("/cal/archivadas"), {cache: "no-store"}); lista = await r.json(); }
+  catch (e) { caja.replaceChildren(el("p", "vacio", tr("err_datos"))); return; }
+  if (!lista.length) { caja.replaceChildren(el("p", "vacio", tr("arch_vacio"))); return; }
+  caja.replaceChildren(...lista.map(c => {
+    const f = el("div", "fila" + (c.imp ? " imp" : ""));
+    const barra = el("span", "barra"); barra.style.background = c.c; f.append(barra);
+    const info = el("div", "info");
+    info.append(conImp(el("div", "t", c.t), c.imp, !c.cumple && c.tipo === "cita"));
+    info.append(el("div", "s", [c.cuando, c.rep].filter(Boolean).join(" · ")));
+    const sacar = el("button", "sacar", tr("arch_sacar"));
+    sacar.onclick = async () => { sacar.disabled = true; await varios("sacar", [c.id]); pintarArchivadas(); };
+    const quitar = el("button", "quitar"); quitar.innerHTML = window.ICO ? ICO.borrar() : "✕";
+    quitar.title = tr("borrar"); quitar.setAttribute("aria-label", tr("borrar"));
+    quitar.onclick = async () => {
+      if (!(await confirmarBorrar(c.t, tr("esta_cosa"), window.Recordatorios ? tr("b_papelera") : ""))) return;
+      await varios("borrar", [c.id]); pintarArchivadas();
+    };
+    f.append(info, sacar, quitar);
+    return f;
+  }));
+}
+$("sarchcerrar").onclick = () => { $("sarch").hidden = true; };
+
+// ---------- 7-dic (D): colores a la vista (se guarda en este aparato) ----------
+let ocultos = new Set(); try { ocultos = new Set(JSON.parse(localStorage.getItem("coloresOcultos") || "[]")); } catch (e) {}
+const seVe = c => !ocultos.has(c.col || "");
+function nombreColor(k) { const o = ((datos.opciones || OP).colores).find(x => x[0] === k); return o ? sinEmoji(o[1]) : k; }
+function pintarAvisoCol() {
+  $("avisocol").hidden = !ocultos.size;
+  if (ocultos.size) $("avisocol").querySelector("span").textContent = tr("col_ocultos", [...ocultos].map(nombreColor).join(", "));
+}
+function guardarOcultos() { try { localStorage.setItem("coloresOcultos", JSON.stringify([...ocultos])); } catch (e) {} pintar(); }
+function pintarColoresVista() {
+  $("collista").replaceChildren(...(datos.opciones || OP).colores.map(([k, n]) => {
+    const f = el("label", "colfila"), i = el("i"), c = el("input", "int");
+    i.style.background = HEXCOL[k] || HEXCOL[""];
+    c.type = "checkbox"; c.setAttribute("role", "switch"); c.checked = !ocultos.has(k);
+    c.onchange = () => { if (c.checked) ocultos.delete(k); else ocultos.add(k); guardarOcultos(); };
+    f.append(i, el("span", "", sinEmoji(n)), c);
+    return f;
+  }));
+}
+$("scolcerrar").onclick = () => { $("scolores").hidden = true; };
+$("avisocolver").onclick = () => { ocultos.clear(); guardarOcultos(); if (!$("scolores").hidden) pintarColoresVista(); };
 
 // 10-nov (D): confeti azul y blanco (los colores de la app) al marcar una tarea como hecha
 function confeti(x, y) {
@@ -786,6 +983,8 @@ function verCampos() {
   $("enotas").hidden = cumple;   // cumples sin notas
   $("eciclo-si").hidden = $("eciclo-no").hidden = cumple || cuenta || $("erepetir").value !== "ciclo";
   $("emes-n").hidden = $("emes-d").hidden = cumple || cuenta || $("erepetir").value !== "mes_semana";
+  $("efin-et").hidden = cumple || cuenta || $("erepetir").value === "no";   // 7-dic (D): «Termina tras N veces»
+  $("eveces-et").hidden = $("efin-et").hidden || $("efin").value !== "veces";
   // 1-dic: sonido propio (Ajustes); no en cumpleaños ni si suena la alarma
   $("esonido-et").hidden = cumple || !(window.ajustes && ajustes.leer("sonidos")) || !hayRec("sonidos") || ($("ealarma").checked && !$("ealarma-g").hidden);
   if (!$("esonido-et").hidden) ponerSonidos();
@@ -798,6 +997,7 @@ function verCampos() {
 }
 $("etipo").onchange = verCampos;
 $("econhora").onchange = verCampos;
+$("efin").onchange = () => { verCampos(); if ($("efin").value === "veces") $("eveces").focus(); };
 $("erepetir").onchange = () => { if ($("erepetir").value === "mes_semana") mesDesdeFecha(); verCampos(); };
 $("ealarma").addEventListener("change", verCampos);
 // 1-dic: «el primer / el último … de cada mes»: al elegirlo, sale el que cae en el día puesto
@@ -884,7 +1084,7 @@ function abrirNuevo(dia) {
   if (conDia) $("ehora").value = "10:00";
   else { const h = new Date(ahora.getTime() + 3600e3); $("ehora").value = `${String(h.getHours()).padStart(2,"0")}:00`; }
   $("etipo").value = conDia ? "cita" : "tarea"; tipoPrevio = $("etipo").value; $("enacido").value = "";
-  $("erepetir").value = "no"; $("esi").value = 1; $("eno").value = 1;
+  $("erepetir").value = "no"; $("esi").value = 1; $("eno").value = 1; $("efin").value = "nunca"; $("eveces").value = 10;
   mesDesdeFecha(); if (hayRec("sonidos")) ponerSonidos("");
   { const a = window.ajustes ? ajustes.leer("aviso") : 1440; ponerAvisos(a == null ? [] : [a]); }   // el aviso elegido en Ajustes
   $("ecada").value = String((datos.opciones || OP).cada_def);
@@ -908,6 +1108,7 @@ function abrirEditar(c) {
   $("enacido").value = c.nac || "";
   $("erepetir").value = c.r || "no";
   $("esi").value = (c.ciclo || [1, 1])[0]; $("eno").value = Math.max(1, (c.ciclo || [1, 1])[1]);
+  $("efin").value = c.veces > 0 ? "veces" : "nunca"; $("eveces").value = c.veces > 0 ? c.veces : 10;
   if (c.r === "mes_semana" && c.semana && c.dsem) { $("esemana").value = String(c.semana); $("edsem").value = String(c.dsem); } else mesDesdeFecha();
   if (hayRec("sonidos")) ponerSonidos(c.sonido || "");
   ponerAvisos(c.avisos || []);
@@ -943,6 +1144,7 @@ $("eguardar").onclick = () => {
   if (d.tipo === "cita" || d.tipo === "cumple" || d.tipo === "cuenta") d.avisos = avisos;
   if (!$("ealarma-g").hidden) d.alarma = $("ealarma").checked;
   if (d.repetir === "mes_semana") { d.semana = +$("esemana").value; d.dsem = +$("edsem").value; }
+  if (!$("efin-et").hidden) d.veces = $("efin").value === "veces" ? Math.min(999, Math.max(1, Math.round(+$("eveces").value) || 1)) : 0;
   if (!$("esonido-et").hidden) d.sonido = $("esonido").value;
   if (d.tipo === "cuenta") { d.conhora = $("econhora").checked; if (!d.conhora) d.hora = "09:00"; }
   if (d.tipo === "cumple") { d.hora = "09:00"; d.nacido = +$("enacido").value || null; delete d.notas; }
@@ -989,6 +1191,9 @@ function mover(paso) {
 }
 $("ant").onclick = () => mover(-1);
 $("sig").onclick = () => mover(1);
+$("mselec").onclick = () => { $("menuv").hidden = true; entrarSel(); };
+$("march").onclick = () => { $("menuv").hidden = true; $("scolores").hidden = true; $("sarch").hidden = false; pintarArchivadas(); window.scrollTo({top: 0, behavior: "smooth"}); };
+$("mcolores").onclick = () => { $("menuv").hidden = true; $("sarch").hidden = true; pintarColoresVista(); $("scolores").hidden = false; window.scrollTo({top: 0, behavior: "smooth"}); };
 $("mhoy").onclick = () => { $("menuv").hidden = true; vista = new Date(); vista.setDate(1); lunesRef = lunesDe(new Date()); sel = datos.hoy; cargar(); };
 // menú de vistas
 $("bvista").onclick = ev => {
@@ -1010,7 +1215,7 @@ for (const b of document.querySelectorAll("#menuv button[data-v]")) b.onclick = 
 document.addEventListener("click", ev => { if (!$("menuv").hidden && !ev.target.closest(".vistas")) $("menuv").hidden = true; });
 // GESTO / BOTÓN DE ATRÁS: primero cierra lo abierto (añadir/editar, selector de mes o de semana);
 // si no hay nada abierto, vuelve a la vista anterior; solo al final sale de la web.
-const CAPAS = ["menuv", "editar", "selmes", "selsem", "buscar"];   // «buscar» y el desplegable de vistas: el gesto de atrás también los cierra
+const CAPAS = ["menuv", "editar", "selmes", "selsem", "buscar", "sarch", "scolores", "barrasel"];   // 7-dic: + archivadas, colores y selección   // «buscar» y el desplegable de vistas: el gesto de atrás también los cierra
 const capaAbierta = () => CAPAS.find(id => !$(id).hidden);
 let ignorar = 0;
 history.replaceState({modo}, "");
@@ -1028,7 +1233,7 @@ window.addEventListener("popstate", ev => {
   const a = capaAbierta();
   if (a) {
     ignorar++;
-    if (a === "editar") cerrarEditar(); else $(a).hidden = true;
+    if (a === "editar") cerrarEditar(); else if (a === "barrasel") salirSel(); else $(a).hidden = true;
     return;
   }
   const m = ev.state?.modo || "cal";
@@ -1040,18 +1245,64 @@ window.addEventListener("popstate", ev => {
 });
 // buscador: en TODO lo apuntado ; pulsar un resultado lleva a ese día
 let bTimer = null, bUltima = "";
+// 7-dic (D): filtros en el buscador: color:rojo antes:15/12 después:1/1 hecho:sí|no tipo:tarea|cita|cumple|cuenta importante.
+// Las palabras valen en el idioma del móvil, en castellano y en inglés. La app busca el texto (o todo, si solo hay filtros)
+// y aquí se quitan los que no cumplen.
+const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+function clavesFiltro() {
+  const ls = [TEXTOS[IDIOMA], TEXTOS.es, TEXTOS.en].map(t => t && t.f_claves).filter(Boolean);
+  const de = k => new Set(ls.map(c => norm(c[k])).filter(Boolean));
+  const tipos = {};
+  for (const c of ls) for (const [k, v] of Object.entries(c.tipos || {})) tipos[norm(v)] = k;
+  for (const k of ["tarea", "cita", "cumple", "cuenta"]) tipos[k] = k;
+  const colores = {app: ""};
+  for (const [k, n] of (datos.opciones || OP).colores) { if (k) colores[norm(k)] = k; colores[norm(sinEmoji(n))] = k; }
+  for (const [k, n] of Object.entries(COLOR_EN)) colores[n] = k;
+  return {color: de("color"), antes: de("antes"), despues: de("despues"), hecho: de("hecho"), tipo: de("tipo"), imp: de("imp"),
+    si: new Set([...de("si"), "si", "yes", "oui", "ja", "sim"]), no: new Set([...de("no"), "no", "non", "nein", "nao"]), tipos, colores};
+}
+const COLOR_EN = {rojo: "red", naranja: "orange", amarillo: "yellow", verde: "green", azul: "blue", morado: "purple", marron: "brown", negro: "black"};
+function fechaFiltro(v) {
+  let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) return iso(new Date(+m[1], +m[2] - 1, +m[3]));
+  m = v.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2}|\d{4}))?$/);
+  if (!m) return null;
+  let a = m[3] ? +m[3] : new Date().getFullYear(); if (a < 100) a += 2000;
+  const d = new Date(a, +m[2] - 1, +m[1]);
+  return d.getMonth() === +m[2] - 1 ? iso(d) : null;
+}
+function leerFiltros(q) {
+  const K = clavesFiltro(), pruebas = [], texto = [];
+  for (const pal of q.split(/\s+/).filter(Boolean)) {
+    const m = pal.match(/^([^:]+):(.*)$/), k = m ? norm(m[1]) : "", v = m ? norm(m[2]) : "";
+    if (!m && K.imp.has(norm(pal))) { pruebas.push(c => c.imp); continue; }
+    if (!m || !v) { texto.push(pal); continue; }
+    if (K.color.has(k) && v in K.colores) { const col = K.colores[v]; pruebas.push(c => (c.col || "") === col); }
+    else if (K.antes.has(k) && fechaFiltro(v)) { const f = fechaFiltro(v); pruebas.push(c => c.d < f); }
+    else if (K.despues.has(k) && fechaFiltro(v)) { const f = fechaFiltro(v); pruebas.push(c => c.d > f); }
+    else if (K.hecho.has(k) && (K.si.has(v) || K.no.has(v))) { const si = K.si.has(v); pruebas.push(c => c.tipo === "tarea" && !!c.hecho === si); }
+    else if (K.tipo.has(k) && v in K.tipos) {
+      const t = K.tipos[v];
+      pruebas.push(c => t === "cumple" ? !!c.cumple : t === "cuenta" ? !!c.cuenta : t === "cita" ? c.tipo === "cita" && !c.cumple && !c.cuenta : c.tipo === "tarea");
+    }
+    else texto.push(pal);
+  }
+  return {texto: texto.join(" "), pruebas};
+}
 async function buscar() {
   const q = $("bq").value.trim(); bUltima = q;
-  if (q.length < 2) { $("bresultados").replaceChildren(); return; }
+  const {texto, pruebas} = leerFiltros(q);
+  if (texto.length < 2 && !pruebas.length) { $("bresultados").replaceChildren(); return; }
   let lista = [];
   $("cargando").classList.add("si");
-  try { const r = await fetch(conK(`/cal/buscar?q=${encodeURIComponent(q)}`), {cache: "no-store"}); lista = await r.json(); }
+  try { const r = await fetch(conK(`/cal/buscar?q=${encodeURIComponent(texto)}${pruebas.length ? "&todo=1" : ""}`), {cache: "no-store"}); lista = await r.json(); }
   catch (e) { $("bresultados").replaceChildren(el("p", "vacio", tr("err_buscar"))); return; }
   finally { if (!pidiendo) $("cargando").classList.remove("si"); }
   if (q !== bUltima) return;   // ya han escrito otra cosa
+  lista = lista.filter(c => pruebas.every(p => p(c)));
   if (!lista.length) { $("bresultados").replaceChildren(el("p", "vacio", tr("nada_con", q))); return; }
   $("bresultados").replaceChildren(...lista.map(c => {
-    const f = el("div", "fila" + (c.imp ? " imp" : "") + (c.pasada ? " hecha" : ""));
+    const f = el("div", "fila" + (c.imp ? " imp" : "") + (c.pasada || c.hecho ? " hecha" : ""));
     const barra = el("span", "barra"); barra.style.background = c.c; f.append(barra);
     const info = el("div", "info");
     info.append(conImp(el("div", "t", c.t), c.imp, !c.cumple && c.tipo === "cita"));
@@ -1067,6 +1318,21 @@ async function buscar() {
     return f;
   }));
 }
+// la «i»: con ratón sale al pasar por encima; en el móvil, al tocarla (y se va al tocar fuera)
+function pintarBurbuja() {
+  const k = TEXTOS[IDIOMA].f_claves || TEXTOS.es.f_claves, b = (a, v) => `<b>${a}:${v}</b>`;
+  const col = norm(sinEmoji(((datos.opciones || OP).colores.find(x => x[0] === "rojo") || ["", "rojo"])[1]));
+  $("bburbuja").innerHTML = `<p>${tr("fi_intro")}</p>`
+    + `<p>${b(k.color, col)} · ${tr("fi_color")}</p>`
+    + `<p>${b(k.antes, "15/12")} · ${b(k.despues, "1/1/2027")} · ${tr("fi_fecha")}</p>`
+    + `<p>${b(k.hecho, k.si)} · ${b(k.hecho, k.no)} · ${tr("fi_hecho")}</p>`
+    + `<p>${["tarea", "cita", "cumple", "cuenta"].map(t => b(k.tipo, k.tipos[t])).join(" · ")}</p>`
+    + `<p><b>${k.imp}</b> · ${tr("fi_imp")}</p>`
+    + `<p>${tr("fi_juntar", `${k.tipos.tarea} ${k.hecho}:${k.no}`)}</p>`;
+}
+pintarBurbuja();
+$("binfo").onclick = ev => { ev.stopPropagation(); $("binfo").parentNode.classList.toggle("abierta"); };
+document.addEventListener("click", ev => { if (!ev.target.closest("#bburbuja")) $("binfo").parentNode.classList.remove("abierta"); });
 $("bq").oninput = () => { clearTimeout(bTimer); bTimer = setTimeout(buscar, 250); };
 // lupa de arriba: abre/cierra el buscador
 $("blupa").innerHTML = window.ICO ? ICO.lupa() : tr("buscar");

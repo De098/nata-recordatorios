@@ -31,7 +31,10 @@ object Rutas {
                     if (r == null) { estado = 404; tipo = TEXTO; texto = "no" } else { estado = r.first; tipo = r.second; texto = r.third }
                 }
                 metodo == "GET" && path == "/cal/datos" -> texto = Calendario.datosJson(q)
-                metodo == "GET" && path == "/cal/buscar" -> texto = Calendario.buscar(q["q"] ?: "").toString()
+                metodo == "GET" && path == "/cal/buscar" -> texto = Calendario.buscar(q["q"] ?: "", todo = q["todo"] == "1").toString()
+                // 7-dic (D): seleccionar varias (borrar / archivar) y lo archivado
+                metodo == "GET" && path == "/cal/archivadas" -> texto = Calendario.archivadas().toString()
+                metodo == "POST" && path == "/cal/varios" -> { texto = Calendario.varios(cuerpo); tipo = TEXTO; cambia = true }
                 metodo == "POST" && path == "/cal/hecho" -> {
                     texto = Calendario.marcar(cuerpo); tipo = TEXTO; cambia = true
                     Avisos.cancelar(c, cuerpo.trim())

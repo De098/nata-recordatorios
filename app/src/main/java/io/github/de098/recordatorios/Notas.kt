@@ -80,6 +80,7 @@ object Notas {
         val nota = JSONObject().apply {
             put("titulo", titulo); put("texto", texto); put("color", color)
             put("fijada", e.optBoolean("fijada"))
+            viejo?.optString("archivada")?.takeIf { it.isNotEmpty() }?.let { put("archivada", it) }   // 7-dic: sigue archivada al editarla
             put("candado", cand ?: JSONObject.NULL)
             put("id", id)
             put("creada", viejo?.let { N.txt(it, "creada") }?.ifEmpty { null } ?: ahora())
@@ -89,6 +90,23 @@ object Notas {
         if (datos.toByteArray().size > MAX_NOTA) return JSONObject().put("ok", false).put("aviso", N.s(R.string.nt_larga)).toString()
         N.escribir(File(carpeta, "$id.json"), datos)
         return JSONObject().put("ok", true).put("nota", nota).put("aviso", aviso).toString()
+    }
+
+    /** 7-dic (D): archiva (o saca del archivo) varias notas. JSON {ids: […], archivar: true|false}. Devuelve cuántas. */
+    fun archivar(cuerpo: String): String {
+        val e = try { JSONObject(cuerpo) } catch (_: JSONException) { return "0" }
+        val si = e.optBoolean("archivar", true)
+        val ids = e.optJSONArray("ids") ?: return "0"
+        var n = 0
+        for (k in 0 until ids.length()) {
+            val id = ids.optString(k)
+            if (!esId(id)) continue
+            val f = File(carpeta, "$id.json")
+            val j = try { JSONObject(f.readText()) } catch (_: Exception) { continue }
+            if (si) j.put("archivada", ahora()) else j.remove("archivada")
+            N.escribir(f, j.toString(1)); n++
+        }
+        return n.toString()
     }
 
     fun borrar(id0: String): String {

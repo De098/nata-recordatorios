@@ -43,6 +43,8 @@ data class Item(
     val semana: Int = 0,                 // 1-dic, repetir «mes_semana»: 1-4 = primer…cuarto, -1 = último
     val dsem: Int = 0,                   //   y el día de la semana (1 = lunes … 7 = domingo)
     val sonido: String = "",             // 1-dic: sonido propio del aviso (uri de Android); vacío = el del canal
+    val veces: Int = 0,                  // 7-dic: «Termina tras N veces» (0 = nunca); el fin de verdad está en «hasta»
+    val archivado: Boolean = false,      // 7-dic: archivado = fuera del calendario y sin avisos, se puede sacar
 ) {
     /** Cumpleaños y cuentas atrás sin hora: sin hora. */
     val todoElDia get() = cumple || (cuenta && !conHora)
@@ -184,7 +186,14 @@ object Nucleo {
     private fun diaIso(x: Any?): String? =
         try { if (x == null || x == JSONObject.NULL) null else LocalDate.parse(x.toString().take(10)).toString() } catch (_: Exception) { null }
 
-    fun leerItems(): List<Item> {
+    /**
+     * Todo lo apuntado. 7-dic (D): lo ARCHIVADO no sale (ni en el calendario, ni en avisos, ni en widgets, ni al buscar);
+     * con `archivados = true` salen solo los archivados, y con `todos = true` todo.
+     */
+    fun leerItems(archivados: Boolean = false, todos: Boolean = false): List<Item> =
+        leerTodos().filter { todos || it.archivado == archivados }
+
+    private fun leerTodos(): List<Item> {
         val lista = mutableListOf<Item>()
         val nombres = items.list() ?: return lista
         val validos = AVISOS.map { it.first }
@@ -238,7 +247,8 @@ object Nucleo {
             sem = j.optInt("semana", 0).takeIf { it in listOf(1, 2, 3, 4, -1) }
                 ?: if (inicio.dayOfMonth + 7 > inicio.toLocalDate().lengthOfMonth()) -1 else (inicio.dayOfMonth - 1) / 7 + 1
         }
-        return copy(semana = sem, dsem = ds, sonido = txt(j, "sonido"))
+        return copy(semana = sem, dsem = ds, sonido = txt(j, "sonido"),
+            veces = if (repetir != "no") j.optInt("veces", 0).coerceIn(0, MAX_VECES) else 0, archivado = txt(j, "archivado").isNotEmpty())
     }
 
     private fun leerAviso(v: Any?): Int? = when (v) {
@@ -390,6 +400,7 @@ object Nucleo {
             val nuevos = JSONArray()
             j.optJSONArray("salvo")?.let { a -> for (k in 0 until a.length()) if (a.optString(k) <= hasta) nuevos.put(a.optString(k)) }
             j.put("salvo", nuevos)   // las sueltas de después del fin ya sobran
+            j.remove("veces")   // 7-dic: el fin ya no es «tras N veces», es este día
         } else {
             val s = sortedSetOf<String>()
             j.optJSONArray("salvo")?.let { a -> for (k in 0 until a.length()) s += a.optString(k) }
@@ -397,6 +408,45 @@ object Nucleo {
             j.put("salvo", JSONArray(s.toList()))
         }
         j.put("editado", LocalDateTime.now().format(ISO_MIN))
+        escribir(f, j.toString(1))
+        return true
+    }
+
+    // ---------------------------------------------------------------- 7-dic (D): tras N veces y archivar
+
+    const val MAX_VECES = 999
+
+    /** Día (AAAA-MM-DD) de la vez número `n` de la serie, sin contar las quitadas; null si no llega a tantas. */
+    fun diaDeLaVez(it: Item, n: Int): String? {
+        val sin = it.copy(hasta = null)
+        var o = siguiente(sin, it.inicio.minusMinutes(1)); var k = 1
+        while (o != null && k < n) { o = siguiente(sin, o); k++ }
+        return o?.toLocalDate()?.toString()
+    }
+
+    /** Pone «veces» y su fin («hasta») en el archivo; con 0 quita los dos. Devuelve el item ya al día. */
+    fun ponerVeces(it: Item, n: Int): Item {
+        val f = File(items, "${it.id}.json")
+        val j = try { JSONObject(f.readText()) } catch (_: Exception) { return it }
+        var hasta: String? = null
+        if (n > 0 && it.repetir != "no") {
+            hasta = diaDeLaVez(it, n.coerceAtMost(MAX_VECES))
+            j.put("veces", n.coerceAtMost(MAX_VECES))
+            if (hasta != null) j.put("hasta", hasta) else j.remove("hasta")
+        } else {
+            j.remove("veces"); j.remove("hasta")
+        }
+        escribir(f, j.toString(1))
+        return it.copy(veces = j.optInt("veces", 0), hasta = hasta)
+    }
+
+    /** Archiva (o saca del archivo) algo apuntado: lo demás del archivo no se toca. */
+    fun archivar(id: String, si: Boolean): Boolean {
+        val f = File(items, "$id.json")
+        val j = try { JSONObject(f.readText()) } catch (_: Exception) { return false }
+        val ahora = LocalDateTime.now().format(ISO_MIN)
+        if (si) j.put("archivado", ahora) else j.remove("archivado")
+        j.put("editado", ahora)
         escribir(f, j.toString(1))
         return true
     }

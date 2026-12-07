@@ -126,6 +126,12 @@
     borrar: () => ico(`<path d="M12,14 L14.5,40 a3,3 0 0 0 3,2.7 H30.5 a3,3 0 0 0 3,-2.7 L36,14" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/>`
       + l(8, 13, 40, G, 3.4) + `<path d="M19,13 V8 H29 V13" fill="none" stroke="${G}" stroke-width="3.2" stroke-linejoin="round"/>`
       + `<g stroke="${C}" stroke-width="2.8" stroke-linecap="round"><line x1="20" y1="20" x2="20.8" y2="35"/><line x1="28" y1="20" x2="27.2" y2="35"/></g>`),
+    // 7-dic (D): «Archivadas» (caja de archivo con su asa) y «Colores a la vista» (tres círculos de color)
+    archivo: () => ico(`<rect x="7" y="9" width="34" height="9" rx="3" fill="${AC}" stroke="${G}" stroke-width="3.2"/>`
+      + `<path d="M10,18 V37 a3,3 0 0 0 3,3 H35 a3,3 0 0 0 3,-3 V18" fill="#FFFFFF" stroke="${G}" stroke-width="3.2" stroke-linejoin="round"/>`
+      + l(19, 26, 29, C, 3.6)),
+    colores: () => ico(`<circle cx="17" cy="19" r="10" fill="#E01B24" stroke="${G}" stroke-width="3"/><circle cx="31" cy="19" r="10" fill="#F6D32D" stroke="${G}" stroke-width="3"/>`
+      + `<circle cx="24" cy="31" r="10" fill="${AC}" stroke="${G}" stroke-width="3"/>`),
     // 6-dic (D): «Nombre» en «Ordenar por» de Notas: las letras ABC con una raya azul debajo
     abc: () => ico(`<text x="24" y="31" text-anchor="middle" font-family="Nunito, sans-serif" font-size="23" font-weight="900" letter-spacing="-1" textLength="42" lengthAdjust="spacingAndGlyphs" fill="${G}">ABC</text>`
       + l(5, 39, 43, C, 3.6)),

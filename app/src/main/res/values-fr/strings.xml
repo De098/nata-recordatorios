@@ -324,6 +324,19 @@
         <item quantity="one">🔥 %d jour d’affilée</item>
         <item quantity="other">🔥 %d jours d’affilée</item>
     </plurals>
+    <!-- 7-dic (D): varias cosas de golpe (selección del calendario) -->
+    <plurals name="cal_varios_borrados">
+        <item quantity="one">%d élément mis à la corbeille</item>
+        <item quantity="other">%d éléments mis à la corbeille</item>
+    </plurals>
+    <plurals name="cal_varios_archivados">
+        <item quantity="one">%d élément archivé</item>
+        <item quantity="other">%d éléments archivés</item>
+    </plurals>
+    <plurals name="cal_varios_sacados">
+        <item quantity="one">%d élément sorti des archives</item>
+        <item quantity="other">%d éléments sortis des archives</item>
+    </plurals>
     <!-- 29-nov (D): «Enviar» una tarea o cita -->
     <string name="enviar_titulo">Envoyer à…</string>
     <string name="err_enviar">Impossible de l’envoyer</string>

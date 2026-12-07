@@ -51,7 +51,7 @@ object Contactos {
             }
         }
         val items = File(N.base, "items")
-        val aMano = N.leerItems().filter { it.cumple }
+        val aMano = N.leerItems(todos = true).filter { it.cumple }   // 7-dic: también los archivados (no traerlos otra vez)
             .map { "${N.normal(it.texto)}|${it.inicio.monthValue}-${it.inicio.dayOfMonth}" }.toSet()
         val (ya, nuevos) = vistos.values.partition { x ->
             File(items, "${x.id}.json").exists() ||

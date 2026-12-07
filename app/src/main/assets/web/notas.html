@@ -178,6 +178,9 @@ body.seleccion #bnueva, body.seleccion #bmenul { display: none; }
 #barrasel button { flex: 1 1 0; }
 #barrasel #selsi { background: var(--rojo); border-color: var(--rojo); color: var(--hoy-texto); font-weight: 700; }
 #barrasel #selsi:disabled { opacity: .4; }
+#barrasel #selarch { background: var(--acento); border-color: var(--acento); color: var(--hoy-texto); font-weight: 700; }   /* 7-dic (D) */
+#barrasel #selarch:disabled { opacity: .4; }
+body.archivo #bnueva { display: none; }
 /* diálogo de contraseña: como las ventanitas del calendario */
 #dlg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 9; padding: 16px; }
 #dlg.abierto { display: flex; }
@@ -217,6 +220,7 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
     <div id="menul" role="menu" hidden>
       <button type="button" role="menuitem" id="lcand"></button>
       <button type="button" role="menuitem" id="lborrar"></button>
+      <button type="button" role="menuitem" id="larch"></button>
       <div class="sep"></div>
       <div class="mtit" data-t="n_ordenar">Ordenar por</div>
       <button type="button" role="menuitemradio" data-orden="fecha"><span data-t="n_orden_fecha">Fecha</span><span class="marca"></span></button>
@@ -224,8 +228,8 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
     </div>
   </div>
   <div id="barrasel">
-    <button id="selno" type="button" data-t="cancelar">Cancelar</button><button id="seltodas" type="button" data-t="n_todas">Todas</button><button id="selsi" type="button" data-t="n_eliminar" disabled>Eliminar</button></div>
-  <header><h1><img class="tit" src="/notas/notas-titulo.svg" alt=""><span data-t="n_titulo_h">Notas</span></h1></header>
+    <button id="selno" type="button" data-t="cancelar">Cancelar</button><button id="seltodas" type="button" data-t="n_todas">Todas</button><button id="selarch" type="button" data-t="n_archivar" disabled>Archivar</button><button id="selsi" type="button" data-t="n_eliminar" disabled>Eliminar</button></div>
+  <header><h1><img class="tit" src="/notas/notas-titulo.svg" alt=""><span id="htitulo" data-t="n_titulo_h">Notas</span></h1></header>
   <section class="tarjeta" id="cbuscar" hidden><input id="buscar" type="search" data-t-placeholder="n_buscar_ph" placeholder="Buscar en las notas" autocomplete="off" enterkeyhint="search"></section>
   <div id="msj"></div>
   <div id="lista"></div>
@@ -417,18 +421,20 @@ function claro(n) {   // {titulo, texto} o null si está cerrada
   return claras.get(n.id + n.editada);
 }
 
+let verArch = false;   // 7-dic (D): viendo las notas archivadas (⋮ → «Ver las archivadas»)
 let seleccion = null, visibles = [], suprimirClic = false, borrandoSel = false;   // modo papelera: ids marcados / ids que se pueden marcar ahora / borrando
 // ---------- lista ----------
 function pintar() {
   const q = $("buscar").value.trim().toLowerCase();
   const lista = $("lista"); lista.replaceChildren();
-  const filas = notas.map(n => ({n, c: claro(n)})).filter(({n, c}) =>
+  const filas = notas.filter(n => !!n.archivada === verArch).map(n => ({n, c: claro(n)})).filter(({n, c}) =>   // 7-dic: las archivadas, aparte
     !q || (c && (c.titulo + "\n" + c.texto).toLowerCase().includes(q)));
   filas.sort((a, b) => (b.n.fijada - a.n.fijada) || (importante(b.c?.titulo) - importante(a.c?.titulo))
     || (orden === "alfa" ? porNombre(a, b) : 0) || (b.n.editada > a.n.editada ? 1 : -1));
   visibles = filas.filter(f => !f.n.candado).map(f => f.n.id);   // las de candado no se pueden marcar
   if (seleccion) { for (const id of [...seleccion]) if (!visibles.includes(id)) seleccion.delete(id); contarSel(); }
-  if (!filas.length) lista.append(el("div", "vacio", q ? tr("n_nada_con_eso") : tr("n_vacia_lista")));
+  $("htitulo").textContent = tr(verArch ? "n_arch_titulo" : "n_titulo_h"); document.body.classList.toggle("archivo", verArch);
+  if (!filas.length) lista.append(el("div", "vacio", q ? tr("n_nada_con_eso") : tr(verArch ? "n_arch_vacio" : "n_vacia_lista")));
   let grupo = null, rej = null;
   for (const {n, c} of filas) {
     const g = n.fijada ? "📌 Fijadas" : "Otras";
@@ -720,6 +726,7 @@ function menuLista(abrir) {
   if (abrir == null) abrir = $("menul").hidden;
   if (abrir) {
     $("lcand").innerHTML = ICO.candado(!!clave) + "<span>" + tr(clave ? "n_cand_cerrar" : "n_cand_abrir") + "</span>";
+    $("larch").innerHTML = (ICO.archivo ? ICO.archivo() : "") + "<span>" + tr(verArch ? "n_ver_notas" : "n_ver_arch") + "</span>";
     for (const b of $("menul").querySelectorAll("[data-orden]")) {
       const si = b.dataset.orden === orden;
       b.classList.toggle("este", si); b.setAttribute("aria-checked", si); b.querySelector(".marca").textContent = si ? "✓" : "";
@@ -734,7 +741,7 @@ function menuLista(abrir) {
   return Promise.resolve();
 }
 $("bmenul").innerHTML = ICO.puntos();
-$("lborrar").innerHTML = ICO.borrar() + "<span>" + tr("n_papelera") + "</span>";
+$("lborrar").innerHTML = ICO.casilla() + "<span>" + tr("n_seleccionar") + "</span>";   // 7-dic: ahora también para archivar
 // 6-dic (D): iconos en «Ordenar por»: calendario = por fecha, ABC = por nombre
 for (const b of $("menul").querySelectorAll("[data-orden]")) b.insertAdjacentHTML("afterbegin", b.dataset.orden === "alfa" ? ICO.abc() : ICO.cal());
 $("bmenul").onclick = ev => { ev.stopPropagation(); menuLista(); };
@@ -747,6 +754,7 @@ $("lcand").onclick = async () => {
   else await abrirCandados();
 };
 $("lborrar").onclick = async () => { await menuLista(false); if (!actual) modoSel(true); };
+$("larch").onclick = async () => { await menuLista(false); if (!actual) verArchivadas(!verArch); };
 for (const b of $("menul").querySelectorAll("[data-orden]")) b.onclick = async () => {
   await menuLista(false);
   orden = b.dataset.orden; try { localStorage.setItem("ordenNotas", orden); } catch (e) {}
@@ -857,10 +865,11 @@ $("bborrar").onclick = async () => {
 function contarSel() {
   const n = seleccion ? seleccion.size : 0;
   if (borrandoSel) {   // mientras se borran: nada se puede tocar
-    $("selsi").disabled = $("selno").disabled = $("seltodas").disabled = true;
+    $("selsi").disabled = $("selno").disabled = $("seltodas").disabled = $("selarch").disabled = true;
     $("selsi").textContent = tr("n_eliminando"); return;
   }
   $("selno").disabled = false; $("seltodas").disabled = !visibles.length;
+  $("selarch").disabled = !n; $("selarch").textContent = tr(verArch ? "n_sacar" : "n_archivar");
   $("selsi").disabled = !n; $("selsi").textContent = n ? tr("n_eliminar") + " (" + n + ")" : tr("n_eliminar");
   $("seltodas").textContent = n && n === visibles.length ? tr("n_ninguna") : tr("n_todas");
 }
@@ -900,6 +909,25 @@ $("selsi").onclick = async () => {
   await cargar();
   msj(mal ? tr("n_borradas_mal", ids.length - mal, mal) : tr("n_borradas", ids.length));
 };
+// 7-dic (D): archivar (o sacar del archivo, si se están viendo las archivadas) las marcadas
+$("selarch").onclick = async () => {
+  if (!seleccion || !seleccion.size || borrandoSel) return;
+  const ids = [...seleccion];
+  borrandoSel = true; contarSel();
+  let n = 0;
+  try { n = parseInt(await enviar("/notas/archivar", JSON.stringify({ids, archivar: !verArch})), 10) || 0; }
+  finally { borrandoSel = false; }
+  modoSel(false);
+  await cargar();
+  msj(tr(verArch ? "n_sacadas" : "n_archivadas", n));
+};
+function verArchivadas(si, desdeAtras) {
+  if (si === verArch) return;
+  if (seleccion) modoSel(false);
+  if (si) history.pushState({arch: 1}, "");
+  else if (!desdeAtras && history.state?.arch) { ignorarPop++; history.back(); }
+  verArch = si; pintar(); window.scrollTo({top: 0});
+}
 document.addEventListener("keydown", e => { if (e.key === "Escape" && seleccion && !actual && !borrandoSel) modoSel(false); });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && $("dlg").classList.contains("abierto")) return $("dcancelar").click();
@@ -922,6 +950,7 @@ window.addEventListener("popstate", () => {
   if (!$("menul").hidden) { $("menul").hidden = true; $("bmenul").setAttribute("aria-expanded", false); return; }
   if (actual && !$("colores").hidden) { $("colores").hidden = true; history.pushState({nota: 1}, ""); return; }   // atrás cierra antes la paleta de colores que la nota
   if (seleccion) { modoSel(false, true); return; }   // atrás con la selección activa = cancelarla
+  if (verArch && !actual && !history.state?.arch) { verArchivadas(false, true); return; }   // 7-dic: atrás desde las archivadas = a las notas
   if (actual && $("editor").classList.contains("abierto")) cerrar();
 });
 // 11-nov: Ajustes del calendario pide cambiar u olvidar la contraseña (aviso en localStorage, de hace menos de 1 min)

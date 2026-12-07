@@ -26,6 +26,7 @@ object Calendario {
         put("cada", it.cada); put("cumple", it.cumple); put("cuenta", it.cuenta); put("conhora", it.conHora); put("alarma", it.alarma); put("nac", it.nacido ?: JSONObject.NULL)
         put("notas", it.notas)
         put("semana", it.semana); put("dsem", it.dsem); put("sonido", it.sonido)   // 1-dic
+        put("veces", it.veces)   // 7-dic: «Termina tras N veces»
     }
 
     /** Copia rápida (sin pasar por texto): cada vez de algo repetido parte de los mismos datos. */
@@ -79,29 +80,63 @@ object Calendario {
         return datos(desde, hasta).toString()
     }
 
-    /** Buscador: en todo lo apuntado; la próxima vez que toca (o la última si ya pasó). */
-    fun buscar(q: String, ahora: LocalDateTime = LocalDateTime.now()): JSONArray {
+    /**
+     * Buscador: en todo lo apuntado; la próxima vez que toca (o la última si ya pasó).
+     * 7-dic (D): con `todo` vale sin texto (la web filtra por color, fecha, hecho… y pide todo); cada resultado lleva
+     * su color (col), si es cuenta atrás y, en las tareas, si la vez que se enseña está hecha.
+     */
+    fun buscar(q: String, ahora: LocalDateTime = LocalDateTime.now(), todo: Boolean = false): JSONArray {
         val hoy0 = ahora.toLocalDate().atStartOfDay()
-        if (N.normal(q).trim().length < 2) return JSONArray()
+        val sinTexto = N.normal(q).trim().isEmpty()
+        if (!todo && N.normal(q).trim().length < 2) return JSONArray()
         val futuras = mutableListOf<JSONObject>(); val pasadas = mutableListOf<JSONObject>()
         for (it in N.leerItems()) {
-            if (!N.coincide(it, q)) continue
-            val s = N.siguiente(it, if (it.todoElDia) hoy0 else ahora)
-            val pasada = s == null
-            val o = s ?: N.ultima(it, ahora) ?: it.inicio
-            val fecha = if (it.todoElDia || o.year == ahora.year) N.cuandoTxt(it, o, ahora) else N.fechaCorta(o, ahora, conAnio = true)
-            val cuando = if (pasada) N.s(R.string.cal_fue, fecha) else fecha
-            val e = JSONObject().apply {
-                put("id", it.id); put("t", N.titulo(it, o)); put("notas", it.notas); put("tipo", it.tipo)
-                put("cumple", it.cumple); put("imp", it.imp); put("c", color(it))
-                put("rep", if (it.repetir != "no") N.describirRepeticion(it) else "")
-                put("d", o.format(D)); put("pasada", pasada); put("cuando", cuando)
-            }
-            if (pasada) pasadas += e else futuras += e
+            if (!(todo && sinTexto) && !N.coincide(it, q)) continue
+            fila(it, ahora, hoy0).let { e -> if (e.getBoolean("pasada")) pasadas += e else futuras += e }
         }
         futuras.sortBy { it.getString("d") }
         pasadas.sortByDescending { it.getString("d") }
         return JSONArray(futuras + pasadas)
+    }
+
+    /** Una fila del buscador o de «Archivadas». */
+    private fun fila(it: Item, ahora: LocalDateTime, hoy0: LocalDateTime = ahora.toLocalDate().atStartOfDay()): JSONObject {
+        val s = N.siguiente(it, if (it.todoElDia) hoy0 else ahora)
+        val pasada = s == null
+        val o = s ?: N.ultima(it, ahora) ?: it.inicio
+        val fecha = if (it.todoElDia || o.year == ahora.year) N.cuandoTxt(it, o, ahora) else N.fechaCorta(o, ahora, conAnio = true)
+        val cuando = if (pasada) N.s(R.string.cal_fue, fecha) else fecha
+        return JSONObject().apply {
+            put("id", it.id); put("t", N.titulo(it, o)); put("notas", it.notas); put("tipo", it.tipo)
+            put("cumple", it.cumple); put("cuenta", it.cuenta); put("imp", it.imp); put("c", color(it)); put("col", it.color)
+            put("rep", if (it.repetir != "no") N.describirRepeticion(it) else ""); put("veces", it.veces)
+            put("d", o.format(D)); put("pasada", pasada); put("cuando", cuando)
+            if (it.tipo == "tarea") put("hecho", N.estaHecho(it, o))
+        }
+    }
+
+    /** 7-dic (D): lo archivado, lo último archivado primero no hace falta: por fecha como el buscador. */
+    fun archivadas(ahora: LocalDateTime = LocalDateTime.now()): JSONArray =
+        JSONArray(N.leerItems(archivados = true).map { fila(it, ahora) }.sortedBy { it.getString("d") })
+
+    /**
+     * 7-dic (D): varias cosas de golpe (selección del calendario). JSON {ids: […], accion: "borrar" | "archivar" | "sacar"}.
+     * Lo que se repite se borra o archiva entero (toda la serie).
+     */
+    fun varios(cuerpo: String): String {
+        val j = try { JSONObject(cuerpo) } catch (_: Exception) { return N.s(R.string.cal_err_peticion) }
+        val ids = j.optJSONArray("ids")?.let { a -> (0 until a.length()).map { a.optString(it) }.toSet() } ?: emptySet()
+        val accion = j.optString("accion")
+        val lista = N.leerItems(todos = true).filter { it.id in ids }
+        if (lista.isEmpty()) return N.s(R.string.cal_err_yano)
+        for (it in lista) when (accion) {
+            "borrar" -> N.aPapelera(it)
+            "archivar" -> N.archivar(it.id, true)
+            "sacar" -> N.archivar(it.id, false)
+            else -> return N.s(R.string.cal_err_peticion)
+        }
+        return N.n(when (accion) { "borrar" -> R.plurals.cal_varios_borrados; "archivar" -> R.plurals.cal_varios_archivados
+            else -> R.plurals.cal_varios_sacados }, lista.size)
     }
 
     /**
@@ -160,9 +195,17 @@ object Calendario {
             extra["semana"] = sem; extra["dsem"] = ds
         }
         if (e.has("sonido")) extra["sonido"] = N.txt(e, "sonido").take(300).ifEmpty { null }
-        val it = N.guardarItem(texto, inicio, repetir, tipo, antes, ciclo, avisos, cada, color, id = viejo?.id,
+        val it0 = N.guardarItem(texto, inicio, repetir, tipo, antes, ciclo, avisos, cada, color, id = viejo?.id,
             cumple = cumple, nacido = nacido, notas0 = if (e.has("notas")) N.txt(e, "notas").take(500) else null,
             alarma = if (cumple) false else if (e.has("alarma")) e.optBoolean("alarma") else viejo?.alarma ?: false, cuenta = cuenta, conHora = conHora, extra = extra)
+        // 7-dic (D): «Termina tras N veces»: el fin se calcula ahora y se guarda en «hasta» (lo demás ya sabe de él).
+        // Quien no manda «veces» (versiones viejas) no lo toca; con 0 se quita (y su fin).
+        var it = it0
+        if (e.has("veces") && !cumple && !cuenta) {
+            val n = e.optInt("veces", 0)
+            if (n > 0 && repetir != "no") it = N.ponerVeces(it, n)
+            else if ((viejo?.veces ?: 0) > 0 || it.veces > 0) it = N.ponerVeces(it, 0)
+        }
         // tarea repetida con inicio ya pasado → no avisar ya mismo de la vez vieja (al cambiar, solo si cambian fecha o repetición)
         val ahora = LocalDateTime.now()
         val cambia = viejo == null || viejo.inicio != inicio || viejo.repetir != repetir ||

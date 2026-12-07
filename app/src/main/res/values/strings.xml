@@ -311,6 +311,19 @@
         <item quantity="one">🔥 %d day in a row</item>
         <item quantity="other">🔥 %d days in a row</item>
     </plurals>
+    <!-- 7-dic (D): varias cosas de golpe (selección del calendario) -->
+    <plurals name="cal_varios_borrados">
+        <item quantity="one">%d thing moved to the bin</item>
+        <item quantity="other">%d things moved to the bin</item>
+    </plurals>
+    <plurals name="cal_varios_archivados">
+        <item quantity="one">%d thing archived</item>
+        <item quantity="other">%d things archived</item>
+    </plurals>
+    <plurals name="cal_varios_sacados">
+        <item quantity="one">%d thing taken out of the archive</item>
+        <item quantity="other">%d things taken out of the archive</item>
+    </plurals>
     <!-- 29-nov (D): «Enviar» una tarea o cita -->
     <string name="enviar_titulo">Send to…</string>
     <string name="err_enviar">Couldn’t send it</string>
