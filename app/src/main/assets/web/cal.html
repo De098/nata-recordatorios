@@ -346,14 +346,14 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 /* 7-dic (D): «i» del buscador: la explicación de los filtros sale al pasar el ratón (PC) o al tocarla (móvil), sin ventana */
 #buscar .bfila { display: flex; align-items: center; gap: 8px; position: relative; }
 #buscar .bfila input { flex: 1; min-width: 0; }
-.info { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--acento); color: var(--acento); background: none;
+#binfo { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--acento); color: var(--acento); background: none;
   display: flex; align-items: center; justify-content: center; font: italic 800 1rem Georgia, serif; cursor: help; padding: 0; min-height: 0; }
 .burbuja { display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 12; width: min(340px, 86vw); box-sizing: border-box;
   padding: 10px 12px; background: var(--tarjeta); color: var(--texto); border: 2px solid var(--acento); border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0,0,0,.25); font: inherit; font-size: .88rem; font-style: normal; font-weight: 400; line-height: 1.4; text-align: left; }
 .burbuja b { color: var(--acento); font-weight: 800; white-space: nowrap; }
 .burbuja p { margin: 0 0 6px; } .burbuja p:last-child { margin: 0; color: var(--suave); }
-@media (hover: hover) { .bfila:has(.info:hover) .burbuja { display: block; } }
+@media (hover: hover) { .bfila:has(#binfo:hover) .burbuja { display: block; } }
 .bfila.abierta .burbuja { display: block; }
 /* 7-dic (D): seleccionar varias (mantener pulsada una cosa, o ⋮ → Seleccionar): archivar o borrar de golpe */
 .fila .casilla { display: none; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--borde); background: var(--fondo); position: relative; }
@@ -422,7 +422,7 @@ input.int:checked::before { transform: translateX(20px); }
   <section class="tarjeta" id="buscar" hidden>   <!-- se abre con la lupa de arriba -->
     <div class="bfila">
       <input id="bq" type="search" data-t-placeholder="buscar_ph" placeholder="Buscar en lo apuntado (p. ej. fisio, Ana)" autocomplete="off" enterkeyhint="search">
-      <button type="button" class="info" id="binfo" data-t-aria="fi_ayuda" aria-label="Filtros">i</button>
+      <button type="button" id="binfo" data-t-aria="fi_ayuda" aria-label="Filtros">i</button>
       <div class="burbuja" id="bburbuja" role="tooltip"></div>
     </div>
     <div id="bresultados"></div>
