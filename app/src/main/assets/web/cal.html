@@ -130,6 +130,8 @@ h2.aviso { color: var(--rojo); }
 /* 29-nov (D): festivos: número en rojo en el calendario y el nombre en la lista del día y en la agenda */
 .dia.fest .n { color: var(--rojo); font-weight: 800; }
 .dia.fest.fuera .n { opacity: .6; }
+/* 8-dic (D): hoy festivo = como un día normal (rojo sobre azul no se leía); el nombre ya sale abajo */
+.dia.fest.hoy .n { color: var(--hoy-texto); }
 .festivo { color: var(--rojo); font-weight: 700; padding: 6px 4px; }
 form { display: flex; gap: 8px; }
 input { flex: 1; min-width: 0; font: inherit; color: var(--texto); background: var(--fondo);
