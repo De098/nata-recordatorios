@@ -145,7 +145,32 @@ body.seleccion .nota .chincheta { display: none; }
 @media (pointer: coarse) { #evista { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } }
 .chip { font-size: .85rem; color: var(--suave); }
 .esp { flex: 1; }
-#bborrar { color: var(--rojo); }
+/* menú ⋮ del editor (Fijar, Candado, Copiar, Borrar) con texto, y el de mantener pulsada una imagen */
+#editor .barraed { position: relative; }
+#menued, #menuimg { position: absolute; z-index: 8; min-width: 210px; display: flex; flex-direction: column; padding: 6px;
+  background: var(--tarjeta); border: 2px solid var(--borde); border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,.25); }
+#menued { right: 16px; top: calc(100% - 2px); }
+#menuimg { position: fixed; }
+#menued[hidden], #menuimg[hidden] { display: none; }
+#menued button, #menuimg button { display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 46px; padding: 0 12px; border: 0;
+  border-radius: 10px; background: transparent; text-align: left; font-weight: 600; cursor: pointer; }
+#menued button:hover, #menuimg button:hover, #menued button:focus-visible, #menuimg button:focus-visible { background: var(--sel); outline: none; }
+#menued button .ico, #menuimg button .ico { width: 1.45em; height: 1.45em; flex: none; }
+#menued button.rojo, #menuimg button.rojo { color: var(--rojo); }
+#menued button:disabled, #menuimg button:disabled { opacity: .4; }
+#menued .marca { margin-left: auto; color: var(--acento); font-weight: 800; }
+:root[data-tema="oscuro"] :is(#menued, #menuimg) { box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+#bmas .ico { width: 1.45em; height: 1.45em; }
+/* imágenes dentro de la nota (una línea «![imagen](data:…)» del texto) */
+.fila.fimg { display: block; padding: 4px 0; }
+.fila.fimg img, #evista img.nimg { display: block; max-width: 100%; max-height: 70vh; border-radius: 10px; border: 1px solid var(--linea);
+  cursor: zoom-in; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#evista img.nimg { margin: 6px 0; }
+.fila.fimg.marcada img { outline: 3px solid var(--acento); outline-offset: 2px; }
+.nota .mini { display: block; width: 100%; height: 110px; object-fit: cover; border-radius: 10px; margin: 4px 0 6px; }
+#vergrande { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.9); display: flex; align-items: center; justify-content: center; padding: 12px; }
+#vergrande[hidden] { display: none; }
+#vergrande img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
 /* 9-nov (D): seleccionar varias notas y borrarlas de una vez (desde la 0.7: solo manteniendo pulsada una nota; ya no hay botón papelera) */
 .nota .casilla { display: none; position: absolute; right: 10px; top: 10px; width: 22px; height: 22px; border-radius: 50%;
   border: 2px solid var(--borde); background: var(--fondo); }
@@ -241,15 +266,20 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 <div id="editor">
   <div class="barraed">
     <button id="bvolver" data-t-title="n_volver" title="Volver (guarda)"></button>
-    <button id="bmodo"></button>
+    <!-- barra corta (Volver · Casilla · Imagen · Color · ⋮); Fijar, Candado, Copiar y Borrar van al menú ⋮ con texto -->
     <button id="bcasilla" data-t-title="n_casilla" title="Añadir una casilla"></button>
+    <button id="bimagen" data-t-title="n_imagen" title="Añadir una imagen"></button>
     <button id="bcolor" data-t-title="color" title="Color"><i class="bola"></i></button>
     <select id="ecolor" hidden></select>
-    <button id="bfijar" data-t-title="n_fijar" title="Fijar arriba"></button>
-    <button id="bcandado" data-t-title="n_candado" title="Poner o quitar candado"></button>
     <span class="esp"></span>
-    <button id="bcopiar" data-t-title="n_copiar" title="Copiar la nota entera"></button>
-    <button id="bborrar" data-t-title="borrar" title="Borrar"></button>
+    <button id="bmas" data-t-title="n_mas" title="Más opciones" aria-haspopup="menu" aria-expanded="false"></button>
+    <div id="menued" role="menu" hidden>
+      <button type="button" role="menuitem" id="mfijar"></button>
+      <button type="button" role="menuitem" id="mcandado"></button>
+      <button type="button" role="menuitem" id="mcopiar"></button>
+      <button type="button" role="menuitem" id="mborrar" class="rojo"></button>
+    </div>
+    <input type="file" id="fimagen" accept="image/*" multiple hidden>
   </div>
   <div class="circulos" id="colores" hidden></div>
   <div class="cuerpo">
@@ -263,6 +293,15 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
     <textarea id="etexto" hidden></textarea>
   </div>
 </div>
+
+<!-- mantener pulsada una imagen = este menú; un toque = verla en grande -->
+<div id="menuimg" role="menu" hidden>
+  <button type="button" role="menuitem" id="igrande" data-t="n_ver_grande">Ver en grande</button>
+  <button type="button" role="menuitem" id="isubir" data-t="n_subir">Subir</button>
+  <button type="button" role="menuitem" id="ibajar" data-t="n_bajar">Bajar</button>
+  <button type="button" role="menuitem" id="iquitar" class="rojo" data-t="n_quitar_img">Quitar la imagen</button>
+</div>
+<div id="vergrande" hidden><img alt=""></div>
 
 <div id="dlg"><form id="dform">
   <h2 id="dtitulo" data-t="n_contrasena">Contraseña</h2>
@@ -288,6 +327,11 @@ const claras = new Map();                             // id → {titulo, texto} 
 let actual = null, editando = false, tGuardar = 0, guardando = Promise.resolve();
 
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+// Imágenes en las notas. Cada una es una línea «![imagen](data:image/…;base64,…)» del texto (así viajan con la nota,
+// se cifran con el candado y van en las copias sin nada más). Se reducen a 1600 px como mucho antes de meterlas.
+const IMG_RE = /^!\[[^\]]*\]\((data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+)\)$/;
+const imgDe = l => (l.match(IMG_RE) || [])[1] || null;
+const sinImg = t => (t || "").split("\n").filter(l => !IMG_RE.test(l)).join("\n");   // para buscar, la vista previa y copiar
 function msj(t) { $("msj").textContent = t || ""; }
 function importante(t) { const l = [...(t || "")].filter(c => /\p{L}/u.test(c)); return l.length >= 3 && l.every(c => c === c.toUpperCase() && c !== c.toLowerCase()); }
 
@@ -428,7 +472,7 @@ function pintar() {
   const q = $("buscar").value.trim().toLowerCase();
   const lista = $("lista"); lista.replaceChildren();
   const filas = notas.filter(n => !!n.archivada === verArch).map(n => ({n, c: claro(n)})).filter(({n, c}) =>   // 7-dic: las archivadas, aparte
-    !q || (c && (c.titulo + "\n" + c.texto).toLowerCase().includes(q)));
+    !q || (c && (c.titulo + "\n" + sinImg(c.texto)).toLowerCase().includes(q)));
   filas.sort((a, b) => (b.n.fijada - a.n.fijada) || (importante(b.c?.titulo) - importante(a.c?.titulo))
     || (orden === "alfa" ? porNombre(a, b) : 0) || (b.n.editada > a.n.editada ? 1 : -1));
   visibles = filas.filter(f => !f.n.candado).map(f => f.n.id);   // las de candado no se pueden marcar
@@ -454,7 +498,9 @@ function tarjeta(n, c) {
     if (imp) h.insertAdjacentHTML("afterbegin", ICO.imp());   // dibujado en vez de ❗
     if (n.candado) h.insertAdjacentHTML("beforeend", '<span class="cand">' + ICO.candado(true) + "</span>");
     t.append(h);
-    const lineas = (c.texto || "").split("\n");
+    const img1 = (c.texto || "").split("\n").map(imgDe).find(Boolean);   // la primera imagen, en pequeño
+    if (img1) { const m = el("img", "mini"); m.src = img1; m.alt = ""; m.draggable = false; t.append(m); }
+    const lineas = sinImg(c.texto).split("\n");
     const cas = lineas.filter(l => /^\s*- \[[ xX]\](?: |$)/.test(l)), hechas = cas.filter(l => /\[[xX]\]/.test(l));
     t.append(el("div", "vista", lineas.slice(0, 8).map(l => l.replace(/^\s*- \[ \](?: |$)/, "☐ ").replace(/^\s*- \[[xX]\](?: |$)/, "☑ ")).join("\n")));
     const pie = el("div", "pie");
@@ -508,10 +554,13 @@ async function abrir(n) {
   $("eestado").textContent = n ? "" : tr("n_est_nueva");
 }
 function ponerBotones() {
-  $("bfijar").style.opacity = actual.fijada ? 1 : .45;
   pintarColor(); $("colores").hidden = true;
-  $("bcandado").innerHTML = ICO.candado(!actual.conCandado);
-  $("bborrar").innerHTML = ICO.borrar();
+  // el menú ⋮ dice con palabras lo que hará (y el estado de ahora)
+  const sp = t => "<span>" + t.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>";
+  $("mfijar").innerHTML = ICO.fijar() + sp(tr(actual.fijada ? "n_quitar_arriba" : "n_fijar"));
+  $("mcandado").innerHTML = ICO.candado(actual.conCandado) + sp(tr(actual.conCandado ? "n_quitar_candado" : "n_poner_candado"));
+  $("mcopiar").innerHTML = SVG_COPIAR + sp(tr("n_copiar_nota"));
+  $("mborrar").innerHTML = ICO.borrar() + sp(tr("n_borrar_nota"));
 }
 // ---------- 9-nov (D): editor por líneas con casillas dibujadas ----------
 // Cada línea es un <textarea> de una fila; las de casilla llevan un cuadradito. El texto se guarda igual que siempre ("- [ ] cosa"),
@@ -524,6 +573,7 @@ function enfocar(ta, pos) { ta.focus(); const p = pos == null ? ta.value.length 
 function volcar() {
   const l = [];
   for (const f of $("eeditor").children) {
+    if (f.dataset.img) { l.push("![imagen](" + f.dataset.img + ")"); continue; }   // fila de imagen
     const ta = f.querySelector("textarea"), cb = f.querySelector(".cbx");
     l.push(cb ? (f.dataset.sangria || "") + "- [" + (cb.checked ? "x" : " ") + "] " + ta.value : ta.value);
   }
@@ -580,8 +630,8 @@ function crearFila(o, texto) {
     if (ev.isComposing || ev.keyCode === 229) return;
     if (ev.key === "Enter" && !ev.shiftKey && !ev.ctrlKey && !ev.altKey && !ev.metaKey) { ev.preventDefault(); intro(f, ta); }
     else if (ev.key === "Backspace" && retroceso(f, ta)) ev.preventDefault();
-    else if (ev.key === "ArrowUp" && ta.selectionStart === 0 && ta.selectionEnd === 0 && f.previousElementSibling) { ev.preventDefault(); enfocar(f.previousElementSibling.querySelector("textarea")); }
-    else if (ev.key === "ArrowDown" && ta.selectionStart === ta.value.length && f.nextElementSibling) { ev.preventDefault(); enfocar(f.nextElementSibling.querySelector("textarea"), 0); }
+    else if (ev.key === "ArrowUp" && ta.selectionStart === 0 && ta.selectionEnd === 0 && filaTexto(f, -1)) { ev.preventDefault(); enfocar(filaTexto(f, -1).querySelector("textarea")); }
+    else if (ev.key === "ArrowDown" && ta.selectionStart === ta.value.length && filaTexto(f, 1)) { ev.preventDefault(); enfocar(filaTexto(f, 1).querySelector("textarea"), 0); }
   };
   ta.oninput = () => { if (ta.value.includes("\n")) partirFila(f, ta); else { ajustar(ta); volcar(); } };   // pegar varias líneas
   f.append(ta); return f;
@@ -599,6 +649,7 @@ function retroceso(f, ta) {   // Retroceso al principio de la línea: quita la c
   if (ta.selectionStart !== 0 || ta.selectionEnd !== 0) return false;
   if (f.querySelector(".cbx")) { quitarCasilla(f); volcar(); enfocar(ta, 0); return true; }
   const ant = f.previousElementSibling; if (!ant) return false;
+  if (ant.dataset.img) return true;   // encima hay una imagen: no se junta (se quita con su menú, manteniéndola pulsada)
   const t0 = ant.querySelector("textarea"), largo = t0.value.length;
   t0.value += ta.value; f.remove(); ajustar(t0); enfocar(t0, largo); volcar();
   return true;
@@ -621,23 +672,24 @@ function partirFila(f, ta) {   // si entra un salto de línea (pegar, o un tecla
 function construirEditor() {
   const ed = $("eeditor"); ed.replaceChildren(); filaActiva = null;
   for (const l of $("etexto").value.split("\n")) {
+    const src = imgDe(l); if (src) { ed.append(crearFilaImg(src)); continue; }
     const m = l.match(CASILLA_RE);
     ed.append(m ? crearFila({check: true, hecha: m[2] !== " ", sangria: m[1]}, m[3] || "") : crearFila({}, l));
   }
+  if (ed.lastElementChild.dataset.img) ed.append(crearFila({}, ""));   // siempre una línea para escribir debajo de la última imagen
   if (ed.children.length === 1 && !$("etexto").value) ed.firstElementChild.querySelector("textarea").placeholder = tr("n_escribe_aqui");
   ajustarTodas();
 }
-$("eeditor").onclick = ev => { if (ev.target === $("eeditor")) enfocar($("eeditor").lastElementChild.querySelector("textarea")); };
+$("eeditor").onclick = ev => { if (ev.target === $("eeditor")) enfocar(ultimaTa()); };
 window.addEventListener("resize", () => { if (!$("eeditor").hidden) ajustarTodas(); });
 
 function modo(edit) {
   editando = edit;
   $("eeditor").hidden = !edit; $("evista").hidden = edit;
-  $("bcasilla").style.display = $("bcolor").style.display = edit ? "" : "none"; if (!edit) $("colores").hidden = true;   // Casilla y Color solo existen mientras se edita
+  // la barra es la misma leyendo y escribiendo (no hay botón «Editar»: se entra manteniendo pulsado el texto)
+  if (!edit) $("colores").hidden = true;
   if (edit) construirEditor();
-  $("bmodo").style.display = edit ? "none" : "";   // al editar no hace falta «Ver»: Volver hace lo mismo (guarda y cierra)
-  $("bmodo").innerHTML = ICO.editar() + "<span>" + tr("n_editar") + "</span>";
-  if (!edit) vista(); else setTimeout(() => { if (actual.titulo) enfocar($("eeditor").lastElementChild.querySelector("textarea")); else $("etitulo").focus(); }, 30);
+  if (!edit) vista(); else setTimeout(() => { if (actual.titulo) enfocar(ultimaTa()); else $("etitulo").focus(); }, 30);
 }
 function enlazar(p, texto) {   // texto con enlaces clicables
   const re = /https?:\/\/\S+/g; let i = 0, m;
@@ -649,6 +701,8 @@ function vista() {
   const lineas = $("etexto").value.split("\n");
   if (!$("etexto").value.trim()) v.append(el("p", "chip", tr("n_vacia_nota")));
   lineas.forEach((l, i) => {
+    const src = imgDe(l);
+    if (src) { v.append(imgVista(src, i, lineas)); return; }   // imagen
     const m = l.match(/^(\s*)- \[([ xX])\](?: (.*))?$/);
     if (m) {
       m[3] = m[3] || "";
@@ -762,16 +816,16 @@ for (const b of $("menul").querySelectorAll("[data-orden]")) b.onclick = async (
 };
 $("bvolver").innerHTML = ICO.volver();   // iconos dibujados (menu.js) en vez de emojis
 $("bcasilla").innerHTML = ICO.casilla();   // solo el recuadro con el check, sin texto
-$("bfijar").innerHTML = ICO.fijar();
+// imagen (marco con montaña y sol) y ⋮ (tres puntos), con el estilo de los demás iconos
+$("bimagen").innerHTML = '<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="30" rx="6" fill="#FFFFFF" stroke="#78858F" stroke-width="3.4"/>'
+  + '<path d="M9,36 L19,24 L26,31 L31,26 L39,36 Z" fill="#81D4FA" stroke="#78858F" stroke-width="2.6" stroke-linejoin="round"/><circle cx="32" cy="17.5" r="3.6" fill="#29B6F6"/></svg>';
+$("bmas").innerHTML = '<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="11" r="3.8" fill="#78858F"/><circle cx="24" cy="24" r="3.8" fill="#78858F"/><circle cx="24" cy="37" r="3.8" fill="#78858F"/></svg>';
 // copiar la nota entera (título + texto; las casillas como ☐ / ☑). Dos cuadrados solapados, con el estilo de los demás iconos.
 const SVG_COPIAR = '<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="7" width="24" height="24" rx="6" fill="#FFFFFF" stroke="#78858F" stroke-width="3.4"/><rect x="17" y="17" width="24" height="24" rx="6" fill="#81D4FA" stroke="#78858F" stroke-width="3.4"/></svg>';
-const SVG_COPIADO = '<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M10,25 l9,9 l19,-20" fill="none" stroke="#26a269" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const SVG_NO_COPIADO = '<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M13,13 l22,22 M35,13 l-22,22" fill="none" stroke="#c01c28" stroke-width="5" stroke-linecap="round"/></svg>';
-$("bcopiar").innerHTML = SVG_COPIAR;
 let tCopiado = null;
-$("bcopiar").onclick = async () => {
+async function copiarNota() {
   const titulo = impN.texto().trim();
-  const cuerpo = $("etexto").value.replace(/^(\s*)- \[ \] /gm, "$1☐ ").replace(/^(\s*)- \[[xX]\] /gm, "$1☑ ");
+  const cuerpo = $("etexto").value.split("\n").map(l => IMG_RE.test(l) ? tr("n_img_marca") : l).join("\n").replace(/^(\s*)- \[ \] /gm, "$1☐ ").replace(/^(\s*)- \[[xX]\] /gm, "$1☑ ");
   const todo = (titulo ? titulo + "\n\n" : "") + cuerpo;
   let ok = false;
   try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(todo); ok = true; } } catch (e) {}
@@ -779,20 +833,18 @@ $("bcopiar").onclick = async () => {
     const a = document.createElement("textarea"); a.value = todo; a.style.cssText = "position:fixed;left:-9999px;top:0";
     document.body.append(a); a.select(); try { ok = document.execCommand("copy"); } catch (e) {} a.remove();
   }
-  // el aviso va dentro del propio botón (tic verde / cruz roja del mismo tamaño): no mueve nada de la barra
-  $("bcopiar").innerHTML = ok ? SVG_COPIADO : SVG_NO_COPIADO;
-  $("bcopiar").title = ok ? tr("n_copiada") : tr("n_no_copiar");
-  clearTimeout(tCopiado);
-  tCopiado = setTimeout(() => { $("bcopiar").innerHTML = SVG_COPIAR; $("bcopiar").title = tr("n_copiar"); }, 1200);
-};
+  // el aviso sale donde «guardada» un momento
+  const e = $("eestado"), antes = e.textContent, aviso = ok ? tr("n_est_copiada") : tr("n_est_no_copiar");
+  e.textContent = aviso;
+  clearTimeout(tCopiado); tCopiado = setTimeout(() => { if (e.textContent === aviso) e.textContent = antes; }, 1500);
+}
 $("bvolver").onclick = cerrar;
-$("bmodo").onclick = () => { if (editando) guardar(); modo(!editando); };
 // editar una nota abierta = mantener pulsado medio segundo en el texto (un toque suelto ya no entra a editar)
 {
   const v = $("evista"); let temp = null, x0 = 0, y0 = 0;
   const soltar = () => { clearTimeout(temp); temp = null; };
   v.addEventListener("pointerdown", ev => {
-    if (editando || ev.target.closest("label, a") || (ev.pointerType === "mouse" && ev.button !== 0)) return;   // casillas y enlaces siguen con un toque
+    if (editando || ev.target.closest("label, a, img") || (ev.pointerType === "mouse" && ev.button !== 0)) return;   // casillas y enlaces siguen con un toque
     x0 = ev.clientX; y0 = ev.clientY; soltar();
     temp = setTimeout(() => { temp = null; try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} modo(true); }, 500);
   });
@@ -822,7 +874,7 @@ const impN = window.casillaImportante ? casillaImportante($("etitulo"), $("eimp"
 $("bcasilla").onclick = () => {
   if (!editando) modo(true);
   const ed = $("eeditor");
-  const f = filaActiva && ed.contains(filaActiva) ? filaActiva : ed.lastElementChild;
+  const f = filaActiva && ed.contains(filaActiva) ? filaActiva : ultimaTa().closest(".fila");
   const ta = f.querySelector("textarea");
   if (f.querySelector(".cbx") && ta.value.trim()) {   // esta línea ya es una casilla con texto: otra debajo
     const n = crearFila({check: true}, ""); f.after(n); enfocar(n.querySelector("textarea"));
@@ -843,15 +895,34 @@ function pintarColor() {
   for (const b of $("colores").children) b.classList.toggle("este", b.dataset.c === v);
 }
 $("bcolor").onclick = () => { $("colores").hidden = !$("colores").hidden; };
-$("bfijar").onclick = () => { actual.fijada = !actual.fijada; actual.cambiado = true; ponerBotones(); programar(200); };
-$("bcandado").onclick = async () => {
+// ---------- menú ⋮ del editor ----------
+function menuEd(abrir) {
+  if (abrir == null) abrir = $("menued").hidden;
+  $("menued").hidden = !abrir; $("bmas").setAttribute("aria-expanded", abrir);
+  if (abrir) { $("colores").hidden = true; cerrarMenuImg(); history.pushState({nota: 1, menu: 1}, ""); }
+  else if (history.state?.menu) {
+    ignorarPop++; history.back();
+    return new Promise(res => { alVolver.push(res); setTimeout(res, 500); });   // por si no llega el aviso
+  }
+  return Promise.resolve();
+}
+$("bmas").onclick = ev => { ev.stopPropagation(); menuEd(); };
+document.addEventListener("pointerdown", ev => {
+  if (!$("menued").hidden && !ev.target.closest("#menued, #bmas")) menuEd(false);
+  if (!$("menuimg").hidden && !ev.target.closest("#menuimg")) cerrarMenuImg();
+}, true);
+$("mcopiar").onclick = () => { menuEd(false); copiarNota(); };
+$("mborrar").onclick = async () => { await menuEd(false); borrarNota(); };
+$("mfijar").onclick = () => { menuEd(false); actual.fijada = !actual.fijada; actual.cambiado = true; ponerBotones(); programar(200); };
+$("mcandado").onclick = async () => {
+  await menuEd(false);
   if (!actual.conCandado && !(await abrirCandados())) return;
   if (actual.conCandado && !clave && !(await abrirCandados())) return;
   actual.conCandado = !actual.conCandado; actual.cambiado = true; ponerBotones();
   msj(actual.conCandado ? tr("n_cand_puesto") : tr("n_cand_quitado"));
   programar(100);
 };
-$("bborrar").onclick = async () => {
+async function borrarNota() {
   if (!actual) return;
   const n = actual;
   // no se enseña el título: con candado podría ser privado
@@ -860,7 +931,139 @@ $("bborrar").onclick = async () => {
   clearTimeout(tGuardar);
   if (actual.id) msj(await enviar("/notas/borrar", actual.id));
   actual = null; $("editor").classList.remove("abierto"); cargar();
-};
+}
+// ---------- imágenes ----------
+const MAX_LADO = 1600, MAX_TEXTO = 3_000_000;   // lado más largo en px; tope del texto (el servidor admite 5 MB: con candado crece un tercio)
+function filaTexto(f, dir) {   // la fila de texto más cercana hacia arriba (-1) o abajo (1), saltando imágenes
+  for (let g = dir < 0 ? f.previousElementSibling : f.nextElementSibling; g; g = dir < 0 ? g.previousElementSibling : g.nextElementSibling)
+    if (!g.dataset.img) return g;
+  return null;
+}
+function ultimaTa() {
+  const filas = [...$("eeditor").children].filter(f => !f.dataset.img);
+  return filas[filas.length - 1].querySelector("textarea");
+}
+// mantener pulsado (medio segundo) sin moverse; con ratón también vale el clic derecho
+function pulsacionLarga(nodo, alPulsar, alTocar) {
+  let temp = null, x0 = 0, y0 = 0, larga = false;
+  const soltar = () => { clearTimeout(temp); temp = null; };
+  nodo.addEventListener("pointerdown", ev => {
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    x0 = ev.clientX; y0 = ev.clientY; larga = false; soltar();
+    temp = setTimeout(() => { temp = null; larga = true; try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} alPulsar(x0, y0); }, 500);
+  });
+  nodo.addEventListener("pointermove", ev => { if (temp && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) soltar(); });
+  for (const e of ["pointerup", "pointercancel", "pointerleave"]) nodo.addEventListener(e, soltar);
+  nodo.addEventListener("click", ev => { ev.stopPropagation(); if (larga) { larga = false; return; } alTocar(); });
+  nodo.addEventListener("contextmenu", ev => { ev.preventDefault(); ev.stopPropagation(); if (ev.pointerType !== "touch" && !larga) alPulsar(ev.clientX, ev.clientY); });
+}
+function crearFilaImg(src) {
+  const f = el("div", "fila fimg"); f.dataset.img = src;
+  const im = el("img"); im.src = src; im.alt = tr("n_img_alt"); im.draggable = false; f.append(im);
+  pulsacionLarga(im, (x, y) => {
+    f.classList.add("marcada");
+    abrirMenuImg(x, y, {
+      subir: f.previousElementSibling && (() => { f.previousElementSibling.before(f); volcar(); }),
+      bajar: f.nextElementSibling && (() => {
+        f.nextElementSibling.after(f);
+        if (!f.nextElementSibling) f.after(crearFila({}, ""));   // que siga habiendo una línea para escribir al final
+        volcar();
+      }),
+      quitar: () => {
+        const sig = filaTexto(f, 1) || filaTexto(f, -1); f.remove();
+        if (!$("eeditor").children.length || $("eeditor").lastElementChild.dataset.img) $("eeditor").append(crearFila({}, ""));
+        volcar(); if (sig) enfocar(sig.querySelector("textarea"));
+      },
+      fin: () => f.classList.remove("marcada"),
+    }, src);
+  }, () => verGrande(src));
+  return f;
+}
+function imgVista(src, i, lineas) {   // al leer la nota: mover o quitar cambia las líneas del texto
+  const im = el("img", "nimg"); im.src = src; im.alt = tr("n_img_alt"); im.draggable = false;
+  const cambiar = nuevas => { $("etexto").value = nuevas.join("\n"); programar(300); vista(); };
+  const mover = d => () => { const l = lineas.slice(); [l[i], l[i + d]] = [l[i + d], l[i]]; cambiar(l); };
+  pulsacionLarga(im, (x, y) => abrirMenuImg(x, y, {
+    subir: i > 0 && mover(-1), bajar: i < lineas.length - 1 && mover(1),
+    quitar: () => { const l = lineas.slice(); l.splice(i, 1); cambiar(l); },
+  }, src), () => verGrande(src));
+  return im;
+}
+let menuImgAcc = null;
+function abrirMenuImg(x, y, acc, src) {
+  cerrarMenuImg(); if (!$("menued").hidden) menuEd(false);
+  menuImgAcc = acc;
+  const m = $("menuimg");
+  $("igrande").onclick = () => { cerrarMenuImg(); verGrande(src); };
+  $("isubir").disabled = !acc.subir; $("isubir").onclick = () => { cerrarMenuImg(); acc.subir(); };
+  $("ibajar").disabled = !acc.bajar; $("ibajar").onclick = () => { cerrarMenuImg(); acc.bajar(); };
+  $("iquitar").onclick = () => { cerrarMenuImg(); acc.quitar(); };
+  m.hidden = false;
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(x - w / 2, innerWidth - w - 8)) + "px";
+  m.style.top = Math.max(8, Math.min(y + 12, innerHeight - h - 8)) + "px";
+  history.pushState({nota: 1, menu: 1}, "");
+}
+function cerrarMenuImg(desdeAtras) {
+  if ($("menuimg").hidden) return;
+  $("menuimg").hidden = true;
+  if (menuImgAcc?.fin) menuImgAcc.fin(); menuImgAcc = null;
+  if (!desdeAtras && history.state?.menu) { ignorarPop++; history.back(); }
+}
+function verGrande(src) {
+  $("vergrande").querySelector("img").src = src; $("vergrande").hidden = false;
+  history.pushState({nota: 1, grande: 1}, "");
+}
+function cerrarGrande(desdeAtras) {
+  if ($("vergrande").hidden) return;
+  $("vergrande").hidden = true; $("vergrande").querySelector("img").removeAttribute("src");
+  if (!desdeAtras && history.state?.grande) { ignorarPop++; history.back(); }
+}
+$("vergrande").onclick = () => cerrarGrande();
+// reducir: como mucho MAX_LADO por el lado largo, en JPEG (fondo blanco si tenía transparencia, p. ej. capturas)
+async function reducir(archivo) {
+  let bmp;
+  try { bmp = await createImageBitmap(archivo, {imageOrientation: "from-image"}); }
+  catch (e) {
+    bmp = await new Promise((res, rej) => { const im = new Image(), u = URL.createObjectURL(archivo);
+      im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(e); }; im.src = u; });
+  }
+  const w0 = bmp.width, h0 = bmp.height, k = Math.min(1, MAX_LADO / Math.max(w0, h0));
+  const cv = document.createElement("canvas"); cv.width = Math.round(w0 * k); cv.height = Math.round(h0 * k);
+  const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.imageSmoothingQuality = "high"; cx.drawImage(bmp, 0, 0, cv.width, cv.height);
+  if (bmp.close) bmp.close();
+  return cv.toDataURL("image/jpeg", .82);
+}
+async function meterImagenes(archivos) {
+  archivos = [...archivos].filter(a => /^image\//.test(a.type));
+  if (!archivos.length || !actual) return;
+  if (!editando) modo(true);
+  const ed = $("eeditor");
+  let f = filaActiva && ed.contains(filaActiva) ? filaActiva : ultimaTa().closest(".fila");
+  $("eestado").textContent = tr("n_img_anadiendo");
+  for (const a of archivos) {
+    let src;
+    try { src = await reducir(a); } catch (e) { $("eestado").textContent = tr("n_img_no_abrir"); return; }
+    if ($("etexto").value.length + src.length > MAX_TEXTO) { $("eestado").textContent = tr("n_img_no_caben"); return; }
+    const n = crearFilaImg(src), ta = f.querySelector("textarea");
+    // en una línea vacía, la imagen va encima y la línea queda debajo para seguir escribiendo; si no, debajo de la línea
+    if (ta && !ta.value && !f.querySelector(".cbx")) f.before(n); else { f.after(n); f = n; }
+    volcar();
+  }
+  if (f.dataset.img && !filaTexto(f, 1)) f.after(crearFila({}, ""));
+  const t = f.dataset.img ? filaTexto(f, 1).querySelector("textarea") : f.querySelector("textarea");
+  enfocar(t, 0); volcar();
+  $("eestado").textContent = "…";
+}
+$("bimagen").onclick = () => { $("fimagen").value = ""; $("fimagen").click(); };
+$("fimagen").onchange = () => meterImagenes($("fimagen").files);
+// pegar una imagen copiada (Ctrl+V en el PC; en el móvil, si el teclado la pega)
+$("editor").addEventListener("paste", ev => {
+  const fs = [...(ev.clipboardData?.files || [])].filter(a => /^image\//.test(a.type));
+  if (!fs.length || !actual) return;
+  ev.preventDefault(); meterImagenes(fs);
+});
 // ---------- 9-nov (D): papelera = seleccionar varias notas y borrarlas de una vez ----------
 function contarSel() {
   const n = seleccion ? seleccion.size : 0;
@@ -932,6 +1135,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && seleccion 
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && $("dlg").classList.contains("abierto")) return $("dcancelar").click();
   if (e.key === "Escape" && !$("menul").hidden) return menuLista(false);
+  if (e.key === "Escape" && !$("vergrande").hidden) return cerrarGrande();
+  if (e.key === "Escape" && !$("menuimg").hidden) return cerrarMenuImg();
+  if (e.key === "Escape" && !$("menued").hidden) return menuEd(false);
   if (e.key === "Escape" && actual) cerrar();
   if ((e.ctrlKey || e.metaKey) && e.key === "s" && actual) { e.preventDefault(); guardar(); }
 });
@@ -948,6 +1154,9 @@ new MutationObserver(() => {
 window.addEventListener("popstate", () => {
   if (ignorarPop) { ignorarPop--; alVolver.splice(0).forEach(f => f()); return; }
   if (!$("menul").hidden) { $("menul").hidden = true; $("bmenul").setAttribute("aria-expanded", false); return; }
+  if (!$("vergrande").hidden) { cerrarGrande(true); return; }   // atrás cierra antes la imagen en grande y los menús
+  if (!$("menuimg").hidden) { cerrarMenuImg(true); return; }
+  if (!$("menued").hidden) { $("menued").hidden = true; $("bmas").setAttribute("aria-expanded", false); return; }
   if (actual && !$("colores").hidden) { $("colores").hidden = true; history.pushState({nota: 1}, ""); return; }   // atrás cierra antes la paleta de colores que la nota
   if (seleccion) { modoSel(false, true); return; }   // atrás con la selección activa = cancelarla
   if (verArch && !actual && !history.state?.arch) { verArchivadas(false, true); return; }   // 7-dic: atrás desde las archivadas = a las notas
