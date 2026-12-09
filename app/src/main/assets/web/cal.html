@@ -436,7 +436,7 @@ input.int:checked::before { transform: translateX(20px); }
   </section>
   <section class="tarjeta" id="scolores" hidden>
     <h2><span id="scol-ico"></span><span data-t="col_titulo">Colores a la vista</span><button type="button" id="scolcerrar" data-t="cerrar">Cerrar</button></h2>
-    <p class="pista" data-t="col_pista">Apaga un color para quitarlo del calendario (sigue avisando).</p>
+    <p class="pista" data-t="col_pista">Apaga un color para quitar sus puntos del mes. Al tocar el día se sigue viendo, y sigue avisando igual.</p>
     <div id="collista"></div>
   </section>
   <div id="barrasel" hidden>
@@ -678,7 +678,7 @@ function coloresCarga() {
 function pintar() {
   if (!sel) return;   // 2-dic: aún no han llegado los datos (los festivos y los ajustes pueden llegar antes)
   const porDia = {};
-  for (const c of datos.cosas) if (seVe(c)) (porDia[c.d] ||= []).push(c);
+  for (const c of datos.cosas) (porDia[c.d] ||= []).push(c);   // 9-dic (D): los colores ocultos solo quitan los puntos del mes
   coloresCarga(); pintarAvisoCol();
   const agenda = modo !== "cal";
   $("scal").hidden = agenda; $("lista").hidden = agenda; $("agenda").hidden = !agenda;
@@ -704,11 +704,11 @@ function pintar() {
     if (lun) { const q = lunaSol.principal(k); if (q >= 0) {   // lunita los días de fase principal
       const s = el("span", "luna"); s.innerHTML = lunaSol.iconoLuna(q * 7.3826, 13); s.setAttribute("aria-label", fase(q * 2)); b.append(s);
       b.title = (b.title ? b.title + " · " : "") + fase(q * 2); } }
-    const p = el("span", "puntos");
-    if ((porDia[k] || []).some(c => c.imp)) b.classList.add("imp");   // algo IMPORTANTE ese día → número subrayado en rojo
-    if ((porDia[k] || []).some(c => c.cumple)) b.classList.add("cumple");   // cumpleaños → rayos de sol
-    if (b.classList.contains("cumple") && (porDia[k] || []).every(c => c.cumple && !c.imp)) b.classList.add("solo");   // sin nada más: sol completo
-    for (const c of (porDia[k] || []).filter(c => !c.cumple).slice(0, 4)) {   // el cumple solo lleva rayos, sin punto
+    const p = el("span", "puntos"), vis = (porDia[k] || []).filter(seVe);   // 9-dic: sin los colores ocultos
+    if (vis.some(c => c.imp)) b.classList.add("imp");   // algo IMPORTANTE ese día → número subrayado en rojo
+    if (vis.some(c => c.cumple)) b.classList.add("cumple");   // cumpleaños → rayos de sol
+    if (b.classList.contains("cumple") && vis.every(c => c.cumple && !c.imp)) b.classList.add("solo");   // sin nada más: sol completo
+    for (const c of vis.filter(c => !c.cumple).slice(0, 4)) {   // el cumple solo lleva rayos, sin punto
       const i2 = el("i", c.hecho ? "hecho" : ""); i2.style.background = c.c; p.append(i2);
     }
     b.append(p);
@@ -723,7 +723,7 @@ function pintar() {
 function pintarPendientes() {
   // pendientes (tareas sin hacer que ya tocaban)
   const pend = $("pend"); pend.replaceChildren();
-  const pendientes = datos.pendientes.filter(seVe);   // 7-dic: sin los colores ocultos
+  const pendientes = datos.pendientes;
   pend.hidden = !pendientes.length;
   if (pendientes.length) {
     pend.append(el("h2", "aviso", tr("sin_hacer")));
@@ -876,8 +876,7 @@ let ocultos = new Set(); try { ocultos = new Set(JSON.parse(localStorage.getItem
 const seVe = c => !ocultos.has(c.col || "");
 function nombreColor(k) { const o = ((datos.opciones || OP).colores).find(x => x[0] === k); return o ? sinEmoji(o[1]) : k; }
 function pintarAvisoCol() {
-  $("avisocol").hidden = !ocultos.size;
-  if (ocultos.size) $("avisocol").querySelector("span").textContent = tr("col_ocultos", [...ocultos].map(nombreColor).join(", "));
+  $("avisocol").hidden = true;   // 9-dic (D): sin aviso; si se esconde un color es para no verlo
 }
 function guardarOcultos() { try { localStorage.setItem("coloresOcultos", JSON.stringify([...ocultos])); } catch (e) {} pintar(); }
 function pintarColoresVista() {
