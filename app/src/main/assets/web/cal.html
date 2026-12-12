@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#f6f5f4">
 <script src="/cal/local.js"></script>
 <script src="/cal/textos.js"></script>   <!-- textos en castellano e inglés (antes de menu.js) -->
+<script src="/cal/accesible.js"></script>   <!-- 13-dic: que el lector de pantalla del móvil lo lea todo bien -->
 <script src="/cal/menu.js"></script>   <!-- menú del logo y tema claro/oscuro -->
 <script src="/cal/festivos.js"></script>   <!-- 29-nov: festivos sin internet -->
 <script src="/cal/luna.js"></script>   <!-- 1-dic: luna y sol (opcional), calculados sin internet -->
@@ -440,15 +441,15 @@ input.int:checked::before { transform: translateX(20px); }
     <div id="collista"></div>
   </section>
   <div id="barrasel" hidden>
-    <span id="selcuenta"></span>
+    <span id="selcuenta" role="status"></span>
     <button type="button" id="selno" data-t="cancelar">Cancelar</button><button type="button" id="selarch" data-t="archivar" disabled>Archivar</button><button type="button" id="selborrar" data-t="borrar" disabled>Borrar</button>
   </div>
   <header>
     <button id="ant" data-t-aria="mes_ant" aria-label="Mes anterior">‹</button>
-    <h1 id="titulo">…</h1>
+    <h1 id="titulo" role="button" tabindex="0" data-boton aria-live="polite">…</h1>
     <button id="sig" data-t-aria="mes_sig" aria-label="Mes siguiente">›<span id="cargando" data-t-aria="cargando" aria-label="Cargando"><i></i><i></i><i></i></span></button>
   </header>
-  <p id="error" data-t="err_datos">No se han podido leer los datos.</p>
+  <p id="error" role="alert" data-t="err_datos">No se han podido leer los datos.</p>
   <div id="avisocol" hidden><span></span><button type="button" id="avisocolver" data-t="col_ver_todo">Ver todo</button></div>
   <section class="tarjeta" id="pend" hidden></section>
   <section class="tarjeta" id="scal">
@@ -466,7 +467,7 @@ input.int:checked::before { transform: translateX(20px); }
   <!-- sin botones Cancelar/Cerrar en las ventanitas (se cierran con el gesto de atrás o tocando fuera; los botones siguen ocultos con «hidden») -->
 </main>
 <div id="selsem" hidden>
-  <div class="caja">
+  <div class="caja" aria-labelledby="ssmes">
     <div class="cab">
       <button id="ss-a" data-t-aria="anio_ant" aria-label="Año anterior">«</button><button id="ss-m" data-t-aria="mes_ant" aria-label="Mes anterior">‹</button>
       <b id="ssmes"></b>
@@ -563,7 +564,7 @@ const NOMBRES_V = {cal: tr("v_cal"), semana: tr("v_semana"), mes: tr("v_mes")};
 const conImp = (e, imp, cita) => {
   if (!window.ICO) return e;
   if (cita) e.insertAdjacentHTML("afterbegin", ICO.cal().replace('class="ico"', 'class="ico ico-cita"'));
-  if (imp) e.insertAdjacentHTML("afterbegin", ICO.imp());
+  if (imp) e.insertAdjacentHTML("afterbegin", ICO.imp() + `<span class="solo-lector">${tr("importante")}. </span>`);
   return e;
 };
 const iconoV = v => (window.ICO ? ICO[v]() : "") + "<span>" + NOMBRES_V[v] + "</span>";
@@ -694,7 +695,7 @@ function pintar() {
   const lun = conLunaSol(); $("scal").classList.toggle("conluna", lun);
   for (let i = 0; i < 42; i++) {
     const d = new Date(ini); d.setDate(d.getDate() + i);
-    const k = iso(d), b = el("button", "dia");
+    const k = iso(d), b = el("button", "dia"); b.dataset.k = k;
     if (d.getMonth() !== vista.getMonth()) b.classList.add("fuera");
     if (k === datos.hoy) b.classList.add("hoy");
     if (k === sel) b.classList.add("sel");
@@ -712,7 +713,14 @@ function pintar() {
       const i2 = el("i", c.hecho ? "hecho" : ""); i2.style.background = c.c; p.append(i2);
     }
     b.append(p);
-    b.onclick = () => { if (largo) { largo = false; return; } sel = k; pintar(); };
+    // 13-dic: el lector de pantalla dice el día entero y lo que hay (a la vista solo hay un número y puntos)
+    { const cosas = vis.filter(c => verHechos() || !c.hecho), n = cosas.length;
+      b.setAttribute("aria-label", [tr("fecha_larga", d), festivo(k),
+        cosas.slice(0, 5).map(c => (c.h && c.h !== "00:00" ? c.h + " " : "") + (c.tt || c.t)).join(", ") + (n > 5 ? " +" + (n - 5) : "")].filter(Boolean).join(". "));
+      b.setAttribute("aria-pressed", k === sel); if (k === datos.hoy) b.setAttribute("aria-current", "date"); }
+    b.onclick = () => { if (largo) { largo = false; return; } sel = k; pintar();
+      // el mes se ha vuelto a pintar: el foco sigue en el mismo día
+      const otra = $("mes").querySelector(`[data-k="${k}"]`); if (otra) otra.focus({preventScroll: true}); };
     pulsarLargo(b, () => { sel = k; pintar(); abrirNuevo(k); });
     mes.append(b);
   }
@@ -766,6 +774,8 @@ function fila(c, cuando) {
   // 29-nov (D): racha de las tareas diarias, solo en la de hoy (o la que está pendiente)
   if (c.racha && (cuando || c.d === datos.hoy)) info.append(el("div", "s racha", c.racha));
   f.append(info);
+  info.dataset.boton = "1"; info.setAttribute("role", "button"); info.tabIndex = 0;
+  if (selCal) info.setAttribute("aria-pressed", selCal.has(c.id));
   info.onclick = () => { if (suprimirClic) return; if (selCal) alternarSel(c.id); else abrirEditar(c); };
   // 7-dic (D): mantener pulsada una cosa = empezar a seleccionar (como en Notas); en el modo selección, tocar marca/desmarca
   f.classList.toggle("sel", !!selCal && selCal.has(c.id)); f.dataset.id = c.id;
@@ -774,11 +784,13 @@ function fila(c, cuando) {
     if (c.hecho) {
       f.append(el("span", "estado", tr("hecho_btn")));
       const d = el("button", "deshacer", tr("deshacer"));   // 10-nov (D): por si se pulsó sin querer
+      d.setAttribute("aria-label", d.textContent.replace(/^[^\p{L}]+/u, "").trim() + ": " + (c.tt || c.t));
       d.onclick = () => deshacer(c.k, d);
       f.append(d);
     }
     else if (cuando || c.pasada) {
       const b = el("button", "ok", tr("hecho_btn"));
+      b.setAttribute("aria-label", b.textContent.replace(/^[^\p{L}]+/u, "").trim() + ": " + (c.tt || c.t));
       b.onclick = () => hecho(c.k, b);
       f.append(b);
     }
@@ -814,11 +826,15 @@ function entrarSel() {
 function salirSel() {
   selCal = null; document.body.classList.remove("seleccion"); $("barrasel").hidden = true;
   document.querySelectorAll(".fila.sel").forEach(f => f.classList.remove("sel"));
+  document.querySelectorAll(".fila .info[aria-pressed]").forEach(x => x.removeAttribute("aria-pressed"));
 }
 function alternarSel(id) {
   if (!selCal) return;
   if (selCal.has(id)) selCal.delete(id); else selCal.add(id);
-  document.querySelectorAll(".fila[data-id]").forEach(f => { if (f.dataset.id === id) f.classList.toggle("sel", selCal.has(id)); });
+  document.querySelectorAll(".fila[data-id]").forEach(f => {
+    const x = f.querySelector(".info"); if (x) x.setAttribute("aria-pressed", selCal.has(f.dataset.id));
+    if (f.dataset.id === id) f.classList.toggle("sel", selCal.has(id));
+  });
   contarSel();
 }
 function contarSel() {
@@ -860,7 +876,7 @@ async function pintarArchivadas() {
     const sacar = el("button", "sacar", tr("arch_sacar"));
     sacar.onclick = async () => { sacar.disabled = true; await varios("sacar", [c.id]); pintarArchivadas(); };
     const quitar = el("button", "quitar"); quitar.innerHTML = window.ICO ? ICO.borrar() : "✕";
-    quitar.title = tr("borrar"); quitar.setAttribute("aria-label", tr("borrar"));
+    quitar.title = tr("borrar"); quitar.setAttribute("aria-label", tr("borrar") + ": " + c.t); sacar.setAttribute("aria-label", sacar.textContent + ": " + c.t);
     quitar.onclick = async () => {
       if (!(await confirmarBorrar(c.t, tr("esta_cosa"), window.Recordatorios ? tr("b_papelera") : ""))) return;
       await varios("borrar", [c.id]); pintarArchivadas();
@@ -1056,7 +1072,7 @@ function pintarAvisos() {
   const puestas = todas.filter(c => c.checked);
   $("eavlista").replaceChildren(...(puestas.length ? puestas.map(c => {
     const f = el("div", "campo"), x = el("button", "", "✕");
-    x.type = "button"; x.title = tr("quitar_aviso"); x.setAttribute("aria-label", tr("quitar_aviso"));
+    x.type = "button"; x.title = tr("quitar_aviso"); x.setAttribute("aria-label", tr("quitar_aviso") + ": " + c.parentNode.textContent);
     x.onclick = () => { c.checked = false; pintarAvisos(); };
     f.append(el("span", "", c.parentNode.textContent), x); return f;
   }) : [el("div", "campo sin", tr("sin_aviso"))]));
@@ -1196,6 +1212,16 @@ $("mselec").onclick = () => { $("menuv").hidden = true; entrarSel(); };
 $("march").onclick = () => { $("menuv").hidden = true; $("scolores").hidden = true; $("sarch").hidden = false; pintarArchivadas(); window.scrollTo({top: 0, behavior: "smooth"}); };
 $("mcolores").onclick = () => { $("menuv").hidden = true; $("sarch").hidden = true; pintarColoresVista(); $("scolores").hidden = false; window.scrollTo({top: 0, behavior: "smooth"}); };
 $("mhoy").onclick = () => { $("menuv").hidden = true; vista = new Date(); vista.setDate(1); lunesRef = lunesDe(new Date()); sel = datos.hoy; cargar(); };
+// 13-dic: lo que necesita el lector de pantalla (accesible.js)
+if (window.Accesible) {
+  $("smanio").setAttribute("aria-label", Accesible.texto("anio"));
+  Accesible.reglas({
+    botones: ["#bresultados .info"],
+    pulsados: [["#menuv button[data-v]", "este"], ["#etipos button", "este"], ["#ecirculos button", "este"]],
+    mandos: [["#bvista", "#menuv"], ["#blupa", "#buscar"]],
+    ventanas: [["#editar .caja", ""], ["#selmes .caja", Accesible.texto("anio")], ["#selsem .caja", ""]],
+  });
+}
 // menú de vistas
 $("bvista").onclick = ev => {
   ev.stopPropagation();
@@ -1359,6 +1385,7 @@ function smPintar() {
   $("smmeses").replaceChildren(...MESES.map((_, m) => {
     const b = el("button", (smAnio === vista.getFullYear() && m === vista.getMonth() ? "este" : "")
       + (smAnio === hoy.getFullYear() && m === hoy.getMonth() ? " ahora" : ""), MESES3[m]);
+    b.setAttribute("aria-label", MESES[m]); b.setAttribute("aria-pressed", b.classList.contains("este"));
     b.onclick = () => { vista = new Date(smAnio, m, 1); lunesRef = lunesDe(vista); $("selmes").hidden = true; cargar(); };
     return b;
   }));
@@ -1379,6 +1406,9 @@ function ssPintar() {
       const d = new Date(lunes); d.setDate(d.getDate() + i);
       b.append(el("span", (d.getMonth() !== ssMes.getMonth() ? "fuera" : "") + (iso(d) === hoy ? " hoy" : ""), d.getDate()));
     }
+    { const dom = new Date(lunes); dom.setDate(dom.getDate() + 6);
+      const dm = x => x.toLocaleDateString(document.documentElement.lang, {day: "numeric", month: "long"});
+      b.setAttribute("aria-label", dm(lunes) + " – " + dm(dom)); b.setAttribute("aria-pressed", b.classList.contains("esta")); }
     b.onclick = () => { lunesRef = lunes; vista = new Date(lunes.getFullYear(), lunes.getMonth(), 1); $("selsem").hidden = true; cargar(); };
     filas.push(b);
   }

@@ -249,24 +249,24 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
 #acaja h2 { flex: none; margin: 0; padding: 16px 20px 10px; font-size: 1.3rem; font-weight: 800; border-bottom: 1px solid var(--linea); }
 #acuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; }
 #acaja h3 { margin: 16px 8px 6px; font-size: .78rem; font-weight: 800; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
-#acaja .agrupo { background: var(--tarjeta); border-radius: 14px; padding: 0 14px; }
-#acaja .acampo + .acampo { border-top: 1px solid var(--linea); }
-#acaja .acampo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px;
+:is(#acaja, #aaccc) .agrupo { background: var(--tarjeta); border-radius: 14px; padding: 0 14px; }
+:is(#acaja, #aaccc) .acampo + .acampo { border-top: 1px solid var(--linea); }
+:is(#acaja, #aaccc) .acampo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px;
   color: var(--texto); font-size: 1rem; cursor: pointer; }
-#acaja .acampo > span { font-weight: 800; white-space: nowrap; }
-#acaja .acampo.col { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 0; cursor: default; }
-#acaja .anota { margin: -2px 2px 0; font-size: .8rem; color: var(--suave); }
-#acaja .agrupo > .anota { margin: 0 2px; padding: 8px 0 12px; }   /* nota suelta al final de un grupo: relleno (el margen se escapaba fuera de la tarjeta) */
-#acaja .aseg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--fondo); }
-#acaja .aseg button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+:is(#acaja, #aaccc) .acampo > span { font-weight: 800; white-space: nowrap; }
+:is(#acaja, #aaccc) .acampo.col { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 0; cursor: default; }
+:is(#acaja, #aaccc) .anota { margin: -2px 2px 0; font-size: .8rem; color: var(--suave); }
+:is(#acaja, #aaccc) .agrupo > .anota { margin: 0 2px; padding: 8px 0 12px; }   /* nota suelta al final de un grupo: relleno (el margen se escapaba fuera de la tarjeta) */
+:is(#acaja, #aaccc) .aseg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--fondo); }
+:is(#acaja, #aaccc) .aseg button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   min-height: 46px; padding: 6px 2px; border: 0; border-radius: 9px; background: none; color: var(--suave);
   font: inherit; font-size: .88rem; font-weight: 600; line-height: 1.15; cursor: pointer; }
-#acaja .aseg button.este { background: var(--tarjeta); color: var(--acento); font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
-#acaja .aseg b { line-height: 1; font-weight: 800; }
-#acaja .aseg small { font-size: .72rem; }
-#acaja .aseg i { display: flex; gap: 2px; height: 26px; align-items: center; }
-#acaja .aseg i svg { width: 26px; height: 26px; }
-#acaja .aseg i.dos svg { width: 21px; height: 21px; }
+:is(#acaja, #aaccc) .aseg button.este { background: var(--tarjeta); color: var(--acento); font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+:is(#acaja, #aaccc) .aseg b { line-height: 1; font-weight: 800; }
+:is(#acaja, #aaccc) .aseg small { font-size: .72rem; }
+:is(#acaja, #aaccc) .aseg i { display: flex; gap: 2px; height: 26px; align-items: center; }
+:is(#acaja, #aaccc) .aseg i svg { width: 26px; height: 26px; }
+:is(#acaja, #aaccc) .aseg i.dos svg { width: 21px; height: 21px; }
 #acaja select { -webkit-appearance: none; appearance: none; flex: none; min-width: 0; max-width: 62%; min-height: 50px; field-sizing: content;
   padding: 0 18px 0 0; border: 0; background: none; color: var(--suave); font: inherit; text-align: right; text-align-last: right;
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
@@ -287,7 +287,7 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
 #acaja button.acampo { width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; }
 #acaja .acampo em { font-style: normal; color: var(--suave); font-size: .9rem; padding-right: 18px;
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
-html.estrecho #acaja .acampo > span { white-space: normal; }
+html.estrecho :is(#acaja, #aaccc) .acampo > span { white-space: normal; }
 /* 30-nov (repaso): las filas-botón con texto largo parten en dos líneas en vez de echar la flecha fuera de la tarjeta;
    un desplegable con texto largo se corta con «…» */
 #acaja .aboton > span { white-space: normal; }
@@ -303,9 +303,9 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
 #acaja .afila-acerca { margin-top: 18px; }
 #acaja .afila-acerca .anom { display: flex; align-items: center; gap: 10px; }
 #acaja .afila-acerca .aico { width: 20px; height: 20px; flex: none; color: var(--acento); }
-#aacercaf { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 20px;
+:is(#aacercaf, #aaccf) { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 20px;
   background: rgba(0,0,0,.35); }
-#aacercaf[hidden], #aacercaf [hidden] { display: none !important; }
+#aaccf[hidden], #aacercaf[hidden], #aacercaf [hidden] { display: none !important; }
 #aacercac { background: var(--tarjeta); color: var(--texto); width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; box-sizing: border-box;
   border-radius: 16px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 20px 18px;
   box-shadow: 0 10px 40px rgba(0,0,0,.35); }
@@ -317,7 +317,12 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
   background: var(--fondo); color: var(--acento); font: inherit; font-weight: 700; text-decoration: none; }
 #aacercac .aafirma { min-height: 36px; display: inline-flex; align-items: center; color: var(--suave); font-size: .75rem; text-decoration: none; margin: 4px 0 12px; }
 #aacercac #aacercacerrar { width: 100%; min-height: 48px; border: 0; border-radius: 24px; background: var(--acento); color: var(--hoy-texto); font: inherit; font-weight: 700; }
-:root[data-tema="oscuro"] #aacercac { border: 2px solid var(--borde); }
+/* 13-dic (D): Ajustes → Accesibilidad, en su ventana, como «Acerca de» */
+#aaccc { background: var(--fondo); color: var(--texto); width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; box-sizing: border-box; border-radius: 16px;
+  padding: 18px 16px 16px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+#aaccc h2 { margin: 0 4px 12px; font-size: 1.3rem; font-weight: 800; }
+#aaccc #aacccerrar { width: 100%; min-height: 48px; margin-top: 16px; border: 0; border-radius: 24px; background: var(--acento); color: var(--hoy-texto); font: inherit; font-weight: 700; }
+:root[data-tema="oscuro"] :is(#aacercac, #aaccc) { border: 2px solid var(--borde); }
 #acaja div.acampo em { background: none; padding-right: 0; }
 #acaja .apie { margin: 14px 8px 0; text-align: center; font-size: .78rem; color: var(--suave); }
 /* 29-nov (D): papelera */
@@ -347,6 +352,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
     if (f) return f;
     const st = document.createElement("style"); st.textContent = CSS_AJ; document.head.append(st);
     f = document.createElement("div"); f.id = "afondo"; f.hidden = true;
+    const ACC = window.Accesible ? Accesible.texto("titulo") : "Accesibilidad";
     let carpDef = "Documents/Recordatorios";   // ruta de la carpeta por defecto, según la app
     try { if (window.Recordatorios && window.Recordatorios.copiaAutoCarpetaDef) carpDef = window.Recordatorios.copiaAutoCarpetaDef(); } catch (e) {}
     f.innerHTML = `<div id="acaja" role="dialog" aria-modal="true" aria-labelledby="atit">
@@ -356,9 +362,6 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
         <div class="acampo col"><span>${tr("a_tema")}</span>
           <div class="aseg" id="atema"><button type="button" data-v=""><i class="dos">${SOL}${LUNA}</i>${tr("a_auto")}</button><button type="button" data-v="claro"><i>${SOL}</i>${tr("a_claro")}</button><button type="button" data-v="oscuro"><i>${LUNA}</i>${tr("a_oscuro")}</button></div>
           <p class="anota">${tr("a_tema_nota")}</p></div>
-        <div class="acampo col"><span>${tr("a_letra")}</span>
-          <div class="aseg" id="aletra">${LETRAS.map(([v, n, t]) => `<button type="button" data-v="${v}"><b style="font-size:${t}">A</b><small>${n}</small></button>`).join("")}</div>
-          <p class="anota">${tr("a_letra_nota")}</p></div>
       </div>
       <h3 class="acal">${tr("a_calendario")}</h3>
       <div class="agrupo acal">
@@ -416,7 +419,17 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
         <button type="button" class="acampo aboton" id="aguia"><span>${tr("a_guia")}</span><em></em></button>
       </div>
       <div class="agrupo afila-acerca">
+        <button type="button" class="acampo aboton" id="aaccb"><span class="anom">${ACC}</span><em></em></button>
         <button type="button" class="acampo aboton" id="aacercab"><span class="anom">${tr("a_acerca")}</span><em></em></button>
+      </div></div>
+      <div id="aaccf" hidden><div id="aaccc" role="dialog" aria-modal="true" aria-labelledby="aacct">
+        <h2 id="aacct">${ACC}</h2>
+        <div class="agrupo">
+        <div class="acampo col"><span>${tr("a_letra")}</span>
+          <div class="aseg" id="aletra">${LETRAS.map(([v, n, t]) => `<button type="button" data-v="${v}"><b style="font-size:${t}" aria-hidden="true">A</b><small>${n}</small></button>`).join("")}</div>
+          <p class="anota">${tr("a_letra_nota")}</p></div>
+        </div>
+        <button type="button" id="aacccerrar">${tr("cerrar")}</button>
       </div></div>
       <div id="aacercaf" hidden><div id="aacercac" role="dialog" aria-modal="true">
         <img class="aalogo" src="${R}/logo.svg" alt="">
@@ -447,6 +460,7 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
         voz: T('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'),
         ayuda: T('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 3.5M12 17h.01"/>'),
         acerca: T('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),
+        accesible: T('<circle cx="12" cy="12" r="9"/><path d="M12 7.2h.01M8 10.2l4 .8 4-.8M12 11v3M10 17.5l2-3.5 2 3.5"/>'),
         avanz: T('<path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/>')};
       const cual = (t, sig) => {
         const q = s => !!(sig && (sig.matches(s) || sig.querySelector(s)));
@@ -456,13 +470,16 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
         if (q("#aguia")) return IC.ayuda; if (q(".acab")) return IC.acerca; return IC.ayuda; };
       for (const h of cuerpo.querySelectorAll("h3")) h.insertAdjacentHTML("afterbegin", cual(h, h.nextElementSibling));
       // 30-nov (D): «Acerca de» va aparte, en su propia ventana encima de Ajustes; atrás o Escape cierran solo esa
-      f.querySelector("#aacercab .anom").insertAdjacentHTML("afterbegin", IC.acerca);
-      const af = f.querySelector("#aacercaf");
-      f.querySelector("#aacercab").onclick = () => {
-        af.hidden = false; history.pushState(Object.assign({}, history.state, {acerca: 1}), "");
-      };
-      f.querySelector("#aacercacerrar").onclick = () => aaCerrar();
-      af.addEventListener("click", ev => { if (ev.target === af) aaCerrar(); });
+      // 13-dic (D): «Accesibilidad» (tamaño de la letra) va igual, en otra ventana
+      for (const [boton, capa, cierra, ico] of [["#aacercab", "#aacercaf", "#aacercacerrar", IC.acerca], ["#aaccb", "#aaccf", "#aacccerrar", IC.accesible]]) {
+        const af = f.querySelector(capa);
+        f.querySelector(boton + " .anom").insertAdjacentHTML("afterbegin", ico);
+        f.querySelector(boton).onclick = () => {
+          af.hidden = false; history.pushState(Object.assign({}, history.state, {acerca: 1}), "");
+        };
+        f.querySelector(cierra).onclick = () => aaCerrar();
+        af.addEventListener("click", ev => { if (ev.target === af) aaCerrar(); });
+      }
       for (const s of cuerpo.querySelectorAll("details.aavanz > summary")) s.insertAdjacentHTML("afterbegin", IC.avanz);
       for (const c of cuerpo.querySelectorAll("input[type=checkbox]")) c.setAttribute("role", "switch");
       ok.onclick = () => aCerrar();
@@ -643,8 +660,9 @@ html.estrecho #acaja .acampo > span { white-space: normal; }
     f.hidden = false; requestAnimationFrame(() => f.classList.add("si"));
   }
   function aQuitar() { const f = document.getElementById("afondo"); if (f) { f.classList.remove("si"); f.hidden = true; aaQuitar(); } }
-  const aaAbierto = () => { const a = document.getElementById("aacercaf"); return !!a && !a.hidden && aAbierto(); };
-  function aaQuitar() { const a = document.getElementById("aacercaf"); if (a) a.hidden = true; }
+  const aaCapas = () => ["aacercaf", "aaccf"].map(i => document.getElementById(i)).filter(Boolean);   // «Acerca de» y «Accesibilidad»
+  const aaAbierto = () => aAbierto() && aaCapas().some(a => !a.hidden);
+  function aaQuitar() { for (const a of aaCapas()) a.hidden = true; }
   function aaCerrar() { if (history.state && history.state.acerca) history.back(); else aaQuitar(); }
   function aCerrar() { if (history.state && history.state.ajustes) history.back(); else aQuitar(); }
   // el gesto de atrás solo cierra Ajustes (se registra antes que los oyentes de las páginas y corta el aviso)

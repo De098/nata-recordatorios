@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#f6f5f4">
 <script src="/notas/local.js"></script>
 <script src="/notas/textos.js"></script>   <!-- textos en castellano e inglés (antes de menu.js) -->
+<script src="/notas/accesible.js"></script>   <!-- 13-dic: que el lector de pantalla del móvil lo lea todo bien -->
 <script src="/notas/menu.js"></script>   <!-- menú del logo y tema claro/oscuro -->
 <script src="/notas/festivos.js"></script>   <!-- 29-nov: festivos (para Ajustes) -->
 <!-- Notas privadas.
@@ -263,7 +264,7 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 <button id="bnueva" data-t="n_nueva">＋ Nueva</button>
 <a id="firma" class="firma" href="https://github.com/De098" target="_blank" rel="noopener"><span data-t="firma">Hecho por</span>&nbsp;<b>De098</b></a>
 
-<div id="editor">
+<div id="editor" aria-labelledby="htitulo">
   <div class="barraed">
     <button id="bvolver" data-t-title="n_volver" title="Volver (guarda)"></button>
     <!-- barra corta (Volver · Casilla · Imagen · Color · ⋮); Fijar, Candado, Copiar y Borrar van al menú ⋮ con texto -->
@@ -285,7 +286,7 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
   <div class="cuerpo">
     <div class="ecab">
       <textarea id="etitulo" rows="1" data-t-placeholder="n_titulo_ph" placeholder="Título" autocomplete="off" enterkeyhint="next"></textarea>   <!-- 10-nov (D): títulos largos en varias líneas -->
-      <span id="eestado" class="chip"></span>
+      <span id="eestado" class="chip" role="status"></span>
     </div>
     <label class="cimp"><input type="checkbox" role="switch" id="eimp"><span data-t="importante">Importante</span></label>   <!-- 10-nov (D): menu.js casillaImportante -->
     <div id="evista"></div>
@@ -301,7 +302,7 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
   <button type="button" role="menuitem" id="ibajar" data-t="n_bajar">Bajar</button>
   <button type="button" role="menuitem" id="iquitar" class="rojo" data-t="n_quitar_img">Quitar la imagen</button>
 </div>
-<div id="vergrande" hidden><img alt=""></div>
+<div id="vergrande" tabindex="-1" hidden><img alt=""></div>
 
 <div id="dlg"><form id="dform">
   <h2 id="dtitulo" data-t="n_contrasena">Contraseña</h2>
@@ -488,7 +489,9 @@ function pintar() {
 }
 function tarjeta(n, c) {
   const imp = c && importante(c.titulo);
-  const t = el("div", "nota" + (imp ? " imp" : ""));
+  const t = el("div", "nota" + (imp ? " imp" : "")); t.dataset.id = n.id;
+  t.dataset.boton = "1"; t.setAttribute("role", "button"); t.tabIndex = 0;   // 13-dic: el lector de pantalla la lee como un botón
+  if (seleccion) t.setAttribute("aria-pressed", seleccion.has(n.id));
   const barra = el("span", "barra"); barra.style.background = (n.color && COLORES[n.color]?.[1]) || (imp ? "#e01b24" : COLORES[""][1]); t.append(barra);
   if (!c) {
     const h = el("h3", "", tr("n_con_candado")); h.insertAdjacentHTML("beforeend", '<span class="cand">' + ICO.candado(false) + "</span>");   // 10-nov (D): candado a la derecha
@@ -609,9 +612,14 @@ function bajarFilas() {   // lo mismo en el editor, moviendo las filas (el texto
     i = j;
   }
 }
+function nombraCasilla(f) {   // para el lector de pantalla, la casilla se llama como su línea
+  const cb = f.querySelector(".cbx"), ta = f.querySelector("textarea");
+  if (cb) cb.setAttribute("aria-label", (ta && ta.value.trim()) || tr("n_casilla_aria"));
+}
 function ponerCasilla(f, hecha) {
   if (f.querySelector(".cbx")) return;
   const cb = el("input", "cbx"); cb.type = "checkbox"; cb.checked = !!hecha; cb.setAttribute("aria-label", tr("n_casilla_aria"));
+  setTimeout(() => nombraCasilla(f), 0);
   cb.onchange = () => { f.classList.toggle("hecha", cb.checked); if (alFinal()) bajarFilas(); volcar(); };
   f.classList.toggle("hecha", !!hecha); f.prepend(cb);
 }
@@ -620,6 +628,7 @@ function crearFila(o, texto) {
   const f = el("div", "fila");
   if (o.check) { f.dataset.sangria = o.sangria || ""; ponerCasilla(f, o.hecha); }
   const ta = el("textarea", "lin"); ta.rows = 1; ta.value = texto;
+  if (window.Accesible) ta.setAttribute("aria-label", Accesible.texto("linea"));
   ta.onfocus = () => { filaActiva = f; };
   // en el móvil el teclado no siempre manda bien las teclas: beforeinput es lo fiable
   ta.addEventListener("beforeinput", ev => {
@@ -633,7 +642,7 @@ function crearFila(o, texto) {
     else if (ev.key === "ArrowUp" && ta.selectionStart === 0 && ta.selectionEnd === 0 && filaTexto(f, -1)) { ev.preventDefault(); enfocar(filaTexto(f, -1).querySelector("textarea")); }
     else if (ev.key === "ArrowDown" && ta.selectionStart === ta.value.length && filaTexto(f, 1)) { ev.preventDefault(); enfocar(filaTexto(f, 1).querySelector("textarea"), 0); }
   };
-  ta.oninput = () => { if (ta.value.includes("\n")) partirFila(f, ta); else { ajustar(ta); volcar(); } };   // pegar varias líneas
+  ta.oninput = () => { if (ta.value.includes("\n")) partirFila(f, ta); else { ajustar(ta); volcar(); } nombraCasilla(f); };   // pegar varias líneas
   f.append(ta); return f;
 }
 function intro(f, ta) {   // Enter
@@ -698,6 +707,8 @@ function enlazar(p, texto) {   // texto con enlaces clicables
 }
 function vista() {
   const v = $("evista"); v.replaceChildren();
+  // 13-dic: se edita manteniendo pulsado; para el lector de pantalla hay además un botón que no se ve
+  { const b = el("button", "solo-lector", tr("n_editar")); b.type = "button"; b.onclick = () => modo(true); v.append(b); }
   const lineas = $("etexto").value.split("\n");
   if (!$("etexto").value.trim()) v.append(el("p", "chip", tr("n_vacia_nota")));
   lineas.forEach((l, i) => {
@@ -753,6 +764,12 @@ async function cerrar() {
 }
 
 // ---------- botones ----------
+// 13-dic: lo que necesita el lector de pantalla (accesible.js)
+if (window.Accesible) Accesible.reglas({
+  pulsados: [["#colores button", "este"]],
+  mandos: [["#bcolor", "#colores"], ["#blupa", "#cbuscar"]],
+  ventanas: [["#editor", ""], ["#dform", ""], ["#vergrande", tr("n_img_alt")]],
+});
 $("bnueva").onclick = () => abrir(null);
 $("buscar").oninput = pintar;
 // el buscador, escondido tras la lupa de arriba (como en el calendario); al cerrarlo se borra lo escrito
@@ -959,7 +976,7 @@ function pulsacionLarga(nodo, alPulsar, alTocar) {
 }
 function crearFilaImg(src) {
   const f = el("div", "fila fimg"); f.dataset.img = src;
-  const im = el("img"); im.src = src; im.alt = tr("n_img_alt"); im.draggable = false; f.append(im);
+  const im = el("img"); im.src = src; im.alt = tr("n_img_alt"); im.draggable = false; im.dataset.boton = "1"; im.setAttribute("role", "button"); im.tabIndex = 0; f.append(im);
   pulsacionLarga(im, (x, y) => {
     f.classList.add("marcada");
     abrirMenuImg(x, y, {
@@ -980,7 +997,7 @@ function crearFilaImg(src) {
   return f;
 }
 function imgVista(src, i, lineas) {   // al leer la nota: mover o quitar cambia las líneas del texto
-  const im = el("img", "nimg"); im.src = src; im.alt = tr("n_img_alt"); im.draggable = false;
+  const im = el("img", "nimg"); im.src = src; im.alt = tr("n_img_alt"); im.draggable = false; im.dataset.boton = "1"; im.setAttribute("role", "button"); im.tabIndex = 0;
   const cambiar = nuevas => { $("etexto").value = nuevas.join("\n"); programar(300); vista(); };
   const mover = d => () => { const l = lineas.slice(); [l[i], l[i + d]] = [l[i + d], l[i]]; cambiar(l); };
   pulsacionLarga(im, (x, y) => abrirMenuImg(x, y, {
@@ -1087,7 +1104,7 @@ function modoSel(si, desdeAtras) {   // el gesto de atrás de Android lo cancela
 function alternarSel(id, t) {
   if (borrandoSel) return;
   if (seleccion.has(id)) seleccion.delete(id); else seleccion.add(id);
-  t.classList.toggle("sel", seleccion.has(id)); contarSel();
+  t.classList.toggle("sel", seleccion.has(id)); t.setAttribute("aria-pressed", seleccion.has(id)); contarSel();
 }
 $("selno").onclick = () => { if (!borrandoSel) modoSel(false); };
 $("seltodas").onclick = () => {
