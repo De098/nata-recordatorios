@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.de098.recordatorios"
         minSdk = 29
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.5"
+        versionCode = 10
+        versionName = "0.6"
     }
 
     // F-Droid firma con su propia clave: aquí no hay firma ni nada personal
