@@ -333,7 +333,9 @@ object Nucleo {
             papelera.mkdirs()
             escribir(File(papelera, "${it.id}.json"), j.toString(1))
             f.delete()
-        } catch (_: Exception) { borrarItem(it) }
+        } catch (_: Exception) {   // disco lleno: moverlo tal cual no ocupa más; nunca se borra del todo
+            try { papelera.mkdirs(); f.renameTo(File(papelera, "${it.id}.json")) } catch (_: Exception) {}
+        }
         limpiarPapelera()
     }
 

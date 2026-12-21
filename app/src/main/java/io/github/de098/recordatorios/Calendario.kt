@@ -303,6 +303,8 @@ object Calendario {
                     val hasta = veces.getOrNull(n + 1) ?: N.siguiente(it, o) ?: fin
                     val tope = minOf(hasta, fin.plusMinutes(1))
                     var t = o; var k = 0
+                    // empezar en el próximo aviso, no en el primero: si no, a los 60 dejaba de insistir para siempre
+                    if (t < ahora) t = t.plusMinutes(ChronoUnit.MINUTES.between(t, ahora) / it.cada * it.cada)
                     while (t < tope && k < 60) {
                         poner(t, (if (it.imp) "‼ " else "🔔 ") + it.texto,
                             N.conNotas(N.s(R.string.av_tocaba, N.fechaCorta(o, t)), it, " · ", 120), "tarea", o, N.clave(it, o), it.alarma, it.sonido)

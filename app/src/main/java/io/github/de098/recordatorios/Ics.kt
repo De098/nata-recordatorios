@@ -62,7 +62,10 @@ object Ics {
         val minDia = N.horaDia.toSecondOfDay() / 60
         for (it in lista.sortedBy { it.inicio }) {
             val sinHora = it.todoElDia
-            val inicio = if (it.cumple) it.inicio.withYear(it.nacido ?: LocalDate.now().year)
+            val inicio = if (it.cumple) it.inicio.withYear(it.nacido ?: LocalDate.now().year.let { a ->
+                    // 29 de febrero: un año que lo tenga (en los demás saldría el 28, y al traerlo se quedaría así)
+                    if (it.inicio.monthValue == 2 && it.inicio.dayOfMonth == 29) (a downTo a - 8).first { x -> java.time.Year.isLeap(x.toLong()) } else a
+                })
                 else if (it.repetir in N.REGLAS_MES) N.siguiente(it, it.inicio.minusMinutes(1)) ?: it.inicio   // 1-dic: que empiece en una vez de verdad
                 else it.inicio
             val partes = if (it.repetir == "ciclo" && it.ciclo != null) it.ciclo.first else 1
@@ -185,6 +188,14 @@ object Ics {
                 else -> pila.lastOrNull()?.props?.add(p)
             }
         }
+        // una sola vez cambiada de una serie (RECURRENCE-ID): ese día se quita de la serie y la cambiada entra suelta
+        for (e in eventos) {
+            val rid = e.p("RECURRENCE-ID") ?: continue
+            val uid = e.p("UID")?.valor?.trim() ?: continue
+            eventos.firstOrNull { it.p("RECURRENCE-ID") == null && it.p("UID")?.valor?.trim() == uid }?.props?.add(Prop("EXDATE", rid.param, rid.valor))
+            e.props.removeAll { it.nombre == "RRULE" || it.nombre == "UID" || it.nombre.startsWith("X-NATA-CICLO") }
+            e.props.add(Prop("UID", emptyMap(), "$uid#${rid.valor.trim()}"))
+        }
         val nuevos = mutableListOf<Nuevo>(); var raras = 0
         for (e in eventos) {
             try {
@@ -252,7 +263,7 @@ object Ics {
 
     /** Un VEVENT/VTODO → lo que se apunta (o null si no vale) y si su repetición era rara (se trae una sola vez). */
     private fun convertir(e: Comp): Pair<List<Nuevo>, Boolean>? {
-        if (e.p("RECURRENCE-ID") != null || e.p("X-NATA-PARTE") != null) return null   // cambio de una sola vez / parte de un ciclo
+        if (e.p("X-NATA-PARTE") != null) return null   // parte de un ciclo
         val estado = e.p("STATUS")?.valor?.trim()?.uppercase()
         if (estado == "CANCELLED") return null
         val esTodo = e.tipo == "VTODO"

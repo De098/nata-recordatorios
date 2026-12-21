@@ -733,12 +733,15 @@ function vista() {
   });
 }
 function programar(ms = 1200) {
+  falloVisto = false;
   $("eestado").textContent = "…";
   clearTimeout(tGuardar); tGuardar = setTimeout(guardar, ms);
 }
+let falloGuardar = "", falloVisto = false;   // 22-dic: por qué no se pudo guardar, y si ya se avisó al querer cerrar
 function guardar() {
   clearTimeout(tGuardar);
   guardando = guardando.then(async () => {
+    falloGuardar = "";
     if (!actual) return;
     const titulo = impN.texto(), texto = $("etexto").value;
     if (!actual.id && !titulo.trim() && !texto.trim()) return;   // nueva y vacía: no se guarda
@@ -749,7 +752,7 @@ function guardar() {
       candado: actual.conCandado ? cifrar({titulo, texto}) : null};
     let r;
     try { r = JSON.parse(await enviar("/notas/guardar", JSON.stringify(datos))); } catch (e) { r = {ok: false, aviso: tr("n_no_guardar")}; }
-    if (!r.ok) { $("eestado").textContent = "⚠ " + (r.aviso || tr("n_est_sin")); return; }
+    if (!r.ok) { $("eestado").textContent = "⚠ " + (r.aviso || tr("n_est_sin")); falloGuardar = r.aviso || tr("n_est_sin"); return; }
     actual.id = r.nota.id; actual.base = r.nota.editada; actual.titulo = titulo; actual.texto = texto; actual.cambiado = false;
     $("eestado").textContent = r.aviso ? tr("n_est_copia") : tr("n_est_guardada");
     if (r.aviso) msj(r.aviso);
@@ -758,6 +761,13 @@ function guardar() {
 }
 async function cerrar() {
   await guardar();
+  // sin guardar no se cierra a la primera: se avisa y la nota sigue ahí; si se vuelve a cerrar, se cierra
+  if (actual && falloGuardar && !falloVisto) {
+    falloVisto = true; msj(falloGuardar);
+    if (!history.state?.nota) history.pushState({nota: 1}, "");
+    return;
+  }
+  falloVisto = false;
   $("editor").classList.remove("abierto");
   actual = null;
   await cargar();
