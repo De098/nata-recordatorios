@@ -1062,9 +1062,22 @@ function pintarColores() {
   $("ecolornom").textContent = sinEmoji(sel.selectedOptions[0]?.textContent || "");
 }
 function ponerAvisos(lista) {
-  const v = lista.map(a => JSON.stringify(a));
-  for (const c of $("eavisos").querySelectorAll("input")) c.checked = v.includes(c.value);
+  const v = lista.map(a => JSON.stringify(a)), caja = $("eavisos");
+  // 22-dic: un aviso que no está entre los de siempre (hecho con otra versión o importado) también tiene su casilla:
+  // antes no se veía y al guardar se perdía
+  for (const l of [...caja.querySelectorAll("label.suelto")]) l.remove();
+  const hay = [...caja.querySelectorAll("input")].map(c => c.value);
+  for (const a of v) if (!hay.includes(a)) {
+    const l = el("label", "suelto"), c = el("input"); c.type = "checkbox"; c.value = a;
+    l.append(c, nombreAviso(JSON.parse(a))); caja.append(l); hay.push(a);
+  }
+  for (const c of caja.querySelectorAll("input")) c.checked = v.includes(c.value);
   pintarAvisos();
+}
+function nombreAviso(a) {   // minutos → «1 h 15 min antes»
+  if (typeof a !== "number") return String(a);
+  const h = Math.floor(a / 60), m = a % 60;
+  return tr("av_libre", [h ? h + " h" : "", m ? m + " min" : ""].filter(Boolean).join(" "));
 }
 // 9-nov (D): avisos en filas con ✕ y «＋ Añadir» (las casillas de #eavisos siguen siendo los datos, ocultas)
 function pintarAvisos() {
@@ -1140,11 +1153,18 @@ function abrirEditar(c) {
   $("editar").hidden = false;
 }
 function cerrarEditar() { $("editar").hidden = true; $("editar").classList.remove("duplicando"); editando = null; nuevo = false; }
+let mandando = false;
 async function mandar(ruta, cuerpo) {
+  if (mandando) return;   // dos toques seguidos no apuntan dos veces
+  mandando = true;
+  let fallo = "";
   try {
     const r = await fetch(conK(ruta), {method: "POST", body: cuerpo});
-    $("msj").textContent = r.ok ? await r.text() : tr("err_peticion", r.status);
-  } catch (e) { $("msj").textContent = tr("err_guardar"); }
+    if (r.ok) $("msj").textContent = await r.text(); else fallo = tr("err_peticion", r.status);
+  } catch (e) { fallo = tr("err_guardar"); }
+  mandando = false;
+  // 22-dic: si no se ha podido guardar, el editor sigue abierto con lo escrito (antes se cerraba y se perdía)
+  if (fallo) { $("msj").textContent = fallo; if (window.avisar) window.avisar(fallo); return; }
   cerrarEditar(); cargar();
   $("msj").scrollIntoView({block: "nearest"});
 }

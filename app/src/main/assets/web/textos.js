@@ -91,7 +91,7 @@ const TEXTOS = {
     ultima: "Última: {0}", ninguna: "Aún ninguna", guardando: "Guardando…", guardada_ok: "Guardada ✔", err_generico: "No se ha podido",
     copia_ok: /^Copia guardada/,
     // avisos previos (los mismos que cuenta la app por dentro)
-    av_ninguno: "Sin aviso", av_0: "A la hora", av_30: "30 min antes", av_60: "1 hora antes", av_120: "2 horas antes",
+    av_ninguno: "Sin aviso", av_0: "A la hora", av_libre: "{0} antes", av_30: "30 min antes", av_60: "1 hora antes", av_120: "2 horas antes",
     av_180: "3 horas antes", av_360: "6 horas antes", av_dia: "Al empezar el día", av_1440: "1 día antes",
     av_2880: "2 días antes", av_10080: "1 semana antes",
     cada_15: "15 minutos", cada_30: "30 minutos", cada_60: "1 hora", cada_120: "2 horas", cada_180: "3 horas",
@@ -246,7 +246,7 @@ const TEXTOS = {
     a_act_nota: "“Check for updates” opens the releases page (GitHub) in your browser. The app itself doesn't use the internet.",
     ultima: "Last: {0}", ninguna: "None yet", guardando: "Saving…", guardada_ok: "Saved ✔", err_generico: "Couldn't do that",
     copia_ok: /^Backup saved/,
-    av_ninguno: "No reminder", av_0: "At the time", av_30: "30 min before", av_60: "1 hour before", av_120: "2 hours before",
+    av_ninguno: "No reminder", av_0: "At the time", av_libre: "{0} before", av_30: "30 min before", av_60: "1 hour before", av_120: "2 hours before",
     av_180: "3 hours before", av_360: "6 hours before", av_dia: "At the start of the day", av_1440: "1 day before",
     av_2880: "2 days before", av_10080: "1 week before",
     cada_15: "15 minutes", cada_30: "30 minutes", cada_60: "1 hour", cada_120: "2 hours", cada_180: "3 hours",
@@ -399,7 +399,7 @@ const TEXTOS = {
     ultima: "Dernière : {0}", ninguna: "Aucune pour l’instant", guardando: "Enregistrement…", guardada_ok: "Enregistrée ✔", err_generico: "Impossible de faire ça",
     // tiene que reconocer el mensaje francés de la app (copia_guardada / ca_guardada_en en values-fr)
     copia_ok: /^Sauvegarde enregistrée/,
-    av_ninguno: "Aucun rappel", av_0: "À l’heure", av_30: "30 min avant", av_60: "1 heure avant", av_120: "2 heures avant",
+    av_ninguno: "Aucun rappel", av_0: "À l’heure", av_libre: "{0} avant", av_30: "30 min avant", av_60: "1 heure avant", av_120: "2 heures avant",
     av_180: "3 heures avant", av_360: "6 heures avant", av_dia: "En début de journée", av_1440: "1 jour avant",
     av_2880: "2 jours avant", av_10080: "1 semaine avant",
     cada_15: "Toutes les 15 min", cada_30: "Toutes les 30 min", cada_60: "Toutes les heures", cada_120: "Toutes les 2 heures", cada_180: "Toutes les 3 heures",
@@ -552,7 +552,7 @@ const TEXTOS = {
     ultima: "Última: {0}", ninguna: "Encara cap", guardando: "Desant…", guardada_ok: "Desada ✔", err_generico: "No s’ha pogut fer",
     // tiene que reconocer el mensaje catalán de la app (copia_guardada / ca_guardada_en en values-ca)
     copia_ok: /^Còpia desada/,
-    av_ninguno: "Sense avís", av_0: "A l’hora", av_30: "30 min abans", av_60: "1 hora abans", av_120: "2 hores abans",
+    av_ninguno: "Sense avís", av_0: "A l’hora", av_libre: "{0} abans", av_30: "30 min abans", av_60: "1 hora abans", av_120: "2 hores abans",
     av_180: "3 hores abans", av_360: "6 hores abans", av_dia: "A primera hora del dia", av_1440: "1 dia abans",
     av_2880: "2 dies abans", av_10080: "1 setmana abans",
     cada_15: "Cada 15 min", cada_30: "Cada 30 min", cada_60: "Cada hora", cada_120: "Cada 2 hores", cada_180: "Cada 3 hores",
@@ -705,7 +705,7 @@ const TEXTOS = {
     ultima: "Zuletzt: {0}", ninguna: "Noch keine", guardando: "Wird gespeichert…", guardada_ok: "Gespeichert ✔", err_generico: "Das hat nicht geklappt",
     // tiene que reconocer el mensaje alemán de la app (copia_guardada / ca_guardada_en en values-de)
     copia_ok: /^Sicherung gespeichert/,
-    av_ninguno: "Keine Erinnerung", av_0: "Zum Zeitpunkt", av_30: "30 Min. vorher", av_60: "1 Stunde vorher", av_120: "2 Stunden vorher",
+    av_ninguno: "Keine Erinnerung", av_0: "Zum Zeitpunkt", av_libre: "{0} vorher", av_30: "30 Min. vorher", av_60: "1 Stunde vorher", av_120: "2 Stunden vorher",
     av_180: "3 Stunden vorher", av_360: "6 Stunden vorher", av_dia: "Am Morgen des Tages", av_1440: "1 Tag vorher",
     av_2880: "2 Tage vorher", av_10080: "1 Woche vorher",
     cada_15: "Alle 15 Min.", cada_30: "Alle 30 Min.", cada_60: "Jede Stunde", cada_120: "Alle 2 Stunden", cada_180: "Alle 3 Stunden",
@@ -858,7 +858,7 @@ const TEXTOS = {
     ultima: "Ultimo: {0}", ninguna: "Ancora nessuno", guardando: "Salvataggio…", guardada_ok: "Salvato ✔", err_generico: "Non è stato possibile",
     // tiene que reconocer el mensaje italiano de la app (copia_guardada / ca_guardada_en en values-it)
     copia_ok: /^Backup salvato/,
-    av_ninguno: "Nessun avviso", av_0: "All’ora esatta", av_30: "30 min prima", av_60: "1 ora prima", av_120: "2 ore prima",
+    av_ninguno: "Nessun avviso", av_0: "All’ora esatta", av_libre: "{0} prima", av_30: "30 min prima", av_60: "1 ora prima", av_120: "2 ore prima",
     av_180: "3 ore prima", av_360: "6 ore prima", av_dia: "A inizio giornata", av_1440: "1 giorno prima",
     av_2880: "2 giorni prima", av_10080: "1 settimana prima",
     cada_15: "Ogni 15 min", cada_30: "Ogni 30 min", cada_60: "Ogni ora", cada_120: "Ogni 2 ore", cada_180: "Ogni 3 ore",
@@ -1011,7 +1011,7 @@ const TEXTOS = {
     ultima: "Última: {0}", ninguna: "Ainda nenhuma", guardando: "A guardar…", guardada_ok: "Guardada ✔", err_generico: "Não foi possível",
     // tiene que reconocer el mensaje portugués de la app (copia_guardada / ca_guardada_en en values-pt)
     copia_ok: /^Cópia guardada/,
-    av_ninguno: "Sem aviso", av_0: "À hora certa", av_30: "30 min antes", av_60: "1 hora antes", av_120: "2 horas antes",
+    av_ninguno: "Sem aviso", av_0: "À hora certa", av_libre: "{0} antes", av_30: "30 min antes", av_60: "1 hora antes", av_120: "2 horas antes",
     av_180: "3 horas antes", av_360: "6 horas antes", av_dia: "No início do dia", av_1440: "1 dia antes",
     av_2880: "2 dias antes", av_10080: "1 semana antes",
     cada_15: "A cada 15 min", cada_30: "A cada 30 min", cada_60: "A cada hora", cada_120: "A cada 2 horas", cada_180: "A cada 3 horas",

@@ -168,11 +168,25 @@ object Notas {
         val cerradas = leerNotas().filter { it.optJSONObject("candado") != null }.associateBy { N.txt(it, "id") }
         if (cerradas.keys != cambios.keys || cerradas.any { (i, n) -> N.txt(n, "editada") != cambios[i]!!.first })
             return mal(N.s(R.string.nt_candado_cambio))
-        for ((i, n) in cerradas) {
-            n.put("candado", cambios[i]!!.second); n.put("editada", ahora())
-            N.escribir(File(carpeta, "$i.json"), n.toString(1))
+        // 22-dic: primero se escribe todo en provisionales y luego se ponen en su sitio: si el móvil se queda sin espacio
+        // a mitad, no quedan notas con una contraseña y notas con la otra
+        val listos = ArrayList<Pair<File, File>>()
+        fun preparar(f: File, contenido: String) {
+            val tmp = File(f.parentFile, ".${f.name}.${UUID.randomUUID().toString().take(6)}.tmp")
+            listos.add(tmp to f)
+            tmp.writeText(contenido)
         }
-        N.escribir(candado, nuevo.toString(1))
+        try {
+            for ((i, n) in cerradas) {
+                n.put("candado", cambios[i]!!.second); n.put("editada", ahora())
+                preparar(File(carpeta, "$i.json"), n.toString(1))
+            }
+            preparar(candado, nuevo.toString(1))
+        } catch (e: Exception) {
+            listos.forEach { it.first.delete() }
+            throw e
+        }
+        for ((tmp, f) in listos) if (!tmp.renameTo(f)) { f.writeText(tmp.readText()); tmp.delete() }
         return JSONObject().put("ok", true).put("notas", cerradas.size).toString()
     }
 
@@ -198,6 +212,7 @@ object Notas {
             metodo == "GET" && ruta == "/notas/datos" -> Triple(200, json, datosJson())
             metodo == "POST" && ruta == "/notas/guardar" -> Triple(200, json, guardar(cuerpo))
             metodo == "POST" && ruta == "/notas/borrar" -> Triple(200, texto, borrar(cuerpo))
+            metodo == "POST" && ruta == "/notas/archivar" -> Triple(200, texto, archivar(cuerpo))
             metodo == "POST" && ruta == "/notas/candado" -> Triple(200, texto, ponerCandado(cuerpo))
             metodo == "POST" && ruta == "/notas/candado-cambiar" -> Triple(200, json, cambiarCandado(cuerpo))
             metodo == "POST" && ruta == "/notas/candado-olvidar" -> Triple(200, texto, olvidarCandado())

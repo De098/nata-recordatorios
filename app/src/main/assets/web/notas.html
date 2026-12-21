@@ -390,6 +390,9 @@ async function abrirCandados() {   // pide la contraseña (o la crea) y deja la 
     const r = await enviar("/notas/candado", JSON.stringify(nuevo));
     msj(r);
     await cargar();
+    // 22-dic: si no se pudo guardar, o ya había otra contraseña puesta desde otro sitio, esta clave no vale:
+    // cifrar con ella dejaría la nota sin poder abrirse
+    if (!candado || candado.prueba.nonce !== nuevo.prueba.nonce) { clave = null; return false; }
     return !!clave;
   }
   const p = await pedirPass(tr("p_abrir"), tr("p_abrir_txt"), false);
@@ -942,9 +945,11 @@ $("mcopiar").onclick = () => { menuEd(false); copiarNota(); };
 $("mborrar").onclick = async () => { await menuEd(false); borrarNota(); };
 $("mfijar").onclick = () => { menuEd(false); actual.fijada = !actual.fijada; actual.cambiado = true; ponerBotones(); programar(200); };
 $("mcandado").onclick = async () => {
+  const n = actual;
   await menuEd(false);
-  if (!actual.conCandado && !(await abrirCandados())) return;
-  if (actual.conCandado && !clave && !(await abrirCandados())) return;
+  if (!n || actual !== n) return;
+  if (!clave && !(await abrirCandados())) return;
+  if (actual !== n) return;   // se cerró la nota mientras se escribía la contraseña
   actual.conCandado = !actual.conCandado; actual.cambiado = true; ponerBotones();
   msj(actual.conCandado ? tr("n_cand_puesto") : tr("n_cand_quitado"));
   programar(100);
@@ -1180,6 +1185,12 @@ new MutationObserver(() => {
 }).observe($("editor"), {attributes: true, attributeFilter: ["class"]});
 window.addEventListener("popstate", () => {
   if (ignorarPop) { ignorarPop--; alVolver.splice(0).forEach(f => f()); return; }
+  // 22-dic: con la contraseña a medio escribir, atrás cancela esa ventana y no la nota de debajo
+  if ($("dlg").classList.contains("abierto")) {
+    $("dcancelar").click();
+    if (actual) history.pushState({nota: 1}, ""); else if (verArch) history.pushState({arch: 1}, "");
+    return;
+  }
   if (!$("menul").hidden) { $("menul").hidden = true; $("bmenul").setAttribute("aria-expanded", false); return; }
   if (!$("vergrande").hidden) { cerrarGrande(true); return; }   // atrás cierra antes la imagen en grande y los menús
   if (!$("menuimg").hidden) { cerrarMenuImg(true); return; }
