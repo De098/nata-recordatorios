@@ -1,0 +1,9 @@
+Photos in notes.
+Repeat on the first Monday or last day of the month, or only N times.
+Archive, and select several to archive or delete.
+Search filters and visible colours.
+Own sound for each reminder.
+Accepts appointments from other apps.
+Accessibility: text size and screen reader.
+Softer dark mode.
+Fixed: tasks stopped reminding after 60 times; anything that couldn't be saved is no longer closed.

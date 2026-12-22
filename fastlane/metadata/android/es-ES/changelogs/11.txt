@@ -1,0 +1,9 @@
+Fotos en las notas.
+Repetir el primer lunes o el último día del mes, o solo N veces.
+Archivar, y seleccionar varias para archivar o borrar.
+Buscador con filtros y colores a la vista.
+Sonido propio en cada aviso.
+Recibe citas de otras apps.
+Accesibilidad: letra y lector de pantalla.
+Modo oscuro más suave.
+Arreglado: las tareas dejaban de avisar tras 60 veces; no se cierra lo que no se ha podido guardar.

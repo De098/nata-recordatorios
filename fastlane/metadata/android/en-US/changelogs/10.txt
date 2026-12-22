@@ -1,0 +1,9 @@
+Public holidays for your country and region, offline.
+.ics calendars: import and export.
+Birthdays from your contacts.
+Duplicate and send tasks or appointments.
+30-day bin.
+Streaks for daily tasks.
+Moon and sun in the calendar (optional).
+Settings in a centred window.
+Fixed: the Countdown widget no longer stops or shows the wrong time.

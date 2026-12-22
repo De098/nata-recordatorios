@@ -1,0 +1,9 @@
+Festivos de tu país y región, sin internet.
+Calendarios .ics: importar y exportar.
+Cumpleaños de los contactos.
+Duplicar y enviar tareas o citas.
+Papelera de 30 días.
+Racha en las tareas diarias.
+Luna y sol en el calendario (opcional).
+Ajustes en una ventana centrada.
+Arreglado: el widget Cuenta atrás ya no se para ni enseña un tiempo equivocado.
