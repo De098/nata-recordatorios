@@ -19,14 +19,14 @@
 /* MISMO DISEÑO QUE EL CALENDARIO (cal.html): colores, contorno del icono
    (--borde) en tarjetas y botones, logo arriba a la izquierda que abre el menú (menu.js). */
 :root {
-  --fondo: #f6f5f4; --tarjeta: #ffffff; --texto: #241f31; --suave: #6f6a78; --linea: #e3e1e6;
-  --acento: #3584e4; --hoy-texto: #ffffff; --rojo: #c01c28; --verde: #26a269; --sel: #e6effb;
+  --fondo: #f6f5f4; --tarjeta: #ffffff; --texto: #241f31; --suave: #67626f; --linea: #e3e1e6;
+  --acento: #3584e4; --hoy-texto: #ffffff; --rojo: #c01c28; --verde: #26a269; --acento-letra: #1b62c2; --verde-letra: #1a7a4b; --sel: #e6effb;
   --borde: #78858f;
 }
 :root[data-tema="oscuro"] {
   color-scheme: dark;
   --fondo: #2e3036; --tarjeta: #3b3e45; --texto: #f3f3f6; --suave: #c2c0c9; --linea: #4c5059;
-  --acento: #7ab0f0; --hoy-texto: #10131a; --rojo: #ff8f84; --verde: #66e89a; --sel: #3a4a60;
+  --acento: #7ab0f0; --hoy-texto: #10131a; --rojo: #ff8f84; --verde: #66e89a; --acento-letra: #93c0f5; --verde-letra: #66e89a; --sel: #3a4a60;
   --borde: #4c5059;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -121,6 +121,7 @@ body.seleccion .nota .chincheta { display: none; }
 #eestado { position: absolute; top: calc(100% + 8px); right: 4px; max-width: 55%; text-align: right;   /* 10-nov: debajo del título, junto a «Importante» */
   background: var(--fondo); padding: 2px 4px; pointer-events: none; }
 #eestado:empty { display: none; }
+#eestado > .ico { width: 1.1em; height: 1.1em; vertical-align: -.2em; margin-right: 4px; }
 /* 9-nov (D): editor por líneas con casillas dibujadas (antes un cuadro de texto con «- [ ] »). #etexto queda oculto como copia del texto. */
 #eeditor { width: 100%; min-height: 55vh; box-sizing: border-box; background: var(--tarjeta); border: 2px solid var(--borde);
   border-radius: 14px; padding: 10px 12px; cursor: text; }
@@ -141,7 +142,7 @@ body.seleccion .nota .chincheta { display: none; }
 #evista label input { margin-top: 2px; }
 #evista label input:checked, .cbx:checked { background: var(--acento) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat; }
 #evista label.hecha span { text-decoration: line-through; color: var(--suave); }
-#evista a { color: var(--acento); }
+#evista a { color: var(--acento-letra); }
 /* en pantallas táctiles, mantener pulsado = editar (sin seleccionar texto); con ratón se puede seleccionar y copiar */
 @media (pointer: coarse) { #evista { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } }
 .chip { font-size: .85rem; color: var(--suave); }
@@ -159,7 +160,7 @@ body.seleccion .nota .chincheta { display: none; }
 #menued button .ico, #menuimg button .ico { width: 1.45em; height: 1.45em; flex: none; }
 #menued button.rojo, #menuimg button.rojo { color: var(--rojo); }
 #menued button:disabled, #menuimg button:disabled { opacity: .4; }
-#menued .marca { margin-left: auto; color: var(--acento); font-weight: 800; }
+#menued .marca { margin-left: auto; color: var(--acento-letra); font-weight: 800; }
 :root[data-tema="oscuro"] :is(#menued, #menuimg) { box-shadow: 0 10px 30px rgba(0,0,0,.55); }
 #bmas .ico { width: 1.45em; height: 1.45em; }
 /* imágenes dentro de la nota (una línea «![imagen](data:…)» del texto) */
@@ -176,6 +177,7 @@ body.seleccion .nota .chincheta { display: none; }
 .nota .casilla { display: none; position: absolute; right: 10px; top: 10px; width: 22px; height: 22px; border-radius: 50%;
   border: 2px solid var(--borde); background: var(--fondo); }
 body.seleccion .nota .casilla { display: block; }
+:root[data-tema="oscuro"] :is(.fila, .nota):not(.sel) .casilla { border-color: var(--suave); }   /* el círculo casi no se veía sobre el gris */
 body.seleccion .nota { padding-right: 42px; }
 body.seleccion .nota.bloq { opacity: .45; }
 body.seleccion .nota.bloq .casilla { display: none; }
@@ -195,8 +197,8 @@ body.seleccion #bnueva, body.seleccion #bmenul { display: none; }
   border-radius: 10px; background: transparent; color: var(--texto); text-align: left; font-weight: 600; cursor: pointer; }
 #menul button:hover, #menul button:focus-visible { background: var(--sel); outline: none; }
 #menul button .ico { width: 1.45em; height: 1.45em; flex: none; }
-#menul button.este { color: var(--acento); font-weight: 800; }
-#menul .marca { margin-left: auto; padding-left: 10px; color: var(--acento); font-weight: 800; }
+#menul button.este { color: var(--acento-letra); font-weight: 800; }
+#menul .marca { margin-left: auto; padding-left: 10px; color: var(--acento-letra); font-weight: 800; }
 #menul .sep { height: 1px; background: var(--linea); margin: 4px 8px; }
 #menul .mtit { padding: 6px 12px 2px; font-size: .78rem; font-weight: 800; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
 :root[data-tema="oscuro"] #menul { box-shadow: 0 10px 30px rgba(0,0,0,.55); }
@@ -735,6 +737,11 @@ function vista() {
     }
   });
 }
+// estado del editor; los avisos llevan el triángulo dibujado (menu.js)
+function ponEstado(txt, aviso) {
+  const e = $("eestado"); e.textContent = txt;
+  if (aviso && window.ICO) e.insertAdjacentHTML("afterbegin", ICO.aviso());
+}
 function programar(ms = 1200) {
   falloVisto = false;
   $("eestado").textContent = "…";
@@ -749,15 +756,15 @@ function guardar() {
     const titulo = impN.texto(), texto = $("etexto").value;
     if (!actual.id && !titulo.trim() && !texto.trim()) return;   // nueva y vacía: no se guarda
     if (titulo === actual.titulo && texto === actual.texto && !actual.cambiado) { $("eestado").textContent = tr("n_est_guardada"); return; }
-    if (actual.conCandado && !clave) { $("eestado").textContent = tr("n_est_abre"); return; }
+    if (actual.conCandado && !clave) { ponEstado(tr("n_est_abre"), true); return; }
     const datos = {id: actual.id, base: actual.base, color: $("ecolor").value, fijada: actual.fijada,
       titulo: actual.conCandado ? "" : titulo, texto: actual.conCandado ? "" : texto,
       candado: actual.conCandado ? cifrar({titulo, texto}) : null};
     let r;
     try { r = JSON.parse(await enviar("/notas/guardar", JSON.stringify(datos))); } catch (e) { r = {ok: false, aviso: tr("n_no_guardar")}; }
-    if (!r.ok) { $("eestado").textContent = "⚠ " + (r.aviso || tr("n_est_sin")); falloGuardar = r.aviso || tr("n_est_sin"); return; }
+    if (!r.ok) { ponEstado(r.aviso || tr("n_est_sin"), true); falloGuardar = r.aviso || tr("n_est_sin"); return; }
     actual.id = r.nota.id; actual.base = r.nota.editada; actual.titulo = titulo; actual.texto = texto; actual.cambiado = false;
-    $("eestado").textContent = r.aviso ? tr("n_est_copia") : tr("n_est_guardada");
+    ponEstado(tr(r.aviso ? "n_est_copia" : "n_est_guardada"), !!r.aviso);
     if (r.aviso) msj(r.aviso);
   });
   return guardando;
@@ -1076,8 +1083,8 @@ async function meterImagenes(archivos) {
   $("eestado").textContent = tr("n_img_anadiendo");
   for (const a of archivos) {
     let src;
-    try { src = await reducir(a); } catch (e) { $("eestado").textContent = tr("n_img_no_abrir"); return; }
-    if ($("etexto").value.length + src.length > MAX_TEXTO) { $("eestado").textContent = tr("n_img_no_caben"); return; }
+    try { src = await reducir(a); } catch (e) { ponEstado(tr("n_img_no_abrir"), true); return; }
+    if ($("etexto").value.length + src.length > MAX_TEXTO) { ponEstado(tr("n_img_no_caben"), true); return; }
     const n = crearFilaImg(src), ta = f.querySelector("textarea");
     // en una línea vacía, la imagen va encima y la línea queda debajo para seguir escribiendo; si no, debajo de la línea
     if (ta && !ta.value && !f.querySelector(".cbx")) f.before(n); else { f.after(n); f = n; }

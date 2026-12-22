@@ -126,6 +126,18 @@
     borrar: () => ico(`<path d="M12,14 L14.5,40 a3,3 0 0 0 3,2.7 H30.5 a3,3 0 0 0 3,-2.7 L36,14" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/>`
       + l(8, 13, 40, G, 3.4) + `<path d="M19,13 V8 H29 V13" fill="none" stroke="${G}" stroke-width="3.2" stroke-linejoin="round"/>`
       + `<g stroke="${C}" stroke-width="2.8" stroke-linecap="round"><line x1="20" y1="20" x2="20.8" y2="35"/><line x1="28" y1="20" x2="27.2" y2="35"/></g>`),
+    // 2-dic (D): sin emojis en la web → festivo (matasuegras con confeti), nota, hecho y aviso dibujados
+    fiesta: () => ico(`<path d="M9,41 L17,15 L33,31 Z" fill="${AC}" stroke="${G}" stroke-width="3.2" stroke-linejoin="round"/>`
+      + `<path d="M13.5,29 L22.5,38 M15.5,22 L28,34.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>`
+      + `<path d="M26,9 q3,4 -1,7 M35,15 q5,-1 6,3 M30,22 l8,-8" fill="none" stroke="${C}" stroke-width="2.6" stroke-linecap="round"/>`
+      + `<circle cx="38" cy="8" r="2.2" fill="${AC}"/><circle cx="41" cy="26" r="2.2" fill="${C}"/><circle cx="21" cy="7" r="1.8" fill="${G}"/>`),
+    nota: () => ico(`<path d="M11,7 H29 L37,15 V41 H11 Z" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/>`
+      + `<path d="M29,7 V15 H37" fill="none" stroke="${G}" stroke-width="3" stroke-linejoin="round"/>`
+      + l(17, 22, 31) + l(17, 28, 31) + l(17, 34, 26)),
+    // el color de la palomita es el del texto (botón verde «Hecho» → blanca; «Hecho» en verde → verde)
+    hecho: () => ico(`<path d="M11,25.5 l8.5,8.5 l18,-19" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`),
+    aviso: () => ico(`<path d="M24,7 L42,39 H6 Z" fill="#FFFFFF" stroke="${G}" stroke-width="3.4" stroke-linejoin="round"/>`
+      + `<line x1="24" y1="19" x2="24" y2="29" stroke="#E66100" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="34" r="2.3" fill="#E66100"/>`),
     // 7-dic (D): «Archivadas» (caja de archivo con su asa) y «Colores a la vista» (tres círculos de color)
     archivo: () => ico(`<rect x="7" y="9" width="34" height="9" rx="3" fill="${AC}" stroke="${G}" stroke-width="3.2"/>`
       + `<path d="M10,18 V37 a3,3 0 0 0 3,3 H35 a3,3 0 0 0 3,-3 V18" fill="#FFFFFF" stroke="${G}" stroke-width="3.2" stroke-linejoin="round"/>`
@@ -165,7 +177,7 @@
 .vistas > .bico img { width: 27px; height: 31px; display: block; margin: 0 auto; }
 html.estrecho .vistas > .bico { width: 40px; }
 /* 6-dic (D): el borde del oscuro también está en claro (transparente): al cambiar de tema las cajas miden igual y nada baila */
-:is(#aacercac, #menuv) { border: 2px solid transparent; }
+:is(#aacercac, #aaccc, #menuv) { border: 2px solid transparent; }
 :is(#editar .caja, #selmes .caja, #selsem .caja) { border: 2px solid transparent; border-bottom: 0; }
 /* 10-nov (D): TEMA OSCURO: lo que va encima de otra cosa (Ajustes, formulario, selectores, avisos, guía) en grises más claros
    para que se distinga del fondo, y detrás el mismo oscurecido con desenfoque que el menú del logo */
@@ -177,6 +189,8 @@ html.estrecho .vistas > .bico { width: 40px; }
 :root[data-tema="oscuro"] :is(#afondo, #editar, #selmes, #selsem, #dlg) {
   background: radial-gradient(circle at 50% 50%, rgba(0,0,0,.35) 0%, rgba(0,0,0,.62) 55%, rgba(0,0,0,.82) 100%);
   -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+:where(:focus-visible) { outline: 2px solid var(--acento); outline-offset: -2px; }   /* el contorno del navegador sale negro o blanco */
+::placeholder { color: var(--suave); opacity: .85; }   /* el gris del navegador no se leía en oscuro */
 .ico { width: 1.3em; height: 1.3em; flex: none; vertical-align: -.3em; }
 .ico.ico-imp { width: 1.05em; height: 1.05em; vertical-align: -.15em; margin-right: 3px; }
 button:has(> .ico) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -207,7 +221,7 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
 #bcaja .bbotones #bsi2[hidden] { display: none; }
 #bcaja .bbotones button:active { transform: scale(.96); }
 #bcaja.neutro .ico { display: none; }
-#bcaja.neutro .bbotones #bsi { background: var(--acento); border-color: var(--acento); }
+#bcaja.neutro .bbotones #bsi { background: var(--acento); border-color: var(--acento); color: var(--hoy-texto, #ffffff); }
 #bcaja.neutro .bbotones #bsi2 { background: var(--tarjeta); color: var(--texto); border-color: var(--borde); }
 @media (prefers-reduced-motion: reduce) { #bfondo, #bcaja { transition: none; } }`;
 
@@ -253,7 +267,7 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
 :is(#acaja, #aaccc) .acampo + .acampo { border-top: 1px solid var(--linea); }
 :is(#acaja, #aaccc) .acampo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px;
   color: var(--texto); font-size: 1rem; cursor: pointer; }
-:is(#acaja, #aaccc) .acampo > span { font-weight: 800; white-space: nowrap; }
+:is(#acaja, #aaccc) .acampo > span { font-weight: 800; min-width: 0; padding: 6px 0; overflow-wrap: anywhere; }   /* si no cabe, en dos líneas (se salía de la tarjeta) */
 :is(#acaja, #aaccc) .acampo.col { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 0; cursor: default; }
 :is(#acaja, #aaccc) .anota { margin: -2px 2px 0; font-size: .8rem; color: var(--suave); }
 :is(#acaja, #aaccc) .agrupo > .anota { margin: 0 2px; padding: 8px 0 12px; }   /* nota suelta al final de un grupo: relleno (el margen se escapaba fuera de la tarjeta) */
@@ -261,7 +275,7 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
 :is(#acaja, #aaccc) .aseg button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   min-height: 46px; padding: 6px 2px; border: 0; border-radius: 9px; background: none; color: var(--suave);
   font: inherit; font-size: .88rem; font-weight: 600; line-height: 1.15; cursor: pointer; }
-:is(#acaja, #aaccc) .aseg button.este { background: var(--tarjeta); color: var(--acento); font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+:is(#acaja, #aaccc) .aseg button.este { background: var(--tarjeta); color: var(--acento-letra, var(--acento)); font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
 :is(#acaja, #aaccc) .aseg b { line-height: 1; font-weight: 800; }
 :is(#acaja, #aaccc) .aseg small { font-size: .72rem; }
 :is(#acaja, #aaccc) .aseg i { display: flex; gap: 2px; height: 26px; align-items: center; }
@@ -269,8 +283,8 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
 :is(#acaja, #aaccc) .aseg i.dos svg { width: 21px; height: 21px; }
 #acaja select { -webkit-appearance: none; appearance: none; flex: none; min-width: 0; max-width: 62%; min-height: 50px; field-sizing: content;
   padding: 0 18px 0 0; border: 0; background: none; color: var(--suave); font: inherit; text-align: right; text-align-last: right;
-  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
-#acaja select:focus { outline: none; color: var(--acento); font-weight: 700; }
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%2367626f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
+#acaja select:focus { outline: none; color: var(--acento-letra, var(--acento)); font-weight: 700; }
 #acaja input.aint { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 50px; height: 30px; margin: 0;
   min-width: 0; min-height: 0; padding: 0; border: 0; box-sizing: border-box;   /* sin los estilos generales de input de las páginas */
   border-radius: 15px; background: color-mix(in srgb, var(--suave) 45%, transparent); cursor: pointer; transition: background .15s; }
@@ -286,8 +300,7 @@ input#bq, input#buscar { background-image: ${LUPA_URL}; background-repeat: no-re
 #acaja details.aavanz[open] > summary::after { content: " ▾"; }
 #acaja button.acampo { width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; }
 #acaja .acampo em { font-style: normal; color: var(--suave); font-size: .9rem; padding-right: 18px;
-  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
-html.estrecho :is(#acaja, #aaccc) .acampo > span { white-space: normal; }
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%2367626f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
 /* 30-nov (repaso): las filas-botón con texto largo parten en dos líneas en vez de echar la flecha fuera de la tarjeta;
    un desplegable con texto largo se corta con «…» */
 #acaja .aboton > span { white-space: normal; }
@@ -297,8 +310,8 @@ html.estrecho :is(#acaja, #aaccc) .acampo > span { white-space: normal; }
 #acaja .acampo.afila { min-height: 0; }
 #acaja .aboton { width: 100%; border: 0; padding: 0; background: none; font: inherit; text-align: left; text-decoration: none; border-radius: 0; }
 #acaja .acampo em { font-style: normal; color: var(--suave); }
-#acaja .aboton em { color: var(--acento); font-weight: 700; padding-right: 18px;
-  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; min-height: 15px; }
+#acaja .aboton em { color: var(--acento-letra, var(--acento)); font-weight: 700; padding-right: 18px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%2367626f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; min-height: 15px; }
 /* 30-nov (D): «Acerca de» aparte: fila al final de Ajustes y ventana propia encima, todo centrado */
 #acaja .afila-acerca { margin-top: 18px; }
 #acaja .afila-acerca .anom { display: flex; align-items: center; gap: 10px; }
@@ -314,7 +327,7 @@ html.estrecho :is(#acaja, #aaccc) .acampo > span { white-space: normal; }
 #aacercac .aaver { color: var(--suave); font-size: .9rem; margin: 2px 0 14px; }
 #aacercac .aatxt { margin: 0 0 8px; font-size: .85rem; color: var(--suave); }
 #aacercac .aapildora { margin: 8px 0 4px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border: 0; border-radius: 22px;
-  background: var(--fondo); color: var(--acento); font: inherit; font-weight: 700; text-decoration: none; }
+  background: var(--fondo); color: var(--acento-letra, var(--acento)); font: inherit; font-weight: 700; text-decoration: none; }
 #aacercac .aafirma { min-height: 36px; display: inline-flex; align-items: center; color: var(--suave); font-size: .75rem; text-decoration: none; margin: 4px 0 12px; }
 #aacercac #aacercacerrar { width: 100%; min-height: 48px; border: 0; border-radius: 24px; background: var(--acento); color: var(--hoy-texto); font: inherit; font-weight: 700; }
 /* 13-dic (D): Ajustes → Accesibilidad, en su ventana, como «Acerca de» */
@@ -330,10 +343,12 @@ html.estrecho :is(#acaja, #aaccc) .acampo > span { white-space: normal; }
 #acaja .apapvacia { padding: 4px 0 12px; }
 #acaja .apap { cursor: default; gap: 8px; padding: 6px 0; }
 #acaja .apaptxt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-#acaja .apaptxt b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.estrecho #acaja .apap { flex-wrap: wrap; justify-content: flex-end; }   /* letra grande: el texto con todo el ancho y los botones debajo */
+html.estrecho #acaja .apaptxt { flex: 1 1 100%; }
+#acaja .apaptxt b { font-weight: 700; overflow-wrap: anywhere; }
 #acaja .apaptxt small { color: var(--suave); font-size: .8rem; }
 #acaja .apaprec { flex: none; min-height: 40px; padding: 0 12px; border: 2px solid var(--acento); border-radius: 10px;
-  background: none; color: var(--acento); font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer; }
+  background: none; color: var(--acento-letra, var(--acento)); font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer; }
 #acaja .apapdel { flex: none; width: 40px; height: 40px; padding: 8px; border: 0; background: none; color: var(--rojo); cursor: pointer; }
 #acaja .apapdel svg { width: 100%; height: 100%; }
 #acaja #apaplista + .acampo { border-top: 1px solid var(--linea); }

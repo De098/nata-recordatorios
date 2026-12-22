@@ -16,14 +16,14 @@
 /* fuente Nunito (SIL Open Font License 1.1, ver web/nunito-LICENCIA.txt), guardada aquí: sin internet ni Google */
 @font-face { font-family: "Nunito"; src: url("/cal/nunito.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
 :root {
-  --fondo: #f6f5f4; --tarjeta: #ffffff; --texto: #241f31; --suave: #6f6a78; --linea: #e3e1e6;
-  --acento: #3584e4; --hoy-texto: #ffffff; --rojo: #c01c28; --rojo-imp: #ed333b; --verde: #26a269; --sel: #e6effb;
+  --fondo: #f6f5f4; --tarjeta: #ffffff; --texto: #241f31; --suave: #67626f; --linea: #e3e1e6;
+  --acento: #3584e4; --hoy-texto: #ffffff; --rojo: #c01c28; --rojo-imp: #ed333b; --verde: #26a269; --acento-letra: #1b62c2; --verde-letra: #1a7a4b; --sel: #e6effb;
   --borde: #78858f;   /* color del contorno del icono de la app */
 }
 :root[data-tema="oscuro"] {   /* lo elige menu.js (sistema o a mano) */
   color-scheme: dark;
   --fondo: #2e3036; --tarjeta: #3b3e45; --texto: #f3f3f6; --suave: #c2c0c9; --linea: #4c5059;
-  --acento: #7ab0f0; --hoy-texto: #10131a; --rojo: #ff8f84; --rojo-imp: #ff8f84; --verde: #66e89a; --sel: #3a4a60;
+  --acento: #7ab0f0; --hoy-texto: #10131a; --rojo: #ff8f84; --rojo-imp: #ff8f84; --verde: #66e89a; --acento-letra: #93c0f5; --verde-letra: #66e89a; --sel: #3a4a60;
   --borde: #4c5059;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -57,7 +57,7 @@ header button { min-width: 44px; font-size: 1.2rem; }
 .mes { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .dia { background: none; border-radius: 10px; min-height: 52px; padding: 4px 0 2px;
   display: flex; flex-direction: column; align-items: center; gap: 1px; }   /* 10-nov (D): puntos más cerca del número (antes 3px); la casilla sigue midiendo lo mismo */
-.dia.fuera { opacity: .35; }
+.dia.fuera { opacity: .5; }
 /* 10-nov (D): número centrado en el círculo según la altura real de las cifras (cada móvil dibuja
    Nunito distinto y quedaba alto). Si el WebView no sabe text-box, se queda con line-height 31px. */
 .dia .n { width: 30px; height: 30px; line-height: 31px; border-radius: 50%; font-size: .95rem; box-sizing: border-box; }
@@ -122,18 +122,22 @@ h2.aviso { color: var(--rojo); }
 .info .s { color: var(--suave); font-size: .85rem; }
 .fila.hecha .t { text-decoration: line-through; color: var(--suave); }
 .fila .s.racha { color: var(--naranja, #e66100); font-weight: 700; }
-.ok { background: var(--verde); color: #fff; font-weight: 600; flex: none; }
+.ok { background: var(--verde-letra); color: #fff; font-weight: 600; flex: none; }
 :root[data-tema="oscuro"] .ok { color: #10131a; }
-.estado { color: var(--verde); font-size: .85rem; flex: none; }
+.estado { color: var(--verde-letra); font-size: .85rem; flex: none; }
 /* 10-nov (D): «Deshacer» junto a una tarea hecha, con borde para que no parezca otro «Hecho» */
-.deshacer { background: transparent; border: 1.5px solid var(--verde); color: var(--verde); font-size: .85rem; font-weight: 600; flex: none; padding: 0 10px; min-height: 36px; }
+.deshacer { background: transparent; border: 1.5px solid var(--verde); color: var(--verde-letra); font-size: .85rem; font-weight: 600; flex: none; padding: 0 10px; min-height: 36px; }
 .vacio { color: var(--suave); padding: 6px 4px; }
 /* 29-nov (D): festivos: número en rojo en el calendario y el nombre en la lista del día y en la agenda */
 .dia.fest .n { color: var(--rojo); font-weight: 800; }
-.dia.fest.fuera .n { opacity: .6; }
+.dia.fest.fuera .n { opacity: 1; }
 /* 8-dic (D): hoy festivo = como un día normal (rojo sobre azul no se leía); el nombre ya sale abajo */
 .dia.fest.hoy .n { color: var(--hoy-texto); }
 .festivo { color: var(--rojo); font-weight: 700; padding: 6px 4px; }
+/* iconos dibujados en vez de emojis (como en la personal) */
+.festivo .ico, .info .s > .ico, .vacio > .ico, h2.aviso > .ico { margin-right: 5px; }
+.estado > .ico { width: 1.05em; height: 1.05em; vertical-align: -.15em; margin-right: 3px; }
+.ok > .ico { width: 1.1em; height: 1.1em; }
 form { display: flex; gap: 8px; }
 input { flex: 1; min-width: 0; font: inherit; color: var(--texto); background: var(--fondo);
   border: 1px solid var(--linea); border-radius: 10px; padding: 0 12px; min-height: 44px; }
@@ -169,14 +173,14 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
   padding: 4px 0; min-height: 0; color: var(--suave); font: inherit; font-size: .9rem; }
 #editar .tipos i { display: flex; }
 #editar .tipos .ico { width: 34px; height: 34px; opacity: .4; filter: grayscale(1); }
-#editar .tipos button.este { color: var(--acento); font-weight: 800; }
+#editar .tipos button.este { color: var(--acento-letra); font-weight: 800; }
 #editar .tipos button.este .ico { opacity: 1; filter: none; }
 #editar #etexto, #editar #enotas { background: var(--tarjeta); border: 0; border-radius: 14px; padding: 0 14px; }
 #editar #etexto { font-size: 1.2rem; font-weight: 700; min-height: 54px; }
 #editar #enotas { min-height: 50px; }
 #editar label.cimp:has(> #eimp) { padding-left: 4px; margin: -2px 0; }   /* casilla «Importante»: 6-dic, mismo hueco que «Que suene alarma» para que queden en línea */
 /* 11-nov: casilla «Que suene alarma», como la de «Importante» pero en azul de la app */
-.cdown { color: var(--acento); font-weight: 800; font-variant-numeric: tabular-nums; }
+.cdown { color: var(--acento-letra); font-weight: 800; font-variant-numeric: tabular-nums; }
 #editar .filacasillas { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
 #editar .calarma-ico { display: flex; margin-right: -2px; }
 #editar .calarma-ico .ico { width: 22px; height: 22px; }
@@ -191,7 +195,7 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
   background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .18s; }
 #editar label.calarma > input:checked { background: var(--acento); }
 #editar label.calarma > input:checked::after { transform: translateX(20px); }
-#editar label.calarma:has(> input:checked) { color: var(--acento); }
+#editar label.calarma:has(> input:checked) { color: var(--acento-letra); }
 #editar .grupo { background: var(--tarjeta); border-radius: 14px; padding: 0 14px; }
 #editar .grupo:not(:has(> :not([hidden]))) { display: none; }
 #editar .grupo > :not([hidden]) ~ :not([hidden]), #eavlista > * + * { border-top: 1px solid var(--linea); }
@@ -202,8 +206,8 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
   background: none; border: 0; border-radius: 0; color: var(--suave); text-align: right; text-align-last: right; }
 #editar .campo input[type="number"] { flex: 0 1 8em; }
 #editar .campo select { -webkit-appearance: none; appearance: none; padding-right: 18px;
-  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%236f6a78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
-#editar #eavmas { color: var(--acento); font-weight: 700; }
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'><path d='M2,2 l6,6 l-6,6' fill='none' stroke='%2367626f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right center / 9px 15px; }
+#editar #eavmas { color: var(--acento-letra); font-weight: 700; }
 /* 29-nov (D): cabecera fija arriba con el título y «Guardar»; «Borrar» abajo, grande y a todo lo ancho */
 #editar .ecabecera { position: sticky; top: -16px; z-index: 2; display: flex; align-items: center; gap: 10px;
   margin: -16px -16px 0; padding: 12px 16px 8px; background: var(--fondo); border-bottom: 1px solid var(--borde); }
@@ -217,7 +221,7 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
 /* 29-nov (D): «Duplicar» justo debajo de «Borrar», cada uno en su línea */
 #editar .botones { flex-direction: column; }
 #editar #eduplicar, #editar #eenviar { flex: 1; min-height: 54px; font-size: 1.05rem; font-weight: 800;
-  background: var(--tarjeta); color: var(--acento); border: 2px solid var(--acento); border-radius: 14px; }
+  background: var(--tarjeta); color: var(--acento-letra); border: 2px solid var(--acento); border-radius: 14px; }
 #editar.duplicando #efecha { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 8px; }
 #eavlista .campo { font-weight: 600; }
 #eavlista .campo.sin { color: var(--suave); font-weight: 400; }
@@ -233,14 +237,14 @@ form button { background: var(--acento); color: var(--hoy-texto); font-weight: 6
 #editar .ccolor { padding: 12px 0 10px; }
 #editar .ccolor .cder { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 #ecirculos { display: grid; grid-template-columns: repeat(5, 30px); gap: 9px; }
-#ecolornom { color: var(--suave); font-size: .8rem; font-weight: 600; opacity: .75; }
+#ecolornom { color: var(--suave); font-size: .8rem; font-weight: 600; }
 /* 10-nov (D): desplegable marcado sin el recuadro del navegador: la fila se tiñe de azul suave, el valor va en azul
    y la flechita apunta hacia abajo mientras está abierto */
 #editar .campo :is(select, input):focus { outline: none; }   /* también día, hora y números */
 #editar .grupo { overflow: hidden; }   /* el tinte llega al borde de la tarjeta y toma sus esquinas */
 #editar .campo:has(:is(select, input):focus) { background: var(--sel); margin: 0 -14px; padding: 0 14px; }
-#editar .campo:has(input:focus) input { color: var(--acento); font-weight: 700; }
-#editar .campo:has(select:focus) select { color: var(--acento); font-weight: 700;
+#editar .campo:has(input:focus) input { color: var(--acento-letra); font-weight: 700; }
+#editar .campo:has(select:focus) select { color: var(--acento-letra); font-weight: 700;
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'><path d='M2,2 l6,6 l6,-6' fill='none' stroke='%233584e4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
   background-size: 15px 9px; }
 #editar .campo:has(:is(select, input):focus), #editar .campo:has(:is(select, input):focus) + :not([hidden]) { border-top-color: transparent; }   /* sin rayas pegadas a la fila teñida */
@@ -280,16 +284,16 @@ html.estrecho main { padding-left: 10px; padding-right: 10px; }
 #menuv .ico { width: 1.8em; height: 1.8em; }
 .ico.ico-cita { width: 1.25em; height: 1.25em; vertical-align: -.25em; margin-right: 3px; }
 #menuv .sep { height: 1px; background: var(--linea); margin: 4px 8px; }
-#menuv button.este { font-weight: 700; color: var(--acento); }
+#menuv button.este { font-weight: 700; color: var(--acento-letra); }
 #agenda[hidden], #scal[hidden], #lista[hidden] { display: none; }
 /* 9-nov (D): días de las agendas más marcados y grandes (antes gris pequeño, se veían mal) */
 #agenda h3 { font-size: 1.15rem; font-weight: 800; margin: 18px 4px 8px; padding: 0 0 4px; color: var(--texto);
   border-bottom: 1px solid var(--borde); text-align: left; text-transform: capitalize;
   padding-left: 10%; }  /* texto a la izquierda pero separado del borde */
 #agenda h3:first-of-type { margin-top: 4px; }
-#agenda h3.hoy { color: var(--acento); border-bottom-color: var(--acento); }
+#agenda h3.hoy { color: var(--acento-letra); border-bottom-color: var(--acento); }
 #agenda .vacio { margin: 0 4px 4px; }
-#agenda .pasado { opacity: .55; }
+#agenda .pasado { opacity: .7; }
 @keyframes girar { to { transform: rotate(360deg); } }
 /* deslizar para cambiar de mes */
 #mes { touch-action: pan-y; transition: transform .15s ease, opacity .15s ease; }
@@ -349,18 +353,19 @@ html.ancho-c main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 /* 7-dic (D): «i» del buscador: la explicación de los filtros sale al pasar el ratón (PC) o al tocarla (móvil), sin ventana */
 #buscar .bfila { display: flex; align-items: center; gap: 8px; position: relative; }
 #buscar .bfila input { flex: 1; min-width: 0; }
-#binfo { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--acento); color: var(--acento); background: none;
+#binfo { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--acento); color: var(--acento-letra); background: none;
   display: flex; align-items: center; justify-content: center; font: italic 800 1rem Georgia, serif; cursor: help; padding: 0; min-height: 0; }
 .burbuja { display: none; position: absolute; right: 0; top: calc(100% + 8px); z-index: 12; width: min(340px, 86vw); box-sizing: border-box;
   padding: 10px 12px; background: var(--tarjeta); color: var(--texto); border: 2px solid var(--acento); border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0,0,0,.25); font: inherit; font-size: .88rem; font-style: normal; font-weight: 400; line-height: 1.4; text-align: left; }
-.burbuja b { color: var(--acento); font-weight: 800; white-space: nowrap; }
+.burbuja b { color: var(--acento-letra); font-weight: 800; white-space: nowrap; }
 .burbuja p { margin: 0 0 6px; } .burbuja p:last-child { margin: 0; color: var(--suave); }
 @media (hover: hover) { .bfila:has(#binfo:hover) .burbuja { display: block; } }
 .bfila.abierta .burbuja { display: block; }
 /* 7-dic (D): seleccionar varias (mantener pulsada una cosa, o ⋮ → Seleccionar): archivar o borrar de golpe */
 .fila .casilla { display: none; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--borde); background: var(--fondo); position: relative; }
 body.seleccion .fila .casilla { display: block; }
+:root[data-tema="oscuro"] :is(.fila, .nota):not(.sel) .casilla { border-color: var(--suave); }   /* el círculo casi no se veía sobre el gris */
 body.seleccion .fila button { display: none; }
 body.seleccion #bnuevo { display: none; }
 .fila.sel { background: color-mix(in srgb, var(--acento) 14%, transparent); border-radius: 8px; }
@@ -380,7 +385,7 @@ body.seleccion #bnuevo { display: none; }
 #sarch[hidden], #scolores[hidden], #avisocol[hidden] { display: none; }
 #sarch h2, #scolores h2 { display: flex; align-items: center; gap: 8px; margin: 2px 4px 6px; font-size: 1.1rem; }
 #sarch h2 .ico, #scolores h2 .ico { width: 1.5em; height: 1.5em; }
-#sarch h2 button, #scolores h2 button { margin-left: auto; background: none; min-height: 36px; padding: 0 8px; color: var(--acento); font-weight: 700; }
+#sarch h2 button, #scolores h2 button { margin-left: auto; background: none; min-height: 36px; padding: 0 8px; color: var(--acento-letra); font-weight: 700; }
 #sarch .pista, #scolores .pista { text-align: left; margin: 0 4px 8px; }
 #archlista .fila button.sacar { background: var(--fondo); border: 2px solid var(--borde); min-height: 38px; padding: 0 10px; font-size: .9rem; white-space: nowrap; }
 #archlista .fila button.quitar { background: none; border: 0; min-height: 38px; width: 40px; padding: 6px; }
@@ -399,7 +404,7 @@ input.int:checked::before { transform: translateX(20px); }
 #avisocol { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 6px 6px 6px 12px; border-radius: 12px;
   background: var(--sel); font-size: .9rem; }
 #avisocol span { flex: 1; }
-#avisocol button { background: none; color: var(--acento); font-weight: 800; min-height: 36px; padding: 0 8px; }
+#avisocol button { background: none; color: var(--acento-letra); font-weight: 800; min-height: 36px; padding: 0 8px; }
 </style>
 </head>
 <body>
@@ -412,8 +417,8 @@ input.int:checked::before { transform: translateX(20px); }
     <button class="bico" id="bvista" data-t-aria="vistas" data-t-title="vistas" aria-label="Vistas" title="Vistas"></button>
     <div id="menuv" hidden>
       <button data-v="cal" data-t="v_cal">Calendario</button>
-      <button data-v="semana" data-t="v_semana">🗓️ Agenda de la semana</button>
-      <button data-v="mes" data-t="v_mes">📋 Agenda del mes</button>
+      <button data-v="semana" data-t="v_semana">Agenda de la semana</button>
+      <button data-v="mes" data-t="v_mes">Agenda del mes</button>
       <div class="sep"></div>
       <button id="mhoy">Ir a hoy</button>
       <div class="sep"></div>
@@ -554,6 +559,8 @@ const conK = u => u;   // las peticiones las contesta la propia app (local.js)
 const $ = id => document.getElementById(id);
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const deIso = s => { const [a,m,d] = s.split("-").map(Number); return new Date(a, m-1, d); };
+// texto con su icono dibujado delante (menu.js)
+const conIco = (e, nombre) => { if (window.ICO && ICO[nombre]) e.insertAdjacentHTML("afterbegin", ICO[nombre]()); return e; };
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 
 // vistas: "cal" = calendario, "semana" = agenda de la semana (lunes a domingo), "mes" = agenda del mes
@@ -658,7 +665,7 @@ function pintarAgenda(porDia) {
     alguno = alguno || cosas.length > 0 || !!fe;
     const h = el("h3", k === datos.hoy ? "hoy" : "", tr("agenda_dia", d, modo === "mes") + (k === datos.hoy ? tr("hoy_suf") : ""));
     ag.append(h);
-    if (fe) ag.append(el("div", "festivo", "🎉 " + fe));
+    if (fe) ag.append(conIco(el("div", "festivo", fe), "fiesta"));
     if (!cosas.length && !fe) ag.append(el("div", "vacio", "—"));
     for (const c of cosas) { const f = fila(c, null); if (k < datos.hoy) f.classList.add("pasado"); ag.append(f); }
   }
@@ -734,7 +741,7 @@ function pintarPendientes() {
   const pendientes = datos.pendientes;
   pend.hidden = !pendientes.length;
   if (pendientes.length) {
-    pend.append(el("h2", "aviso", tr("sin_hacer")));
+    pend.append(conIco(el("h2", "aviso", tr("sin_hacer")), "reloj"));
     for (const c of pendientes) pend.append(fila(c, c.cuando));
   }
 }
@@ -745,10 +752,10 @@ function pintarDia(porDia) {
   const ds = deIso(sel);
   const fecha = tr("fecha_larga", ds);
   lista.append(el("h2", "", sel === datos.hoy ? tr("hoy_coma", fecha) : fecha[0].toUpperCase() + fecha.slice(1)));
-  { const fe = festivo(sel); if (fe) lista.append(el("div", "festivo", "🎉 " + fe)); }
+  { const fe = festivo(sel); if (fe) lista.append(conIco(el("div", "festivo", fe), "fiesta")); }
   if (conLunaSol()) lista.append(lineaLunaSol(sel));
   const todo = porDia[sel] || [], del = verHechos() ? todo : todo.filter(c => !c.hecho);
-  if (!del.length) lista.append(el("div", "vacio", todo.length ? tr("todo_hecho") : tr("nada_dia")));
+  if (!del.length) lista.append(todo.length ? conIco(el("div", "vacio", tr("todo_hecho")), "hecho") : el("div", "vacio", tr("nada_dia")));
   for (const c of del) lista.append(fila(c, null));
 }
 
@@ -769,7 +776,7 @@ function fila(c, cuando) {
   const info = el("div", "info");
   info.append(conImp(el("div", "t", c.tt || c.t), c.imp, !c.cumple && c.tipo === "cita"));
   if (c.cuenta && c.conhora && c.d && c.h) { const x = el("div", "s cdown"); x.dataset.fin = c.d + "T" + c.h; x.textContent = textoCuenta(x.dataset.fin); info.append(x); }
-  if (c.notas) info.append(el("div", "s", "📝 " + c.notas));
+  if (c.notas) info.append(conIco(el("div", "s", c.notas), "nota"));
   info.append(el("div", "s", [cuando || c.h, c.rep].filter(Boolean).join(" · ")));
   // 29-nov (D): racha de las tareas diarias, solo en la de hoy (o la que está pendiente)
   if (c.racha && (cuando || c.d === datos.hoy)) info.append(el("div", "s racha", c.racha));
@@ -782,14 +789,14 @@ function fila(c, cuando) {
   pulsarFila(f, c.id);
   if (c.tipo === "tarea") {
     if (c.hecho) {
-      f.append(el("span", "estado", tr("hecho_btn")));
+      f.append(conIco(el("span", "estado", tr("hecho_btn")), "hecho"));
       const d = el("button", "deshacer", tr("deshacer"));   // 10-nov (D): por si se pulsó sin querer
       d.setAttribute("aria-label", d.textContent.replace(/^[^\p{L}]+/u, "").trim() + ": " + (c.tt || c.t));
       d.onclick = () => deshacer(c.k, d);
       f.append(d);
     }
     else if (cuando || c.pasada) {
-      const b = el("button", "ok", tr("hecho_btn"));
+      const b = conIco(el("button", "ok", tr("hecho_btn")), "hecho");
       b.setAttribute("aria-label", b.textContent.replace(/^[^\p{L}]+/u, "").trim() + ": " + (c.tt || c.t));
       b.onclick = () => hecho(c.k, b);
       f.append(b);
@@ -1353,7 +1360,7 @@ async function buscar() {
     const barra = el("span", "barra"); barra.style.background = c.c; f.append(barra);
     const info = el("div", "info");
     info.append(conImp(el("div", "t", c.t), c.imp, !c.cumple && c.tipo === "cita"));
-    if (c.notas) info.append(el("div", "s", "📝 " + c.notas));
+    if (c.notas) info.append(conIco(el("div", "s", c.notas), "nota"));
     info.append(el("div", "s", [c.cuando, c.rep].filter(Boolean).join(" · ")));
     f.append(info);
     info.onclick = () => {
